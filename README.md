@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 14 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 15 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -34,7 +34,7 @@ Ismertesse a számítógép hálózatok célját és felosztását kiterjedés v
 
 ### NETCOMP-2022-2
 
-[Előkészített tételmappa](NETCOMP/NETCOMP-02/README.md)
+[Kidolgozás](NETCOMP/NETCOMP-02/NETCOMP-2022-2_Passziv_es_aktiv_halozati_elemek.md)
 
 Mutassa be a számítógép hálózatokban használt passzív és aktív építőelemeket.
 
