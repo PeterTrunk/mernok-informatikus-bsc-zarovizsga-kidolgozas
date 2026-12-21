@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 16 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 17 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -48,7 +48,7 @@ Ismertesse az ARP, ICMP, DHCP protokollok működését, valamint mutassa be ké
 
 ### NETCOMP-2022-4
 
-[Előkészített tételmappa](NETCOMP/NETCOMP-04/README.md)
+[Kidolgozás](NETCOMP/NETCOMP-04/NETCOMP-2022-4_IPv4_cimzes_es_alhalozatok.md)
 
 Ismertesse az IPv4 protokollt és az IPv4 címzési rendszert. Mutassa be az IPv4 alhálózatok kialakításának elvét.
 
