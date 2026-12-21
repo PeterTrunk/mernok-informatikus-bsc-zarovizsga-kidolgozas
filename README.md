@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 20 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 21 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -90,7 +90,7 @@ Ismertesse mi az a holtpont, milyen feltételei vannak a kialakulásának, milye
 
 ### NETCOMP-2022-10
 
-[Előkészített tételmappa](NETCOMP/NETCOMP-10/README.md)
+[Kidolgozás](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md)
 
 Ismertesse a processzusok kommunikációjára használható módszereket. Ismertesse a problémákat, pl. kölcsönös kizárás és megoldásokat.
 
