@@ -19,7 +19,7 @@ Az elkészült jegyzetek közvetlenül a tételmappában találhatók. A tovább
 
 ## Tételsorok
 
-A követelmények az egyetemi, 2022-es hivatalos tételsorok szövegét követik. Az alábbi felsorolás az összes fő- és részkérdést tartalmazza.
+A követelmények az egyetemi, 2022-es hivatalos tételsorok szövegét követik. Az alábbi táblázatok az összes fő- és részkérdést tartalmazzák, a részkérdéseket felsorolásjellel.
 
 <a id="netcomp"></a>
 
@@ -47,173 +47,32 @@ A követelmények az egyetemi, 2022-es hivatalos tételsorok szövegét követik
 
 ## SPECALK – Alkalmazásfejlesztő specializáció
 
-### SPECALK-2022-1
-
-[Kidolgozás](SPECALK/SPECALK-01/SPECALK-2022-1_Relacios_adatbazis_tervezese.md)
-
-Relációs adatbázis tervezés módszerei.
-
-- Melyek a relációs adatmodellek fő jellemzői, komponensei? Milyen szabályok alkalmazásával képezhetünk le szemantikai modellt relációs modellbe?
-- Definiálja a funkcionális függőséget! Ismertesse az Armstrong axiómákat! Kulcs, szuperkulcs fogalma. Milyen normálformákat ismer? Normalizálás lépései.
-- primary key, foreign key, unique key, index fogalma
-- index kezelés, bfa felépítése
-
-### SPECALK-2022-2
-
-[Kidolgozás](SPECALK/SPECALK-02/SPECALK-2022-2_Tranzakciok_es_SQL.md)
-
-Ismertesse a relációs adatbáziskezelés módszereit tranzakciókezeléssel és a SQL utasításokkal!
-
-- Mi a tranzakció, mi a jelentősége? Mik az ACID elvek? Milyen utasításokkal jelezhetjük a tranzakció kezdetét és végét? Mi a konkurens működés lényege, milyen zárakat (lock) alkalmazhatunk a konkurens végrehajtásból fakadó problémák kiküszöbölésére? Milyen izolációs szinteket definiálhatunk?
-- Mutassa be az SQL nyelvet! Ismertesse a DDL és DML utasításokat!. A felsoroltaknak mi a lényege, milyen műveletet végzünk velük? Ismertesse a DDL és DML közti különbséget tranzakciókezelés szempontjából.
-- Milyen adattípusok használatát támogatják az adatbáziskezelő rendszerek és az SQL nyelv? SQL programozás: tárolt eljárások (Stored Procedures), felhasználói függvények (User Defined Functions), triggerek jelentősége, használata.
-
-### SPECALK-2022-3
-
-[Kidolgozás](SPECALK/SPECALK-03/SPECALK-2022-3_Verziokezeles_Git_Flow_es_teszteles.md)
-
-Ismertesse a verziókezelők fajtáit, nevezzen meg verziókezelő programokat!
-
-- Fejtse ki a különbséget az elosztott és a központi verziókezelés között.
-- Gyakorlati példákkal mutassa be az alábbi fogalmak lényegét: branch, tag, commit, merge, rebase, fetch. Mutassa be a Git Flow folyamatát.
-- Mutassa be a tesztelés lehetőségeit és life-cycle folyamatok kezelését a forrás-kódra vonatkozóan.
-
-### SPECALK-2022-4
-
-[Kidolgozás](SPECALK/SPECALK-04/SPECALK-2022-4_Reteges_alkalmazasfejlesztes.md)
-
-Ismertesse a réteges alkalmazás fejlesztés lényegét, sorolja fel annak előnyét, milyen rétegeket tud megkülönböztetni, melyiknek mi a feladata?
-
-- Prezentálja egy példa alkalmazás felépítését
-
-### SPECALK-2022-5
-
-[Kidolgozás](SPECALK/SPECALK-05/SPECALK-2022-5_Webszolgaltatasok_SOA_REST_es_RPC.md)
-
-Ismertesse a webszolgáltatások típusait, melyiknek mi a formátuma, lényege, eszköze.
-
-- Milyen publikus web szolgáltatásokat ismer?
-- Mutassa be a SOA és annak elveinek lényegét
-- Mi a különbség a REST és az RPC között?
-
-### SPECALK-2022-6
-
-[Kidolgozás](SPECALK/SPECALK-06/SPECALK-2022-6_Objektumorientalt_programozas.md)
-
-Ismertesse az objektumorientált programozás fogalmát, elveit, eszközeit:
-
-- Osztály, objektum, interfész
-- Osztályok, objektumok közötti kapcsolatok típusai
-- SOLID elvek és megvalósításuk eszközei
-
-### SPECALK-2022-7
-
-[Előkészített tételmappa](SPECALK/SPECALK-07/README.md)
-
-Ismertesse a szerver oldali alkalmazások működését és felépítését! (Választhat az Enterprise Java, Spring, NodeJS vagy ASP.NET technológiák közül.)
-
-- Ismertesse a szálkezelést, a kritikus pontjait és azok megoldási lehetőségét, Reflection és Annotation lényegét!
-- Ismertesse a fentiek felhasználási területeit.
-- Milyen keretrendszerek milyen módon épülnek a fenti apparátusokra.
-
-### SPECALK-2022-8
-
-[Előkészített tételmappa](SPECALK/SPECALK-08/README.md)
-
-Ismertesse a nagy szoftverrendszerek fejlesztési modelljeit! (Vízesés, evolúciós, iteratív, spirál modell, RUP)
-
-- Mi jellemzi az agilis módszertanokat? Milyen alapelveket vallanak az agilis módszerek? Mi a Scrum lényege?
-
-### SPECALK-2022-9
-
-[Előkészített tételmappa](SPECALK/SPECALK-09/README.md)
-
-Ismertesse a keretrendszerek használatához kapcsolódó tervezési és implementációs fogalmakat.
-
-- Ismertesse a Dependency Injection programtervezési mintát, milyen scope-okat ismer?
-- Mi az az IOC container, mi a működési elve?
-- Mutassa be a Spring keretrendszert! Milyen modulokat ismer?
-
-### SPECALK-2022-10
-
-[Előkészített tételmappa](SPECALK/SPECALK-10/README.md)
-
-Ismertesse a jogosultságkezelési biztonsági elveket rétegenként szoftverfejlesztés kapcsán!
-
-- Ismertesse a SQL injection lényegét, milyen módszereket ismer ennek elkerülésére?
-- Ismertesse a hálózati adatbiztonság kihívásait és megoldásukat az alkalmazás fejlesztés viszonylatában. Mutassa be az AES, RSA, DH algoritmusok felhasználását, példákon keresztül, pl. webes szolgáltatáshoz tanúsítvány kérés, jelszó titkosítás, stb.
-- Mutassa be egy választott szerver oldali rendszerrel a jogosultság kezelést.
+| Tételszám | Tétel szövege | Kidolgozás |
+|:---:|---|---|
+| 1. | Relációs adatbázis tervezés módszerei.<br>• Melyek a relációs adatmodellek fő jellemzői, komponensei? Milyen szabályok alkalmazásával képezhetünk le szemantikai modellt relációs modellbe?<br>• Definiálja a funkcionális függőséget! Ismertesse az Armstrong axiómákat! Kulcs, szuperkulcs fogalma. Milyen normálformákat ismer? Normalizálás lépései.<br>• primary key, foreign key, unique key, index fogalma<br>• index kezelés, bfa felépítése | [Kidolgozás](SPECALK/SPECALK-01/SPECALK-2022-1_Relacios_adatbazis_tervezese.md) |
+| 2. | Ismertesse a relációs adatbáziskezelés módszereit tranzakciókezeléssel és a SQL utasításokkal!<br>• Mi a tranzakció, mi a jelentősége? Mik az ACID elvek? Milyen utasításokkal jelezhetjük a tranzakció kezdetét és végét? Mi a konkurens működés lényege, milyen zárakat (lock) alkalmazhatunk a konkurens végrehajtásból fakadó problémák kiküszöbölésére? Milyen izolációs szinteket definiálhatunk?<br>• Mutassa be az SQL nyelvet! Ismertesse a DDL és DML utasításokat!. A felsoroltaknak mi a lényege, milyen műveletet végzünk velük? Ismertesse a DDL és DML közti különbséget tranzakciókezelés szempontjából.<br>• Milyen adattípusok használatát támogatják az adatbáziskezelő rendszerek és az SQL nyelv? SQL programozás: tárolt eljárások (Stored Procedures), felhasználói függvények (User Defined Functions), triggerek jelentősége, használata. | [Kidolgozás](SPECALK/SPECALK-02/SPECALK-2022-2_Tranzakciok_es_SQL.md) |
+| 3. | Ismertesse a verziókezelők fajtáit, nevezzen meg verziókezelő programokat!<br>• Fejtse ki a különbséget az elosztott és a központi verziókezelés között.<br>• Gyakorlati példákkal mutassa be az alábbi fogalmak lényegét: branch, tag, commit, merge, rebase, fetch. Mutassa be a Git Flow folyamatát.<br>• Mutassa be a tesztelés lehetőségeit és life-cycle folyamatok kezelését a forrás-kódra vonatkozóan. | [Kidolgozás](SPECALK/SPECALK-03/SPECALK-2022-3_Verziokezeles_Git_Flow_es_teszteles.md) |
+| 4. | Ismertesse a réteges alkalmazás fejlesztés lényegét, sorolja fel annak előnyét, milyen rétegeket tud megkülönböztetni, melyiknek mi a feladata?<br>• Prezentálja egy példa alkalmazás felépítését | [Kidolgozás](SPECALK/SPECALK-04/SPECALK-2022-4_Reteges_alkalmazasfejlesztes.md) |
+| 5. | Ismertesse a webszolgáltatások típusait, melyiknek mi a formátuma, lényege, eszköze.<br>• Milyen publikus web szolgáltatásokat ismer?<br>• Mutassa be a SOA és annak elveinek lényegét<br>• Mi a különbség a REST és az RPC között? | [Kidolgozás](SPECALK/SPECALK-05/SPECALK-2022-5_Webszolgaltatasok_SOA_REST_es_RPC.md) |
+| 6. | Ismertesse az objektumorientált programozás fogalmát, elveit, eszközeit:<br>• Osztály, objektum, interfész<br>• Osztályok, objektumok közötti kapcsolatok típusai<br>• SOLID elvek és megvalósításuk eszközei | [Kidolgozás](SPECALK/SPECALK-06/SPECALK-2022-6_Objektumorientalt_programozas.md) |
+| 7. | Ismertesse a szerver oldali alkalmazások működését és felépítését! (Választhat az Enterprise Java, Spring, NodeJS vagy ASP.NET technológiák közül.)<br>• Ismertesse a szálkezelést, a kritikus pontjait és azok megoldási lehetőségét, Reflection és Annotation lényegét!<br>• Ismertesse a fentiek felhasználási területeit.<br>• Milyen keretrendszerek milyen módon épülnek a fenti apparátusokra. | [Előkészített tételmappa](SPECALK/SPECALK-07/README.md) |
+| 8. | Ismertesse a nagy szoftverrendszerek fejlesztési modelljeit! (Vízesés, evolúciós, iteratív, spirál modell, RUP)<br>• Mi jellemzi az agilis módszertanokat? Milyen alapelveket vallanak az agilis módszerek? Mi a Scrum lényege? | [Előkészített tételmappa](SPECALK/SPECALK-08/README.md) |
+| 9. | Ismertesse a keretrendszerek használatához kapcsolódó tervezési és implementációs fogalmakat.<br>• Ismertesse a Dependency Injection programtervezési mintát, milyen scope-okat ismer?<br>• Mi az az IOC container, mi a működési elve?<br>• Mutassa be a Spring keretrendszert! Milyen modulokat ismer? | [Előkészített tételmappa](SPECALK/SPECALK-09/README.md) |
+| 10. | Ismertesse a jogosultságkezelési biztonsági elveket rétegenként szoftverfejlesztés kapcsán!<br>• Ismertesse a SQL injection lényegét, milyen módszereket ismer ennek elkerülésére?<br>• Ismertesse a hálózati adatbiztonság kihívásait és megoldásukat az alkalmazás fejlesztés viszonylatában. Mutassa be az AES, RSA, DH algoritmusok felhasználását, példákon keresztül, pl. webes szolgáltatáshoz tanúsítvány kérés, jelszó titkosítás, stb.<br>• Mutassa be egy választott szerver oldali rendszerrel a jogosultság kezelést. | [Előkészített tételmappa](SPECALK/SPECALK-10/README.md) |
 
 <a id="system"></a>
 
 ## SYSTEM – Műszaki rendszerek információtechnológiája
 
-### SYSTEM-2022-1
-
-[Kidolgozás](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md)
-
-Rendszerek jellemzése, leírási módjaik. Jelek osztályozása. Vezérlés és szabályozás. A szabályozási kör felépítése. A szabályozással szemben támasztott követelmények.
-
-
-### SYSTEM-2022-2
-
-[Kidolgozás](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md)
-
-Lineáris rendszermodellek: bemenet/kimenet modellek és tulajdonságaik. Vizsgáló jelek és tulajdonságaik. Nevezetes válaszfüggvények. Az átviteli függvény. Rendszervizsgálat idő- és operátortartományban.
-
-
-### SYSTEM-2022-3
-
-[Kidolgozás](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md)
-
-Fourier-sor, Fourier-integrál, a spektrum fogalma. A Fourier- és Laplace-transzformáció alkalmazhatósága, azonosságai. Inverz-transzformációk.
-
-
-### SYSTEM-2022-4
-
-[Kidolgozás](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md)
-
-Tipikus dinamikus tagok leírása idő- és operátortartományban (Nullad-, első- és másodrendű tag, tiszta integráló és egytárolós integráló tag, tiszta deriváló és közelítő deriváló tag). Jellemzésük, jellemző paramétereik hatásának bemutatása az átmeneti, illetve a súlyfüggvény segítségével.
-
-
-### SYSTEM-2022-5
-
-[Előkészített tételmappa](SYSTEM/SYSTEM-05/README.md)
-
-Rendszervizsgálat frekvenciatartományban. Frekvenciafüggvény (átviteli karakterisztika) származtatása és ábrázolási módjai. A Nyquist- és Bode-diagram sajátosságai. Tipikus dinamikus tagok (Nullad-, első- és másodrendű tag, tiszta integráló és egytárolós integráló tag, tiszta deriváló és közelítő deriváló tag) frekvenciafüggvényei.
-
-
-### SYSTEM-2022-6
-
-[Előkészített tételmappa](SYSTEM/SYSTEM-06/README.md)
-
-Rendszerek stabilitásvizsgálata: általános stabilitási definíciók és kritériumok. Szabályozási körök stabilitásvizsgálata Nyquist- és Bode-diagramokkal. Erősítési- és fázistartalék.
-
-
-### SYSTEM-2022-7
-
-[Előkészített tételmappa](SYSTEM/SYSTEM-07/README.md)
-
-Folytonos idejű rendszerek szabályozása: az egyhurkos szabályozási kör elemei, eredő átviteli függvényeinek meghatározása. Szabályozások típusszám szerinti csoportosítása. Az arányos, integráló és deriváló tag szerepe a szabályozóban.
-
-
-### SYSTEM-2022-8
-
-[Előkészített tételmappa](SYSTEM/SYSTEM-08/README.md)
-
-P-, PI-, PD- és PID-szabályozók jellemzése idő- és frekvenciatartományban (differenciálegyenlet, átmeneti függvény, átviteli karakterisztika). A PID-szabályozó jellemző paraméterei, hatásuk a szabályozás minőségi jellemzőire, a paraméterbeállítás módszerei.
-
-
-### SYSTEM-2022-9
-
-[Előkészített tételmappa](SYSTEM/SYSTEM-09/README.md)
-
-Diszkrét idejű rendszerek: a mintavételezés típusai, fizikai és matematikai mintavételezés fogalma, a Shannon-tétel értelmezése idő- és frekvenciatartományban. Az impulzusátviteli függvény fogalma, a z- és inverz z-transzformáció.
-
-
-### SYSTEM-2022-10
-
-[Előkészített tételmappa](SYSTEM/SYSTEM-10/README.md)
-
-Digitális szabályozások: a digitális PID-algoritmus származtatása. A folytonos és diszkrét idejű PID-algoritmus összehasonlítása. A pozíció- és sebességalgoritmus jellemzői. A diszkrét idejű szabályozót tartalmazó szabályozási kör hatásvázlata, a tartószerv fogalma, működésének értelmezése.
-
+| Tételszám | Tétel szövege | Kidolgozás |
+|:---:|---|---|
+| 1. | Rendszerek jellemzése, leírási módjaik. Jelek osztályozása. Vezérlés és szabályozás. A szabályozási kör felépítése. A szabályozással szemben támasztott követelmények. | [Kidolgozás](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) |
+| 2. | Lineáris rendszermodellek: bemenet/kimenet modellek és tulajdonságaik. Vizsgáló jelek és tulajdonságaik. Nevezetes válaszfüggvények. Az átviteli függvény. Rendszervizsgálat idő- és operátortartományban. | [Kidolgozás](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) |
+| 3. | Fourier-sor, Fourier-integrál, a spektrum fogalma. A Fourier- és Laplace-transzformáció alkalmazhatósága, azonosságai. Inverz-transzformációk. | [Kidolgozás](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) |
+| 4. | Tipikus dinamikus tagok leírása idő- és operátortartományban (Nullad-, első- és másodrendű tag, tiszta integráló és egytárolós integráló tag, tiszta deriváló és közelítő deriváló tag). Jellemzésük, jellemző paramétereik hatásának bemutatása az átmeneti, illetve a súlyfüggvény segítségével. | [Kidolgozás](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) |
+| 5. | Rendszervizsgálat frekvenciatartományban. Frekvenciafüggvény (átviteli karakterisztika) származtatása és ábrázolási módjai. A Nyquist- és Bode-diagram sajátosságai. Tipikus dinamikus tagok (Nullad-, első- és másodrendű tag, tiszta integráló és egytárolós integráló tag, tiszta deriváló és közelítő deriváló tag) frekvenciafüggvényei. | [Előkészített tételmappa](SYSTEM/SYSTEM-05/README.md) |
+| 6. | Rendszerek stabilitásvizsgálata: általános stabilitási definíciók és kritériumok. Szabályozási körök stabilitásvizsgálata Nyquist- és Bode-diagramokkal. Erősítési- és fázistartalék. | [Előkészített tételmappa](SYSTEM/SYSTEM-06/README.md) |
+| 7. | Folytonos idejű rendszerek szabályozása: az egyhurkos szabályozási kör elemei, eredő átviteli függvényeinek meghatározása. Szabályozások típusszám szerinti csoportosítása. Az arányos, integráló és deriváló tag szerepe a szabályozóban. | [Előkészített tételmappa](SYSTEM/SYSTEM-07/README.md) |
+| 8. | P-, PI-, PD- és PID-szabályozók jellemzése idő- és frekvenciatartományban (differenciálegyenlet, átmeneti függvény, átviteli karakterisztika). A PID-szabályozó jellemző paraméterei, hatásuk a szabályozás minőségi jellemzőire, a paraméterbeállítás módszerei. | [Előkészített tételmappa](SYSTEM/SYSTEM-08/README.md) |
+| 9. | Diszkrét idejű rendszerek: a mintavételezés típusai, fizikai és matematikai mintavételezés fogalma, a Shannon-tétel értelmezése idő- és frekvenciatartományban. Az impulzusátviteli függvény fogalma, a z- és inverz z-transzformáció. | [Előkészített tételmappa](SYSTEM/SYSTEM-09/README.md) |
+| 10. | Digitális szabályozások: a digitális PID-algoritmus származtatása. A folytonos és diszkrét idejű PID-algoritmus összehasonlítása. A pozíció- és sebességalgoritmus jellemzői. A diszkrét idejű szabályozót tartalmazó szabályozási kör hatásvázlata, a tartószerv fogalma, működésének értelmezése. | [Előkészített tételmappa](SYSTEM/SYSTEM-10/README.md) |
