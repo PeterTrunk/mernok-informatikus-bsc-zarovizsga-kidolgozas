@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 17 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 18 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -62,7 +62,7 @@ Ismertesse a routerek felépítését és feladatát, részletezze a különböz
 
 ### NETCOMP-2022-6
 
-[Előkészített tételmappa](NETCOMP/NETCOMP-06/README.md)
+[Kidolgozás](NETCOMP/NETCOMP-06/NETCOMP-2022-6_IO_DMA_lemezutemezes_RAID.md)
 
 Ismertesse az Input/Output lehetséges módszereit az operációs rendszerekben és részletesen mutassa be a DMA működését. Ismertesse a merev lemezekről való olvasás problémáit, a fej pozicionálási stratégiáit. Ismertesse a RAID technikákat és hasonlítsa össze őket.
 
