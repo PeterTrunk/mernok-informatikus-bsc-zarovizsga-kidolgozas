@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 21 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 22 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -97,7 +97,7 @@ Ismertesse a processzusok kommunikációjára használható módszereket. Ismert
 
 ### NETCOMP-2022-11
 
-[Előkészített tételmappa](NETCOMP/NETCOMP-11/README.md)
+[Kidolgozás](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md)
 
 Ismertesse a teljesítménynövelés lehetőségeit, az egyes lehetőségek korlátait, a mai tervezési elvekben megjelenő teljesítménynövelési módszereket (ciklusszám növelés, ciklushossz csökkentés, párhuzamosítás). Ismertesse az utasításszintű és processzorszintű párhuzamosítás jellemzőit. Ismertesse az elágazás jövendölés jelentőségét, a lehetséges stratégiákat.
 
