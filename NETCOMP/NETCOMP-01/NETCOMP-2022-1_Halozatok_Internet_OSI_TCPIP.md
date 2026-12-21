@@ -283,7 +283,7 @@ A TCP/IP a gyakorlatból született: **először voltak a protokollok**, a model
 | 2 | **Adatkapcsolati** | átvitel két **szomszédos** csomópont között, keretezés, MAC-címzés, hibajelzés, közeghozzáférés | keret | Ethernet, 802.11 (Wi-Fi), PPP |
 | 1 | **Fizikai** | bitek „a vezetéken” | bit | réz, optika, rádió |
 
-Az **ARP** az IP-címet MAC-címre fordítja, így a 2. és a 3. réteg határán áll. Részletesen a [NETCOMP-3](../NETCOMP-03/README.md) tárgyalja.
+Az **ARP** az IP-címet MAC-címre fordítja, így a 2. és a 3. réteg határán áll. Részletesen a [NETCOMP-3](../NETCOMP-03/NETCOMP-2022-3_ARP_ICMP_DHCP_hosztok_kommunikacioja.md) tárgyalja.
 
 **A homokóra-elv.** Felül sok alkalmazás és alul sok átviteli technológia van, de középen egyetlen közös protokoll, az **IP**. Bármilyen alkalmazás futhat bármilyen hálózaton, ha az IP mindkettőhöz illeszkedik („IP over everything, everything over IP”). Ez az Internet bővíthetőségének a kulcsa.
 
