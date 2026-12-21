@@ -2,19 +2,90 @@
 
 > A tranzisztorok mely tulajdonsága teszi őket alkalmassá arra, hogy a számítógépek elemi komponensei lehessenek? Mik az elemi kapuk, mi a Boole-algebra? Mi az áramköri ekvivalencia?
 
+**A felelet váza:**
+
+1. a tranzisztor mint vezérelt kapcsoló, és **miért** alkalmas (kétállapotú, gyors, erősít és jelet regenerál, kicsi, olcsó, integrálható);
+2. logikai szintek, a CMOS-inverter és a CMOS NAND;
+3. az elemi kapuk igazságtáblái, a funkcionális teljesség (NAND, NOR);
+4. a Boole-algebra:
+   - az azonosságok,
+   - az igazságtáblából kanonikus alak, majd egyszerűsítés (algebrával, Karnaugh-táblával);
+5. az áramköri ekvivalencia: definíció, bizonyítás igazságtáblával és algebrával, rajz.
+
 ## 1. Hogyan lesz a tranzisztorból logikai kapcsoló?
 
 **A tranzisztor elektromosan vezérelhető kapcsolóként használható.** Egy vezérlőjel hatására az áramút vezető és lezárt állapot között válthat. A kapcsolás gyors, az eszköz kicsi, és sok ilyen elem integrálható egyetlen lapkára. A kapcsolók megfelelő összekötésével olyan áramkört építhetünk, amelynek kimenetén a bemenetektől függően alacsony vagy magas feszültség jelenik meg. Ehhez a két feszültségtartományhoz rendeljük a logikai 0-t és 1-et.
 
-**Miért tartományokról beszélünk?** A feszültség fizikai mennyiség, folytonosan változik. Egy kapu meghatározott határok között alacsonynak vagy magasnak érzékeli a bemenetét. Ezért egy kisebb zavar még megőrizheti a logikai értéket. A konkrét határok a tápfeszültségtől és az alkalmazott logikai családtól függenek. A kapcsolásnak terjedési késleltetése is van, vagyis a helyes kimenet a bemenet változása után kis idővel áll be.
+**Miért tartományokról beszélünk?** A feszültség fizikai mennyiség, folytonosan változik. Egy kapu meghatározott határok között alacsonynak vagy magasnak érzékeli a bemenetét. Ezért egy kisebb zavar még megőrizheti a logikai értéket. A konkrét határok a tápfeszültségtől és az alkalmazott logikai családtól függenek.
 
-**Két tranzisztortípus a felelethez.** A bipoláris tranzisztor (BJT) elektródái a bázis, a kollektor és az emitter. Kapcsolóüzemben a bázis vezérlésével lezárt vagy vezető állapotot hozunk létre. A MOSFET elektródái közül a digitális kapcsolás megértéséhez a gate, source és drain fontos: a gate és a source közötti feszültség vezérli a source és drain közötti csatornát. A CMOS logika egymást kiegészítő nMOS és pMOS tranzisztorokat használ.
+- Tanenbaum klasszikus (TTL-korabeli) példájában 0–1 V a 0, és 2–5 V az 1.
+- A mai CMOS-lapkák magja 1 V körüli tápfeszültséggel működik.
 
-**Lerajzolható példa – CMOS inverter.** Felül egy pMOS köti a kimenetet a pozitív tápfeszültséghez, alul egy nMOS köti a földhöz. A két gate közös bemenete A. Alacsony bemenetnél a pMOS vezet, így a kimenet magas. Magas bemenetnél az nMOS vezet, így a kimenet alacsony. Ezzel megépítettük a **NEM** műveletet. A vezető tranzisztor önmagában tehát nem jelent automatikusan logikai 1-et: az számít, hová kapcsolja a kimenetet.
+A kapcsolásnak terjedési késleltetése is van, vagyis a helyes kimenet a bemenet változása után kis idővel áll be.
+
+**Két tranzisztortípus a felelethez.**
+
+- A **bipoláris tranzisztor** (BJT) elektródái a bázis, a kollektor és az emitter. Kapcsolóüzemben a bázis vezérlésével lezárt vagy vezető állapotot hozunk létre.
+- A **MOSFET** elektródái közül a digitális kapcsolás megértéséhez a gate, a source és a drain fontos: a gate és a source közötti feszültség vezérli a source és drain közötti csatornát.
+- A **CMOS** logika egymást kiegészítő nMOS és pMOS tranzisztorokat használ.
+
+### 1.1 Miért éppen a tranzisztor? (A tétel első kérdése)
+
+A döntő tulajdonság az, hogy a tranzisztor **egy kis vezérlőjellel ki- és bekapcsolható, nagyon gyors bináris kapcsoló**, amely **erősít** is. Ebből következik minden más:
+
+| Tulajdonság | Miért fontos a számítógépnek? |
+|---|---|
+| **Két jól elkülönülő, stabil állapot** (lezárt vagy vezet) | Természetes módon ábrázolja a 0-t és az 1-et. |
+| **Erősítés:** a vezérléshez a kapcsolt áram, illetve energia töredéke elég | **Egy kapu kimenete több kapu bemenetét is meghajthatja** (*fan-out*), és a kapuk láncba köthetők. |
+| **Jelregenerálás** | Minden kapu a kimenetén **visszaállítja** a tiszta 0 vagy 1 szintet, így a zaj nem halmozódik fel több millió kapun át. Ezt adja az erősítés és a nemlineáris kapcsolási jelleggörbe. |
+| **Nagyon gyors kapcsolás** (ma pikoszekundumok, régebben néhány ns) | GHz-es órajel lehetséges. |
+| **Kicsi, integrálható** | Ugyanazon a lapkán milliárdnyi tranzisztor (Moore-törvény). Olcsó, a vezetékek rövidek, ezért gyors. |
+| **Kis fogyasztás**, különösen CMOS-ban | Nyugalmi állapotban (statikusan) a CMOS-kapu szinte nem fogyaszt, csak átkapcsoláskor. |
+| **Megbízható, hosszú élettartamú, azonnal üzemkész** | Az elektroncsővel szemben nincs bemelegedés, kiégés vagy mozgó alkatrész. |
+| **Komplementer párok** (n- és p-típus, npn és pnp) | Egyszerű, kis fogyasztású kapuk: a CMOS a felhúzó és a lehúzó ágat kiegészítő tranzisztorokkal építi. |
+
+### 1.2 Tanenbaum egyszerűsített bipoláris kapui
+
+Tanenbaum modelljében egy tranzisztor, egy ellenállás és a tápfeszültség (Vcc) a kapu:
+
+- **Inverter:** egy tranzisztor a kimenet és a föld között. Ha a bázis (bemenet) magas, a tranzisztor vezet, és a kimenetet a földre húzza (0). Ha alacsony, a tranzisztor zár, és az ellenálláson át a kimenet Vcc-n van (1).
+- **NAND:** **két sorba kötött** tranzisztor. A kimenet csak akkor 0, ha **mindkettő** vezet, vagyis A = B = 1.
+- **NOR:** **két párhuzamosan kötött** tranzisztor. A kimenet 0, ha **bármelyik** vezet.
+- **AND** és **OR** = NAND, illetve NOR + inverter. Ezért ebben a modellben **3 tranzisztor**, a NAND és a NOR csak **2**. Ezért tekinti Tanenbaum a NAND-ot és a NOR-t elsődleges kapunak.
+
+**Lerajzolható példa – CMOS inverter.** Felül egy pMOS köti a kimenetet a pozitív tápfeszültséghez, alul egy nMOS köti a földhöz. A két gate közös bemenete A.
+
+- Alacsony bemenetnél a pMOS vezet, így a kimenet magas.
+- Magas bemenetnél az nMOS vezet, így a kimenet alacsony.
+
+Ezzel megépítettük a **NEM** műveletet. A vezető tranzisztor önmagában tehát nem jelent automatikusan logikai 1-et: az számít, hová kapcsolja a kimenetet.
+
+**CMOS NAND kapu:**
+
+- A **felhúzó** (pMOS) hálózatban **két párhuzamos** pMOS van: ha **bármelyik** bemenet 0, a kimenet a tápfeszültségre kerül.
+- A **lehúzó** (nMOS) hálózatban **két soros** nMOS van: a kimenet csak akkor kerül a földre, ha **mindkét** bemenet 1.
+- A két ág egymás **duálisa**: soros ↔ párhuzamos. Egyszerre soha nem vezet mindkét ág, ezért nyugalomban nem folyik áram.
+
+```mermaid
+flowchart TB
+    VDD(["+VDD (logikai 1)"]) --- PA["pMOS (A)"]
+    VDD --- PB["pMOS (B)"]
+    PA --- Y(("Y kimenet"))
+    PB --- Y
+    Y --- NA["nMOS (A)"]
+    NA --- NB["nMOS (B)"]
+    NB --- GND(["föld (logikai 0)"])
+    classDef p fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef n fill:#fde2c8,stroke:#c0392b,color:#000
+    class PA,PB p
+    class NA,NB n
+```
+
+*CMOS NAND: két párhuzamos pMOS felhúz, ha A = 0 vagy B = 0. Két soros nMOS lehúz, ha A = 1 és B = 1. Így Y = ¬(A·B), összesen 4 tranzisztorral.*
 
 ## 2. Elemi logikai kapuk
 
-**A logikai kapu** egy vagy több logikai bemenetből adott függvény szerint kimeneti értéket állít elő. Az alapműveletek a NEM, az ÉS és a megengedő VAGY. A kapu rajzjelén a kis kör az adott csatlakozásnál negálást jelöl. A NEM egybemenetű kapu: 0-ból 1-et, 1-ből 0-t készít.
+**A logikai kapu** egy vagy több logikai bemenetből adott függvény szerint kimeneti értéket állít elő. Az alapműveletek a NEM, az ÉS és a megengedő VAGY. A kapu rajzjelén a kis kör (**inverziós gömb**) az adott csatlakozásnál negálást jelöl. A NEM egybemenetű kapu: 0-ból 1-et, 1-ből 0-t készít.
 
 | A | B | AND (ÉS) | OR (VAGY) | NAND (NEM-ÉS) | NOR (NEM-VAGY) | XOR (kizáró VAGY) | XNOR (egyezés) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -23,7 +94,11 @@
 | 1 | 0 | 0 | 1 | 1 | 0 | 1 | 0 |
 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
 
-Az **ÉS** akkor ad 1-et, ha mindkét bemenet 1. A **VAGY** esetében legalább az egyik 1. Két bemenetnél az **XOR** pontosan akkor ad 1-et, ha a bemenetek különböznek. Például egybites összeadásnál 1 + 1 binárisan 10: az összegbit 0 (XOR), az átvitelbit 1 (AND).
+Az **ÉS** akkor ad 1-et, ha mindkét bemenet 1. A **VAGY** esetében legalább az egyik 1. Két bemenetnél az **XOR** pontosan akkor ad 1-et, ha a bemenetek különböznek. Például egybites összeadásnál 1 + 1 binárisan 10: az összegbit 0 (XOR), az átvitelbit 1 (AND). Ez a **félösszeadó**: S = A ⊕ B, C = A·B. Két félösszeadóból és egy VAGY kapuból teljes összeadó lesz, abból pedig többbites összeadó, vagyis az ALU alapja.
+
+Két bemenetnek **2⁴ = 16** különböző Boole-függvénye van, *n* bemenetnek 2^(2ⁿ). Ezekből csak néhány kap saját kaput. A többi kapukból összerakható.
+
+A kapukat lapkákba tokozva gyártják. Az integráltság fokai: SSI (néhány kapu), MSI, LSI, VLSI (milliónyi és milliárdnyi tranzisztor).
 
 ### Mit jelent a funkcionális teljesség?
 
@@ -35,11 +110,50 @@ NAND-kapukkal ezt a vizsgán három lépésben meg is mutathatod:
 2. **ÉS:** legyen X = NAND(A, B). Ekkor NAND(X, X) = A·B, mert a második kapu visszafordítja az első negálását.
 3. **VAGY:** NAND(NAND(A, A), NAND(B, B)) = ¬(¬A·¬B) = A+B. Az utolsó egyenlőség De Morgan törvénye.
 
-NOR esetén ugyanígy NOR(A,A) = ¬A. A NOR kimenetét negálva VAGY-ot kapunk, a két bemenetet előre negálva pedig NOR(¬A,¬B) = A·B. **A teljesség logikai tulajdonság.** A tranzisztorszám a kapcsolástechnikától függ. Például hagyományos statikus komplementer CMOS-ban egy kétbemenetű NAND négy tranzisztorból, egy inverter kettőből áll.
+```mermaid
+flowchart LR
+    subgraph OR3["VAGY három NAND-ból"]
+        direction LR
+        A3(["A"]) --> N1["NAND"]
+        A3 --> N1
+        B3(["B"]) --> N2["NAND"]
+        B3 --> N2
+        N1 -- "¬A" --> N3["NAND"]
+        N2 -- "¬B" --> N3
+        N3 --> Y3(["A + B"])
+    end
+    subgraph AND2["ÉS két NAND-ból"]
+        direction LR
+        A2(["A"]) --> M1["NAND"]
+        B2(["B"]) --> M1
+        M1 -- "¬(AB)" --> M2["NAND"]
+        M1 -- "¬(AB)" --> M2
+        M2 --> Y2(["A · B"])
+    end
+    subgraph NOT1["NEM egy NAND-ból"]
+        direction LR
+        A1(["A"]) --> K1["NAND"]
+        A1 --> K1
+        K1 --> Y1(["¬A"])
+    end
+```
+
+NOR esetén ugyanígy NOR(A,A) = ¬A. A NOR kimenetét negálva VAGY-ot kapunk, a két bemenetet előre negálva pedig NOR(¬A,¬B) = A·B. **A teljesség logikai tulajdonság.** A tranzisztorszám a kapcsolástechnikától függ. Például hagyományos statikus komplementer CMOS-ban egy kétbemenetű NAND négy tranzisztorból, egy inverter kettőből áll. Az AND és az OR ott 6 tranzisztor, mert NAND, illetve NOR plusz egy inverter.
+
+Egy további gyakorlópélda: **az XOR négy NAND-ból.** Legyen X = NAND(A, B). Ekkor
+
+$$A \oplus B = \text{NAND}\big(\text{NAND}(A, X),\ \text{NAND}(B, X)\big).$$
+
+Mind a négy bemeneti kombinációra ellenőriztem.
 
 ## 3. Boole-algebra – hogyan írunk le egy áramkört?
 
-A digitális logikában a **kétértékű Boole-algebra** a {0, 1} halmazon értelmezett ÉS, VAGY és NEM műveletekkel, valamint azok azonosságaival írja le a logikai kapcsolatokat. Jelölésünkben AB vagy A·B jelentése ÉS, A+B jelentése VAGY, ¬A jelentése NEM. Ezért a Boole-kifejezésben 1+1 = 1. Az **igazságtábla** minden bemeneti kombinációhoz megadja a kimenetet. Ha n független bináris bemenet van, a táblának 2ⁿ sora van.
+A **Boole-algebra** George Boole (1854) logikai algebrája. Claude Shannon mutatta meg 1938-ban, hogy **kapcsolóhálózatok** (relék, később tranzisztorok) leírására alkalmas. Ez a **kapcsolási algebra**.
+
+A digitális logikában a **kétértékű Boole-algebra** a {0, 1} halmazon értelmezett ÉS, VAGY és NEM műveletekkel, valamint azok azonosságaival írja le a logikai kapcsolatokat.
+
+- Jelölésünkben AB vagy A·B jelentése ÉS, A+B jelentése VAGY, ¬A jelentése NEM. Ezért a Boole-kifejezésben 1+1 = 1.
+- Az **igazságtábla** minden bemeneti kombinációhoz megadja a kimenetet. Ha n független bináris bemenet van, a táblának 2ⁿ sora van. Sok változónál ez kényelmetlen, ezért képlettel adjuk meg a függvényt.
 
 | Azonosság | Példa | Mire jó? |
 |---|---|---|
@@ -47,16 +161,52 @@ A digitális logikában a **kétértékű Boole-algebra** a {0, 1} halmazon ért
 | Idempotencia és komplementer | A+A = A, A·A = A, A+¬A = 1, A·¬A = 0 | Ismétlődő vagy egymást kizáró feltételek felismerésére. |
 | Felcserélhetőség és csoportosíthatóság | AB = BA, (A+B)+C = A+(B+C) | A tagok átrendezésére. Mindkét tulajdonság az ÉS-re és a VAGY-ra is igaz. |
 | Disztributivitás | AB+AC = A(B+C), illetve A+BC = (A+B)(A+C) | Közös feltétel kiemelésére vagy egy kifejezés felbontására. |
-| Elnyelés | A+AB = A | A B-t vizsgáló ág elhagyható, mert csak akkor lehet 1, amikor A már 1. |
+| Elnyelés | A+AB = A, illetve A(A+B) = A | A B-t vizsgáló ág elhagyható, mert csak akkor lehet 1, amikor A már 1. |
 | Kettős negálás, De Morgan | ¬¬A = A, ¬(AB) = ¬A+¬B, ¬(A+B) = ¬A·¬B | Negálás átvitelére a kapu bemeneteire. Az ÉS és a VAGY eközben felcserélődik. |
 
-**Igazságtáblából kapuhálózat.** A kapott PDF 2. oldalának példája egy háromváltozós többségi függvény: akkor 1 a kimenet, ha legalább két bemenet 1. Az 1-et adó sorok 011, 101, 110 és 111. Minden ilyen sorhoz írj egy ÉS-tagot: az 1-es bemenetet önmagában, a 0-st negálva használd. A négy tagot VAGY-gyal összekötve **M = ¬A·B·C + A·¬B·C + A·B·¬C + A·B·C**. Ugyanezt rövidebben **M = AB+AC+BC** adja: legalább egy bemenetpár mindkét tagja 1. Ez megmutatja, hogyan lesz a szöveges feladatból igazságtábla, abból képlet, majd kapcsolási rajz.
+**Dualitás:** minden azonosságnak van duálisa, amelyben az ÉS és a VAGY, illetve a 0 és az 1 helyet cserél. Például A+0 = A duálisa A·1 = A.
+
+**De Morgan a rajzon:** a NAND rajzolható úgy is, mint egy **VAGY kapu negált bemenetekkel**, a NOR pedig mint egy **ÉS kapu negált bemenetekkel**. Ez a „buborék-áttolás”: a negálás áttolható a kapu túloldalára, ha közben az ÉS és a VAGY felcserélődik.
+
+**Igazságtáblából kapuhálózat.** A kapott PDF 2. oldalának példája egy háromváltozós többségi függvény: akkor 1 a kimenet, ha legalább két bemenet 1.
+
+- Az 1-et adó sorok 011, 101, 110 és 111.
+- Minden ilyen sorhoz írj egy ÉS-tagot: az 1-es bemenetet önmagában, a 0-st negálva használd.
+- A négy tagot VAGY-gyal összekötve **M = ¬A·B·C + A·¬B·C + A·B·¬C + A·B·C**.
+- Ugyanezt rövidebben **M = AB+AC+BC** adja: legalább egy bemenetpár mindkét tagja 1.
+
+Ez megmutatja, hogyan lesz a szöveges feladatból igazságtábla, abból képlet, majd kapcsolási rajz.
+
+- Ez a **kanonikus diszjunktív normálforma** (mintermek VAGY-a, „szorzatok összege”). Minden függvény felírható így, ezért elég az {ÉS, VAGY, NEM} készlet, és ezért **teljes**.
+- Duálisa a **konjunktív normálforma**: a 0-t adó sorokból képzett VAGY-tagok ÉS-e.
+
+**Egyszerűsítés Karnaugh-táblával.** A tábla úgy rendezi a sorokat, hogy a szomszédos cellák **egy** változóban különböznek (Gray-kód). Ezért a szomszédos 1-esek összevonhatók, és a változó, amelyben különböznek, kiesik.
+
+| AB \ C | C = 0 | C = 1 |
+|---|---|---|
+| **00** | 0 | 0 |
+| **01** | 0 | **1** |
+| **11** | **1** | **1** |
+| **10** | 0 | **1** |
+
+A három átfedő kettes csoport:
+
+- **AB:** a 11-es sor, mindkét oszlop,
+- **BC:** a C = 1 oszlop, 01 és 11,
+- **AC:** a C = 1 oszlop, 11 és 10.
+
+Az eredmény M = AB + BC + AC, ugyanaz, mint fent. Algebrailag is levezethető, ha az A·B·C tagot többször felhasználjuk (A + A = A): ¬A·B·C + A·B·C = BC, és így tovább.
 
 ## 4. Áramköri ekvivalencia – bizonyítás egy példán
 
 **Két kombinációs áramkör funkcionálisan ekvivalens**, ha azonos bemeneti értékek mellett minden lehetséges kombinációra azonosak a megfelelő, beállt kimeneteik. Ez teljes igazságtáblával vagy Boole-algebrai azonosságokkal bizonyítható. Néhány próbabemenet egyezése még kevés, egyetlen eltérő sor viszont már ellenpélda.
 
-Legyen A egy engedélyező jel, B és C pedig két külön kérés. A kimenet akkor legyen aktív, ha van engedély, és legalább az egyik kérés beérkezett. Az **első kapcsolás** külön-külön ellenőrzi a két engedélyezett kérést, majd egyesíti őket: F = AB+AC. A **második kapcsolás** először a kéréseket egyesíti, aztán ellenőrzi az engedélyt: G = A(B+C).
+**Miért fontos?** A tervezők **kevesebb vagy egyszerűbb kapuval** szeretnék ugyanazt a függvényt megvalósítani. Ez kisebb lapkaterület, alacsonyabb ár, kisebb fogyasztás, gyakran kisebb késleltetés. Esetleg csak egyféle kapu használata (csupa NAND), ami a gyártásban előnyös. A Boole-algebra az eszköz, amellyel ilyen ekvivalens, de olcsóbb áramkört találnak.
+
+Legyen A egy engedélyező jel, B és C pedig két külön kérés. A kimenet akkor legyen aktív, ha van engedély, és legalább az egyik kérés beérkezett.
+
+- Az **első kapcsolás** külön-külön ellenőrzi a két engedélyezett kérést, majd egyesíti őket: F = AB+AC.
+- A **második kapcsolás** először a kéréseket egyesíti, aztán ellenőrzi az engedélyt: G = A(B+C).
 
 | A | B | C | AB+AC | A(B+C) |
 |---|---|---|---:|---:|
@@ -69,7 +219,54 @@ Legyen A egy engedélyező jel, B és C pedig két külön kérés. A kimenet ak
 | 1 | 1 | 0 | 1 | 1 |
 | 1 | 1 | 1 | 1 | 1 |
 
-Mind a nyolc sor egyezik. Algebrailag ugyanezt a disztributivitás igazolja. **Rajzold is le:** F-hez két kétbemenetű ÉS kapu kimenetét vezesd egy VAGY kapuba. G-hez B-t és C-t vezesd egy VAGY kapuba, annak kimenetét és A-t pedig egy ÉS kapuba. Így három helyett két kapu elég ugyanahhoz a funkcióhoz. Az alkatrészszám csökkenése területet takaríthat meg. A tényleges késleltetés és fogyasztás a megvalósítástól is függ.
+Mind a nyolc sor egyezik. Algebrailag ugyanezt a disztributivitás igazolja.
+
+**Rajzold is le:**
+
+- F-hez két kétbemenetű ÉS kapu kimenetét vezesd egy VAGY kapuba.
+- G-hez B-t és C-t vezesd egy VAGY kapuba, annak kimenetét és A-t pedig egy ÉS kapuba.
+
+Így három helyett két kapu elég ugyanahhoz a funkcióhoz. Az alkatrészszám csökkenése területet takaríthat meg. A tényleges késleltetés és fogyasztás a megvalósítástól is függ.
+
+```mermaid
+flowchart LR
+    subgraph G2["G = A(B + C): 2 kapu"]
+        direction LR
+        gB(["B"]) --> gO["VAGY"]
+        gC(["C"]) --> gO
+        gA(["A"]) --> gN["ÉS"]
+        gO --> gN
+        gN --> gY(["G"])
+    end
+    subgraph F3["F = AB + AC: 3 kapu"]
+        direction LR
+        fA(["A"]) --> fN1["ÉS"]
+        fB(["B"]) --> fN1
+        fA --> fN2["ÉS"]
+        fC(["C"]) --> fN2
+        fN1 --> fO["VAGY"]
+        fN2 --> fO
+        fO --> fY(["F"])
+    end
+```
+
+**Megjegyzések:**
+
+- **A „beállt” szó fontos.** A két ekvivalens áramkör **átmenetileg** eltérhet, mert a jelek különböző utakon, különböző késleltetéssel érnek a kimenetre. Ilyenkor rövid **tüske** (*glitch*, hazárd) is keletkezhet. A funkcionális ekvivalencia csak a stabil kimenetekre vonatkozik.
+- **Sorrendi** (memóriát tartalmazó) áramköröknél az ekvivalenciához az állapotokat is figyelembe kell venni. Az egyszerű igazságtábla-összevetés csak **kombinációs** hálózatokra elég.
+- A lapkatervezés programjai az ekvivalenciát automatikusan, formális módszerekkel ellenőrzik, például minden optimalizálás után.
+
+## 5. Gyakori tévedések
+
+Ezek az örökölt jegyzetekben is előfordulnak.
+
+- **„Mind a 4 (AND, OR, NAND, NOR) teljes kapu, bármit meg lehet valósítani vele.”** Önmagában **csak a NAND és a NOR** teljes. Az AND vagy az OR egyedül nem tud negálni. Az {AND, OR} együtt sem teljes, mert a NEM hiányzik belőle.
+- **„A NAND és a NOR 2 tranzisztorból, az AND és az OR 3-ból áll.”** Ez **Tanenbaum egyszerűsített bipoláris** modelljében igaz (ellenállással felhúzott kapu). **CMOS-ban** a NOT 2, a NAND és a NOR 4, az AND és az OR 6 tranzisztor. Az arány megmarad: a NAND és a NOR olcsóbb, mint az AND és az OR. Ezért építkeznek inkább NAND-ból és NOR-ból.
+- **„A kapuknak három kapcsolatuk van a külvilággal: kollektor, bázis, emitter.”** (kapott PDF) Ez a **bipoláris tranzisztor** három kivezetése, nem a kapué. A kapunak bemenetei és kimenete van, plusz tápfeszültség és föld.
+- **„A tranzisztor 3 rétegű félvezető, a bázisfeszültség hatására a p–n átmenet kinyit.”** Ez csak a **bipoláris** tranzisztorra igaz (npn vagy pnp). A mai processzorok **MOSFET**-jeiben a gate feszültsége **csatornát** nyit a source és a drain között. Nincs bázisáram, a vezérlés feszültséggel, szinte áram nélkül történik.
+- **„A 0 a 0–1 V, az 1 a 2–5 V.”** Ez a régi TTL-logika (5 V-os) szintje. A konkrét határok a logikai családtól és a tápfeszültségtől függenek. A mai CMOS-magok 1 V körül vagy alatta dolgoznak. A lényeg a két **elkülönülő tartomány** és a köztük lévő **tiltott sáv**.
+- **„Az ekvivalens áramkörök ugyanúgy viselkednek.”** Csak **funkcionálisan**, a beállt kimeneteikben. Időzítésben, fogyasztásban és hazárdokban eltérhetnek.
+- **„Ha néhány bemenetre egyezik a két áramkör, akkor ekvivalens.”** Kombinációs áramkörnél **mind a 2ⁿ** bemeneti kombinációt ellenőrizni kell, vagy algebrailag bizonyítani. Egyetlen eltérő sor ellenpélda.
 
 ## Szóbeli feleletvázlat és önellenőrzés
 
@@ -78,9 +275,17 @@ Mind a nyolc sor egyezik. Algebrailag ugyanezt a disztributivitás igazolja. **R
 3. **Boole-algebra:** magyarázd meg az igazságtábla szerepét. **Próba:** hogyan lesz a 101 sorból ÉS-tag? **Válasz:** A·¬B·C.
 4. **Teljesség:** rajzolj invertert egyetlen NAND kapuból, majd VAGY kaput három NAND-ból. Nevezd meg az alkalmazott azonosságot.
 5. **Ekvivalencia:** rajzold fel az AB+AC és az A(B+C) kapcsolásokat. Mondd meg, mit bizonyít a nyolc egyező sor, és melyik kapcsoláshoz kell kevesebb kétbemenetű kapu.
+6. **Miért a tranzisztor?** Sorolj fel legalább négy tulajdonságot! Miért fontos az erősítés és a jelregenerálás?
+7. **CMOS NAND:** rajzold fel a felhúzó és a lehúzó ágat! Miért nem fogyaszt nyugalomban?
+8. **Kanonikus alak és egyszerűsítés:** írd fel a többségi függvényt mintermekkel, majd egyszerűsítsd Karnaugh-táblával!
+9. **De Morgan:** mutasd meg, hogy a NAND egy negált bemenetű VAGY kapu!
+10. **Félösszeadó:** mely kapukból áll, és mi az összeg- és az átvitelbit képlete?
 
-## Helyi források
+## Források
 
 - [Hivatalos NETCOMP-tételsor](../../README.md#netcomp), NETCOMP-2022-15.
 - Kapott PDF (helyi forrás). A 2. oldal a többségi függvényt és a NAND/NOR megvalósításokat, a 3. oldal az ekvivalens kapcsolásokat mutatja.
 - Kapott Word-kidolgozás (helyi forrás). A kapujelek és az igazságtáblák együtt gyakorolhatók, az utolsó ábrán az ekvivalencia két megvalósítása látszik. A teljességhez és a tranzisztorszámhoz a fenti pontosított definíciókat használd.
+- A. S. Tanenbaum, T. Austin: *Számítógép-architektúrák*, 3.1 (Kapuk és Boole-algebra: tranzisztoros kapuk, Boole-függvények megvalósítása, áramköri ekvivalencia) és 3.2.2 (aritmetikai áramkörök, félösszeadó)
+- N. H. E. Weste, D. M. Harris: *CMOS VLSI Design* (CMOS inverter és NAND, tranzisztorszámok, statikus fogyasztás)
+- C. E. Shannon: *A Symbolic Analysis of Relay and Switching Circuits*, Transactions of the AIEE, 1938
