@@ -46,11 +46,17 @@ A rézalapú Ethernet csatornahossza legfeljebb **100 m**: 90 m fali (állandó)
 
 | Pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| **T568A** | fehér-zöld | zöld | fehér-narancs | kék | fehér-kék | narancs | fehér-barna | barna |
-| **T568B** | fehér-narancs | narancs | fehér-zöld | kék | fehér-kék | zöld | fehér-barna | barna |
+| **T568A** | zöld-fehér | zöld | narancs-fehér | kék | kék-fehér | narancs | barna-fehér | barna |
+| **T568B** | narancs-fehér | narancs | zöld-fehér | kék | kék-fehér | zöld | barna-fehér | barna |
+
+*A „narancs-fehér” a fehér alapú, narancs csíkos ér, amely a tömör narancs ér párja.*
+
+**MDI és MDI-X.** 10/100 Mb/s-nál egy-egy érpár egy irányt visz. Az **MDI** port (PC, router) az 1-2 páron ad és a 3-6 páron vesz. Az **MDI-X** port (switch, hub) ezt fordítva, belül keresztezve kezeli. Ezért köthető össze egyenes kábellel a PC és a switch, két azonos portú eszköz között viszont keresztkötés kell.
+
+**Auto-MDI-X.** A port maga érzékeli, melyik érpáron érkezik a jel, és szükség esetén elektronikusan megcseréli az adó és a vevő párt. Így bármilyen eszközpárhoz jó az egyenes kábel is, és a keresztkötésű is. A gigabites (1000BASE-T) portoknál ez gyakorlatilag mindig megvan, mert ott mind a 4 érpár mindkét irányban dolgozik.
 
 - **Egyenes kábel** (*straight-through*): mindkét végén ugyanaz a szabvány (A–A vagy B–B). Különböző típusú eszközöket köt össze, például PC-t a switch-csel.
-- **Keresztkötésű kábel** (*crossover*): az egyik végén T568A, a másikon T568B. Azonos típusú eszközöket köt össze (PC–PC, switch–switch), mert 10/100 Mb/s-nál az egyik oldal adó érpárját (1-2) a másik oldal vevő érpárjára (3-6) kell vezetni. A mai eszközök **Auto-MDI-X** funkcióval maguk felismerik és megfordítják az irányt, ezért a keresztkötésű kábelre ma ritkán van szükség. Az 1000BASE-T mind a 4 érpárt mindkét irányban használja.
+- **Keresztkötésű kábel** (*crossover*): az egyik végén T568A, a másikon T568B. Azonos típusú eszközöket köt össze (PC–PC, switch–switch), mert az egyik oldal adó érpárját (1-2) a másik oldal vevő érpárjára (3-6) kell vezetni. Auto-MDI-X-es eszközöknél ma ritkán van rá szükség.
 - **Rollover (konzol) kábel:** a pinek sorrendje teljesen megfordul (1↔8, 2↔7, …). Ezzel csatlakozunk egy router vagy switch **konzolportjára** a kezdeti konfiguráláshoz.
 - **Soros (serial) kábel:** régebbi WAN-kapcsolatoknál két eszköz soros portját köti össze. A **DCE** oldal (például a modem) adja az órajelet, a **DTE** oldal (például a router) ehhez igazodik. Laborban két router közül az egyiket kell DCE-nek beállítani.
 
