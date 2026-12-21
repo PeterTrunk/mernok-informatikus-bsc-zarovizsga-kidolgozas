@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 23 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 24 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -111,7 +111,7 @@ Ismertesse a fordítás és értelmezés menetét, különbségeit, a nyelvi szi
 
 ### NETCOMP-2022-13
 
-[Előkészített tételmappa](NETCOMP/NETCOMP-13/README.md)
+[Kidolgozás](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md)
 
 Ismertesse a különböző memóriatípusok jellemzőit, az SRAM-ok és DRAM-ok működési elvét, tipikus felhasználásukat. Milyen elven működnek a gyorsítótárak?
 
