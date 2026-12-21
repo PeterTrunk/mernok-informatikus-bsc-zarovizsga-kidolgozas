@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 22 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 23 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -104,7 +104,7 @@ Ismertesse a teljesítménynövelés lehetőségeit, az egyes lehetőségek korl
 
 ### NETCOMP-2022-12
 
-[Előkészített tételmappa](NETCOMP/NETCOMP-12/README.md)
+[Kidolgozás](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md)
 
 Ismertesse a fordítás és értelmezés menetét, különbségeit, a nyelvi szintek jelentőségét. Hogy jelenik meg az értelmezés a CPU-ban? Ismertesse a számítógép architektúra absztrakt szintjeit, a szintek feladatát. Ismertesse a mikroarchitektúra szint feladatait. Mi az adatút, mi irányítja a működését? Mik a mikroutasítások? Mely regisztereken keresztül kommunikál a memóriával az adatút?
 
