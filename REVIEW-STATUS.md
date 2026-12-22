@@ -1,0 +1,52 @@
+# Tételenkénti ellenőrzés
+
+A [protokoll](TETEL-REVIEW.md) szerint a review mindig egy konkrét verziót és hatókört minősít. A sorok induló adatai a `7518b34` állapot Git-előzményeiből származnak. A fájl linkje és a rövid commit együtt azonosítja a változatot.
+
+Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk változtatásainál a Git társszerzőként jelöli Claude-ot. A „Review and extend” üzenetű commitok korábbi átdolgozást jeleznek. Az ellenőrzési oszlopokban a gondolatjel azt jelenti, hogy a protokoll szerinti hatókör és eredmény még nincs dokumentálva.
+
+| Tétel | Készítő → későbbi módosító | Fájlverzió (commit vagy blob) | Codex review | Claude review | Állapot | Nyitott kérdés / teendő |
+|---|---|---|---|---|---|---|
+| [NETCOMP-2022-1](NETCOMP/NETCOMP-01/NETCOMP-2022-1_Halozatok_Internet_OSI_TCPIP.md) | PeterTrunk / Claude | `f50962a` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-2](NETCOMP/NETCOMP-02/NETCOMP-2022-2_Passziv_es_aktiv_halozati_elemek.md) | PeterTrunk / Claude | `d2e79fd` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-3](NETCOMP/NETCOMP-03/NETCOMP-2022-3_ARP_ICMP_DHCP_hosztok_kommunikacioja.md) | PeterTrunk / Claude | `f50962a` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-4](NETCOMP/NETCOMP-04/NETCOMP-2022-4_IPv4_cimzes_es_alhalozatok.md) | PeterTrunk / Claude | `6aabed5` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-5](NETCOMP/NETCOMP-05/NETCOMP-2022-5_Routerek_es_forgalomiranyitas.md) | Tofkaa / Codex → PeterTrunk / Claude | `70c157c` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
+| [NETCOMP-2022-6](NETCOMP/NETCOMP-06/NETCOMP-2022-6_IO_DMA_lemezutemezes_RAID.md) | PeterTrunk / Claude | `f870a9d` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-7](NETCOMP/NETCOMP-07/NETCOMP-2022-7_Memoriakezeles_lapozas_szegmentalas.md) | PeterTrunk / Claude | `b8e0d73` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-8](NETCOMP/NETCOMP-08/NETCOMP-2022-8_Multiprogramozas_es_utemezes.md) | Tofkaa / Codex → PeterTrunk / Claude | `9f7a9b2` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
+| [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude | `13f61c0` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude | `ce55733` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude | `7897cda` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-14](NETCOMP/NETCOMP-14/NETCOMP-2022-14_Sinek_ISA_PCI_PCIe_USB.md) | PeterTrunk / Claude | `cd3d63e` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-15](NETCOMP/NETCOMP-15/NETCOMP-2022-15_Tranzisztorok_logikai_kapuk_Boole_algebra.md) | Tofkaa / Codex → PeterTrunk / Claude | `3829cf4` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
+| [SPECALK-2022-1](SPECALK/SPECALK-01/SPECALK-2022-1_Relacios_adatbazis_tervezese.md) | Tofkaa / Codex → PeterTrunk / Claude | `420143e` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
+| [SPECALK-2022-2](SPECALK/SPECALK-02/SPECALK-2022-2_Tranzakciok_es_SQL.md) | Tofkaa / Codex → PeterTrunk / Claude | `913b0c3` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
+| [SPECALK-2022-3](SPECALK/SPECALK-03/SPECALK-2022-3_Verziokezeles_Git_Flow_es_teszteles.md) | Tofkaa / Codex → PeterTrunk / Claude | `3d6d405` | — | — | NEM IGAZOLT | Próbatétel, lásd alább |
+| [SPECALK-2022-4](SPECALK/SPECALK-04/SPECALK-2022-4_Reteges_alkalmazasfejlesztes.md) | Tofkaa / Codex → PeterTrunk / Claude | `513cc59` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
+| [SPECALK-2022-5](SPECALK/SPECALK-05/SPECALK-2022-5_Webszolgaltatasok_SOA_REST_es_RPC.md) | Tofkaa / Codex → PeterTrunk / Claude | `093d103` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
+| [SPECALK-2022-6](SPECALK/SPECALK-06/SPECALK-2022-6_Objektumorientalt_programozas.md) | Tofkaa / Codex → PeterTrunk / Claude | `5dacba1` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
+| [SPECALK-2022-7](SPECALK/SPECALK-07/SPECALK-2022-7_Szerveroldali_alkalmazasok_szalkezeles_reflection_annotation.md) | PeterTrunk / Claude | `9431129` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SPECALK-2022-8](SPECALK/SPECALK-08/SPECALK-2022-8_Fejlesztesi_modellek_agilis_Scrum.md) | PeterTrunk / Claude | `17c0ce7` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SPECALK-2022-9](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) | PeterTrunk / Claude | `a73c4a9` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-5](SYSTEM/SYSTEM-05/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-7](SYSTEM/SYSTEM-07/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-8](SYSTEM/SYSTEM-08/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-9](SYSTEM/SYSTEM-09/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-10](SYSTEM/SYSTEM-10/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+
+## Átadások
+
+### SPECALK-2022-3 · próbatétel előkészítése
+
+- Codex eredeti verziója `f7faf7f`. Claude közreműködésével készült az `1adb165` bővítés, majd a `3d6d405` Git Flow ábramódosítás.
+- A követelmény helye a `spec-alk-2022-hu-221024020330.pdf` SPECALK-2022-3 pontja. A korábbi kidolgozás fájlneve `SPECALK_3.pdf`. Az előadás pontos fájlnevét és diaszámait a szakmai vizsgálatkor kell azonosítani.
+- Nyitott kérdés, hogy a korábbi bővítés során Claude az összes alkérdést és a releváns forrásokat ellenőrizte-e. A teljes vizsgálat dokumentálásáig a próbatétel státusza NEM IGAZOLT.
+- A próba időpontját és az ellenőrző felet a felhasználók jelölik ki. A fenti előzmények a későbbi összevetést segítik.
