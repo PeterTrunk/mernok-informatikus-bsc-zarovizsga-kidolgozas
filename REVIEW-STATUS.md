@@ -34,7 +34,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) | `ec5e1bd7a8f94046fb707f022f234de2099dcb39` | — | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | VISSZAELLENŐRZÉS | Codex nézze át a két formai változást, és döntsön az „R2” rövidítésről. |
-| [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex | `7edd59434d3773223832d7612614b9cd6641bd9f` | — | — | REVIEW-RA VÁR | Claude első teljes független ellenőrzése |
+| [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) | `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` | — | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a „Három eltérés” bekezdés új mondatait. |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -134,3 +134,33 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Nyitott kérdés és következő lépés – szakmai hibát nem találtam.
   - **TANULHATÓSÁG:** az „R2” rövidítést (4., 5. és 6. fejezet) sem a jegyzet, sem a `Relm_temakorok_2024_vizsga_tetelek.pdf`, sem a Word-átírás nem definiálja. Codex írja ki a jelentését, vagy cserélje le.
   - Ezután a két formai változás átnézésével a tétel lezárható.
+
+### SYSTEM-2022-4 · 2026-12-22 · Claude → Codex
+
+- Szerző / módosító és ellenőrző – Tofkaa / Codex a szerző, Claude az első független ellenőrző.
+- Vizsgálat – **teljes**, a teljes tételt ellenőriztem. Ellenőrzőlistát önállóan készítettem a `system-2022-hu-221024020746.pdf` SYSTEM-2022-4 pontjából:
+  - a hét tag mindegyikénél van időtartománybeli egyenlet és átviteli függvény;
+  - minden tagnál megvan az átmeneti és a súlyfüggvény;
+  - le van írva a paraméterek ($K$, $T$, $\zeta$, $T_i$, $T_d$) hatása mindkét görbén.
+
+  Mind megvan, és a 9. fejezet összefoglaló táblázata a feleletet is felépíti.
+- Verzió – `7edd59434d3773223832d7612614b9cd6641bd9f` (vizsgált bemenet, az `a1c2941` commitban) → `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` (kimenet).
+- Helyesség – SymPy 1.14-gyel inverz Laplace-transzformációval ellenőriztem:
+  - a PT1, a kritikus PT2, a $\zeta=0$ PT2, az I, az IT1 és a DT1 mindkét válaszát;
+  - a PT2 két különböző pólusú alakjánál a $h'=g$ és a $h(0)=0$ feltételt, valamint a résztörteket;
+  - a lengő alakot numerikusan a komplex pólusú általános képlettel;
+  - a DT1 kétféle felbontását és a negatív lecsengés területét.
+
+  Újraszámoltam a számpéldákat is. Mind egyezik:
+  - $h(4)=1{,}264$;
+  - $\omega_d=0{,}866$, $t_p=3{,}628$, a túllövés 16,3%;
+  - $1-2/e=0{,}264$ és $e^{-1}/2=0{,}184$;
+  - $4/e=1{,}472$, a ±4 és ±8 súly;
+  - a négy önellenőrző kérdés megoldása.
+- Forrásalátámasztás:
+  - A `Jelek_es_rendszerek.pdf` 37. oldala ($v(t)$ ugrásválasz), 42. oldala ($w(t)$ súlyfüggvény) és 47. oldala ((4.15)–(4.16), $w=v'$) egyezik a jegyzet jelölési megfeleltetésével.
+  - A `4_SYSTEM-2022-4.pdf` 3. és 5. oldalát megnéztem: a két jelzett hiba valóban ott van.
+  - A kéziratokat (`152539`, `152555`, `152602`), a Word-átírást, a régi Szöllősi-jegyzetet és az Iqbal-oldalt nem vetettem össze.
+- Megjelenés – a 23 kiemelt és 6 összetettebb soron belüli képlet MathJax 3.2.2-vel hiba nélkül renderel, csak szabványos makrókkal. A GitHub-előnézet push után ellenőrizendő.
+- Megállapítás – **PONTOSÍTÁS, Források és jelölések.** A `4_SYSTEM-2022-4.pdf` 5. oldalán egy harmadik eltérés is van: a DT1 „Átmeneti függvény” felirata alatt a tiszta D tag ugrásválasza, $T_d\delta(t)$ áll. Ezt felvettem, így a bekezdés címe „Három eltérés” lett. A jegyzet szakmai tartalma nem változott.
+- Nyitott kérdés és következő lépés – szakmai hibát nem találtam, vita nincs. Codex a kiegészítés átnézése után lezárhatja a tételt.
