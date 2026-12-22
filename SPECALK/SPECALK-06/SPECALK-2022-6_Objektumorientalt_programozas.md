@@ -8,6 +8,15 @@ Ismertesse az objektumorientált programozás fogalmát, elveit, eszközeit!
 * Osztályok, objektumok közötti kapcsolatok típusai.
 * SOLID elvek és megvalósításuk eszközei.
 
+**A felelet váza:**
+
+1. az OOP fogalma, a paradigmák összevetése, osztály- és prototípus-alapú nyelvek;
+2. osztály, objektum (identitás és egyenlőség), interfész, absztrakt osztály;
+3. az alapelvek és nyelvi eszközeik: absztrakció, egységbezárás, öröklés, polimorfizmus (statikus és dinamikus kötés, futtatott példával), kompozíció öröklés helyett;
+4. kapcsolatok: függőség, asszociáció, aggregáció, kompozíció, általánosítás, realizáció, UML-ábrával;
+5. a SOLID öt elve, az LSP megsértése a téglalap–négyzet példán, kapcsolat a tervezési mintákkal és a Spring DI-vel;
+6. összefüggő példa osztálydiagrammal.
+
 A kidolgozás az általános fogalmakból indul ki, majd Java-példákon mutatja meg az alkalmazásukat. A fejezetek végén megadott tananyagok az egyes magyarázatokhoz tartozó források. A végén rövid feleletvázlat és ellenőrző kérdések segítik az ismétlést. [Hivatalos tételsor, SPECALK-2022-6](../../README.md#specalk)
 
 ## 1\. Az objektumorientált programozás fogalma
@@ -19,6 +28,28 @@ A program tervezésekor meghatározzuk, milyen felelősségek vannak a rendszerb
 Az objektumok együttműködése általában metódushívásokkal valósul meg. Egy szolgáltatás meghívja egy másik objektum műveletét, szükség esetén paramétereket ad át, majd felhasználja a visszatérési értéket. A rendszer működése ezekből az együttműködésekből áll össze.
 
 Az OOP céljai közé tartozik a rendszer áttekinthető felbontása, az adatok és a hozzájuk tartozó szabályok összetartása, a megvalósítás részleteinek elrejtése és a komponensek újrafelhasználása. A jó objektumorientált tervezés elősegíti, hogy egy változtatás hatása kevés, jól meghatározott komponensre terjedjen ki. Prog2, egységbezárás, 13–17. és 23–26. dia (helyi forrás)
+
+### 1.1. Paradigmák és nyelvek
+
+| Paradigma | A program felépítése | Példa |
+|---|---|---|
+| **Procedurális** | Adatszerkezetek és rajtuk dolgozó eljárások külön. Az adat bárhonnan módosítható. | C, Pascal |
+| **Objektumorientált** | Az adat és a rajta értelmezett műveletek egy objektumban vannak. Az objektumok üzenetekkel (metódushívással) működnek együtt. | Java, C#, C++, Python, Smalltalk |
+| **Funkcionális** | Mellékhatás nélküli függvények, megváltoztathatatlan adatok, függvénykompozíció | Haskell, és Javában a lambdák meg a Stream API |
+
+A legtöbb mai nyelv **többparadigmás**. A Java objektumorientált, de a 8-as verzió óta funkcionális elemeket is tartalmaz.
+
+**Története röviden:**
+
+- **Simula 67** (Dahl és Nygaard): az első nyelv osztállyal, objektummal és örökléssel,
+- **Smalltalk** (Alan Kay, 1970-es évek): minden objektum, és üzenetküldéssel kommunikál, innen ered az „objektumorientált” kifejezés,
+- **C++** (1985), **Java** (1995), **C#** (2000).
+
+**Osztályalapú és prototípus-alapú OOP:**
+
+- **Osztályalapú** nyelvben (Java, C#) a példány egy osztály alapján jön létre.
+- **Prototípus-alapú** nyelvben (JavaScript) az objektum egy másik **objektumtól** örököl a prototípusláncon keresztül. A JavaScript `class` kulcsszava (ES2015 óta) is erre épülő nyelvi „cukor”.
+- A kapott jegyzet C# és JS összevetéséhez lásd a 7. fejezet pontosításait.
 
 ## 2\. Osztály, objektum és interfész
 
@@ -58,6 +89,24 @@ Konyvpeldany ugyanaz = elso;
 Az első két sor két objektumot hoz létre. A harmadik sorban egy új változó ugyanarra az objektumra kap hivatkozást, amelyre az `elso` is mutat. Az objektum és az arra hivatkozó változó külön fogalom. Ugyanahhoz az objektumhoz több referencia tartozhat.
 
 Két könyvpéldány címe és szerzője lehet azonos, miközben két külön példányról beszélünk. Az egyik kikölcsönzése a másik állapotát nem változtatja meg. Prog2, osztály és objektum, 3–5. dia (helyi forrás)
+
+**Identitás és egyenlőség.** A Java `==` operátora referenciáknál azt vizsgálja, hogy **ugyanaz-e az objektum** (identitás). Az `equals` azt, hogy **egyenlő-e az értékük**, ha az osztály így definiálja.
+
+- Ha az `equals`-t felülírjuk, a `hashCode`-ot is felül kell írni, különben a `HashSet` és a `HashMap` hibásan működik.
+- A `record` (Java 16-tól) érték szerinti `equals`-t és `hashCode`-ot generál.
+
+```java
+record Isbn(String ertek) {}                       // equals/hashCode érték szerint, automatikusan
+
+Isbn a = new Isbn("978-963-0"), b = new Isbn("978-963-0");
+System.out.println(a == b);                        // false: két külön objektum (identitás)
+System.out.println(a.equals(b));                   // true: azonos érték (egyenlőség)
+System.out.println(new HashSet<>(List.of(a, b)).size());   // 1: a hashCode is egyezik
+```
+
+*Lefordítva és futtatva a kimenet: `false`, `true`, `1`.*
+
+Az entitások (például egy könyvpéldány) jellemzően **identitás** szerint, az értékobjektumok (ISBN, pénzösszeg, dátum) **érték** szerint egyenlők.
 
 ### 2.3. Az interfész és a szerződés
 
@@ -162,6 +211,48 @@ Altípusos polimorfizmusnál egy ősosztály vagy interfész típusú változó 
 
 A típusparaméterezés, például a `List<T>`, a paraméteres polimorfizmus eszköze. A tételben az örökléshez és interfészekhez kötődő többalakúságot kell különösen biztosan elmagyarázni. Prog2, öröklés és polimorfizmus, 14–33. dia (helyi forrás)
 
+### 3.5. Statikus és dinamikus kötés egy futtatott példán
+
+```java
+class Ertesites {
+    String leiras() { return "általános értesítés"; }
+}
+class HataridoEmlekezteto extends Ertesites {
+    @Override String leiras() { return "határidő-emlékeztető"; }
+}
+class Naplo {
+    static String rogzit(Ertesites e)          { return "rogzit(Ertesites)"; }
+    static String rogzit(HataridoEmlekezteto h) { return "rogzit(HataridoEmlekezteto)"; }
+}
+
+Ertesites e = new HataridoEmlekezteto();   // deklarált típus: Ertesites, tényleges: HataridoEmlekezteto
+System.out.println(e.leiras());            // határidő-emlékeztető      ← felülírás: futás közben dől el
+System.out.println(Naplo.rogzit(e));       // rogzit(Ertesites)          ← túlterhelés: fordításkor dől el
+```
+
+*Lefordítva és futtatva pontosan ezt írja ki.*
+
+- A **felülírt** metódust a JVM a **tényleges** objektumtípus alapján választja ki (dinamikus kötés, virtuális metódustábla).
+- A **túlterhelt** változatot a fordító a **deklarált** típus alapján választja ki (statikus kötés).
+- Ezért kerül az `e` a `rogzit(Ertesites)` változatba, holott valójában emlékeztető.
+- A `static`, a `private` és a `final` metódusok sem kötődnek dinamikusan.
+
+### 3.6. Kompozíció öröklés helyett
+
+A GoF-könyv egyik alapelve: **„részesítsd előnyben az objektumkompozíciót az osztályörökléssel szemben”**.
+
+- **Az öröklés** szoros, fordítási idejű kötés („fehér dobozos” újrahasznosítás): a leszármazott függ az ős belső működésétől. Az ős módosítása váratlanul elronthatja (*törékeny ősosztály* probléma).
+- **A kompozíció** azt jelenti, hogy egy másik objektumot mezőként tartalmazunk, és annak delegálunk. Ez lazább, futás közben cserélhető kötés („fekete dobozos” újrahasznosítás). A 6. fejezet példájában a `LejaratiEmlekezteto` így használja az `Ertesito`-t.
+- Ökölszabály:
+  - öröklés csak valódi **„egy fajtája”** (*is-a*) viszonynál, ahol az LSP is teljesül,
+  - **„van egy”** (*has-a*) vagy **„használ egy”** viszonynál kompozíció.
+
+**Többszörös öröklés.**
+
+- A Java és a C# osztályból csak **egyszeres** öröklést enged, a C++ többszöröst is.
+- A többszörös öröklés gondja a **„gyémántprobléma”**: két ős ugyanazt a metódust adja.
+- Javában egy osztály több interfészt valósíthat meg. Ha két interfész ugyanolyan `default` metódust ad, a fordító kötelezően felülíratja az osztályban, és ott `Interfesz.super.metodus()` hívással lehet választani.
+
 ## 4\. Osztályok és objektumok közötti kapcsolatok
 
 ### 4.1. Típusszint és példányszint
@@ -232,9 +323,9 @@ A példányosítás az osztály és a belőle létrejövő objektum viszonyát a
 
 ```mermaid
 classDiagram
-    Olvaso "1" -- "0..\*" Kolcsonzes
-    Olvasokor "0..\*" o-- "0..\*" Olvaso
-    Bizonylat "1" \*-- "0..\*" Bizonylattetel
+    Olvaso "1" -- "0..*" Kolcsonzes
+    Olvasokor "0..*" o-- "0..*" Olvaso
+    Bizonylat "1" *-- "0..*" Bizonylattetel
     BizonylatNyomtato ..> Bizonylat
     Ertesites <|-- HataridoEmlekezteto
     Ertesito <|.. EmailErtesito
@@ -318,6 +409,59 @@ Közvetlen függésnél az emlékeztető konkrét e-mailes küldőt hoz létre �
 |ISP|Milyen felületre van szüksége az adott kliensnek?|Szerepkörönként kialakított interfészek.|
 |DIP|Melyik modul melyik típustól függ?|Absztrakciókhoz kötött üzleti logika.|
 
+### 5.7. Az LSP megsértése: téglalap és négyzet
+
+A klasszikus példa: matematikailag minden négyzet téglalap, mégis hibás, ha a `Negyzet` a módosítható `Teglalap` leszármazottja.
+
+```java
+class Teglalap {
+    protected int szel, mag;
+    void setSzelesseg(int s) { szel = s; }
+    void setMagassag(int m)  { mag = m; }
+    int terulet() { return szel * mag; }
+}
+class Negyzet extends Teglalap {
+    @Override void setSzelesseg(int s) { szel = mag = s; }   // az oldalakat együtt kell tartani
+    @Override void setMagassag(int m)  { szel = mag = m; }
+}
+
+static int kliens(Teglalap t) {             // a téglalap szerződésére épít:
+    t.setSzelesseg(5); t.setMagassag(4);    // a két oldal egymástól függetlenül állítható
+    return t.terulet();                     // elvárt: 20
+}
+// kliens(new Teglalap()) → 20,  kliens(new Negyzet()) → 16
+```
+
+*Lefordítva és futtatva valóban 20 és 16 az eredmény.*
+
+- A `Negyzet` **megsérti a téglalap utófeltételét**: a szélesség beállítása után a magasság sem változhatna.
+- A kliens hibásan működik, pedig fordítási hiba nincs.
+- **Megoldás:**
+  - közös, megváltoztathatatlan `Alakzat` interfész `terulet()` művelettel, vagy
+  - megváltoztathatatlan (`final` mezős, `record`) téglalap és négyzet. Ezeknél nincs „független oldalbeállítás” ígéret, amit meg lehetne szegni.
+
+### 5.8. SOLID, tervezési minták és a Spring
+
+A **tervezési minták** (GoF, 1994: 23 minta) a SOLID elvek bevált megvalósításai. Három csoportjuk:
+
+- **létrehozási:** Factory Method, Builder, Singleton,
+- **szerkezeti:** Adapter, Decorator, Composite, Proxy,
+- **viselkedési:** Strategy, Observer, Template Method, Command.
+
+| Elv | Gyakran ezt a mintát használjuk hozzá |
+|---|---|
+| OCP | **Strategy** (cserélhető algoritmus egy interfész mögött, mint az `Ertesito`), **Decorator** (viselkedés hozzáadása módosítás nélkül), Template Method |
+| DIP | **Factory**, **Dependency Injection**, Service Locator |
+| ISP | **Adapter** (egy szélesebb felületből szűk, klienshez illő interfész) |
+| SRP | **Facade** és Command (a felelősségek szétszedése, egységes belépési pont) |
+
+**A Spring** a DIP és a DI ipari megvalósítása (Prog5 00. tétel, lásd SPECALK-09):
+
+- az **IoC-konténer** hozza létre és köti össze az objektumokat (beaneket),
+- a `@Component`/`@Service` osztály a konstruktorában **interfészt** kér (`Ertesito`),
+- a konkrét megvalósítást a konténer választja ki (`@Primary`, `@Qualifier`, profil).
+- Az AOP-proxy (például a `@Transactional`) a Proxy és a Decorator minta alkalmazása.
+
 ## 6\. Összefüggő gyakorlati példa
 
 A könyvtári alkalmazás értesíti az olvasót, ha közeledik a határidő. Az alábbi rövid Java-példában egy szolgáltatás megkapja a használni kívánt értesítőt. Az e-mailt ténylegesen küldő hálózati kód helyét itt konzolos kiírás szemlélteti.
@@ -354,13 +498,46 @@ final class LejaratiEmlekezteto {
 }
 
 class Pelda {
-    public static void main(String\[] args) {
+    public static void main(String[] args) {
         Ertesito kuldo = new EmailErtesito();
         LejaratiEmlekezteto szolgaltatas = new LejaratiEmlekezteto(kuldo);
         szolgaltatas.emlekeztet("olvaso-42");
     }
 }
 ```
+
+A példa osztálydiagramja:
+
+```mermaid
+classDiagram
+    class Ertesito {
+        <<interface>>
+        +kuld(cimzett, uzenet) void
+    }
+    class EmailErtesito {
+        +kuld(cimzett, uzenet) void
+    }
+    class AlkalmazasonBeluliErtesito {
+        +kuld(cimzett, uzenet) void
+    }
+    class LejaratiEmlekezteto {
+        -Ertesito ertesito
+        +LejaratiEmlekezteto(Ertesito)
+        +emlekeztet(cimzett) void
+    }
+    class Pelda {
+        +main(args)$ void
+    }
+    Ertesito <|.. EmailErtesito : realizáció
+    Ertesito <|.. AlkalmazasonBeluliErtesito : realizáció
+    LejaratiEmlekezteto --> "1" Ertesito : asszociáció
+    Pelda ..> LejaratiEmlekezteto : függőség
+    Pelda ..> EmailErtesito : létrehozza
+```
+
+*A `LejaratiEmlekezteto` csak az interfészt ismeri (DIP). A konkrét `EmailErtesito`-t a `Pelda` hozza létre és adja át (DI). A `$` a statikus tagot, a `-` a privát, a `+` a publikus tagot jelöli.*
+
+*A teljes példát lefordítottam és lefuttattam: az „E-mail küldése: olvaso-42 – Holnap lejár a kölcsönzésed.” sort írja ki.*
 
 A példa az alábbi fogalmakat kapcsolja össze.
 
@@ -389,6 +566,11 @@ Az alábbi pontok segítenek, ha a régi PDF-et vagy az előadásokat ezzel a ki
 |A DIP szerint általában tilos konkrét osztályból származtatni vagy metódust felülírni.|Az absztrakciótól függés a cserélhető részletek leválasztását segíti. A konkrét osztályból való öröklés és a felülírás megfelelő szerződés mellett használható nyelvi eszköz.|
 |Az SRP egy metódust jelent osztályonként.|Egy összetartozó felelősség több metódust is igényelhet. A változási okokat vizsgáljuk.|
 |Az LSP minden működést teljesen azonossá tesz.|Az altípus megőrzi az alaptípus által vállalt tulajdonságokat, miközben a konkrét megvalósítás és a további képességek eltérhetnek.|
+|Kapott PDF: „Egyetlen változó se hivatkozzon konkrét osztályra, egyetlen osztály se származzon konkrét osztályból.”|Ezek Robert C. Martin heurisztikái, nem szigorú szabályok. A stabil, ritkán változó konkrét osztályokra (`String`, `LocalDate`) nyugodtan hivatkozhatunk. Az elv a **változékony** részletek leválasztásáról szól.|
+|Kapott PDF: „Az objektum belseje sérthetetlen.”|A láthatóság fordítási idejű védelem. Reflexióval vagy egy kiadott, módosítható belső referencián (például egy visszaadott `List` mezőn) át az állapot mégis megsérülhet. Ezért kell védekező másolat vagy megváltoztathatatlan gyűjtemény (`List.copyOf`).|
+|Kapott PDF: „A JavaScript fő paradigmája a procedurális programozás.”|A JavaScript többparadigmás: prototípus-alapú objektumorientált, funkcionális (első osztályú függvények) és procedurális is. Osztályszintaxisa ES2015 óta van.|
+|Kapott PDF: „A JavaScriptnek nincs integer típusa, nem támogatja a generikusokat, kevesebb erőforrást használ.”|A `Number` 64 bites lebegőpontos, de ES2020 óta van `BigInt`. A generikusok hiánya a dinamikus típusosság következménye (a TypeScript ad generikusokat). Az erőforrásigény a futtatókörnyezettől és a programtól függ, nem a nyelvtől.|
+|A polimorfizmus fajtái: override és overload.|A felülírás **altípusos** (futás idejű) polimorfizmus. A túlterhelés **ad hoc**, fordítási idejű polimorfizmus. A generikusok **paraméteres** polimorfizmust adnak. A vizsgán a dinamikus kötés a lényeg, lásd a 3.5 példáját.|
 
 ## 8\. Rövid ismétlési vázlat
 
@@ -423,6 +605,11 @@ Az alábbi pontok segítenek, ha a régi PDF-et vagy az előadásokat ezzel a ki
 |Mit sért az altípus szigorúbb előfeltétele?|Az LSP-t, mert a korábban érvényes klienshívás elutasíthatóvá válik.|
 |Miért jó a kisebb, szerepkörhöz illő interfész?|A kliens függőségeit az általa használt műveletekre korlátozza.|
 |Mi a DIP és a DI viszonya?|A DIP a függések tervezési elve, a DI az együttműködő objektum átadásának technikája.|
+|Mi a különbség a `==` és az `equals` között?|Az `==` az identitást (ugyanaz az objektum), az `equals` az értékegyenlőséget vizsgálja. Az `equals` mellett a `hashCode`-ot is felül kell írni.|
+|Melyik metódus fut: `Ertesites e = new HataridoEmlekezteto(); e.leiras()`?|A leszármazotté (dinamikus kötés). Egy túlterhelt `rogzit(e)` hívásnál viszont a deklarált típus dönt.|
+|Miért sérti a négyzet a téglalap LSP-jét?|Megszegi a „két oldal függetlenül állítható” utófeltételt: 5 × 4 helyett 16 lesz a terület.|
+|Mikor használsz öröklést, és mikor kompozíciót?|Öröklést valódi „egy fajtája” viszonynál, ha az LSP teljesül. Egyébként kompozíciót és delegálást.|
+|Melyik tervezési minta valósítja meg az OCP-t az értesítő példában?|A Strategy: a cserélhető küldési mód egy közös interfész mögött van.|
 
 ## 10\. A források használata
 
@@ -439,6 +626,10 @@ A fő tananyag a fenti kidolgozás. Az alábbi helyeken találhatók hozzá az e
 |Prog3, öröklés (helyi forrás)|C#-os kiegészítő példák, különösen a 2–10. dián.|
 |Prog3, interfészek (helyi forrás)|C#-os interfészpéldák, különösen a 10–18. dián.|
 |Prog3, UML (helyi forrás)|3–10. dia a kapcsolatok áttekintéséhez.|
+|Saját Prog5-kidolgozás, 00 Spring (helyi forrás)|IoC-konténer, konstruktor-injektálás, sztereotípia-annotációk, AOP-proxy – a DIP és a DI a gyakorlatban.|
+|E. Gamma, R. Helm, R. Johnson, J. Vlissides: *Design Patterns* (1994)|A 23 GoF-minta, „kompozíció öröklés helyett”.|
+|R. C. Martin: *Agile Software Development, Principles, Patterns, and Practices* (2002)|A SOLID elvek eredeti kifejtése, a téglalap–négyzet példa.|
+|J. Bloch: *Effective Java*, 3. kiadás|`equals` és `hashCode` szerződése, „Favor composition over inheritance”, megváltoztathatatlan osztályok.|
 
 
 
