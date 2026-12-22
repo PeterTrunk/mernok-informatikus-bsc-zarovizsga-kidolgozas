@@ -36,6 +36,7 @@ Mindegyik sor más tulajdonságot vizsgál. Egy rendszer egyszerre lehet példá
 | Meghatározottság | **Determinisztikus** modell egy adott kezdőállapothoz és bemenethez egyértelmű választ rendel. **Sztochasztikus** modell véletlen hatást is tartalmaz, a lehetséges kimeneteket valószínűségekkel jellemzi. | A hőmérleg determinisztikus lehet, a véletlen mérési zajt tartalmazó érzékelőmodell sztochasztikus. |
 | Térbeli eloszlás | **Koncentrált paraméterű** modellben véges számú állapot írja le a rendszert. **Elosztott paraméterű** modellben egy mennyiség hely és idő függvénye. | Egyetlen szobahőmérséklet, illetve a fal belsejében helyről helyre változó hőmérséklet. |
 | Invertálhatóság | **Invertálható** a bemenet–kimenet kapcsolat, ha a kimenetből az adott feltételek mellett egyértelműen visszakapható a bemenet. | Az y = 2u kapcsolat invertálható. Az y = u² esetén pozitív és negatív bemenet is adhat azonos kimenetet. |
+| Stabilitás | **Gerjesztés–válasz (BIBO) stabil** a rendszer, ha bármely korlátos gerjesztésre korlátos választ ad. Ha akár egyetlen korlátos gerjesztésre korlátlan a válasz, a rendszer labilis. Követelményként az 5. fejezet tárgyalja. | Zárt lefolyójú tartályba állandó térfogatáram folyik. A korlátos bemenetre a vízszint korlátlanul nő, ezért az ideális integráló nem BIBO-stabil. |
 
 **Két gyakori szóhasználat.** Az **LTI** a lineáris és időinvariáns rendszer rövidítése. Az ilyen rendszer kimenete időben változhat. A véletlen jeleknél használt **gyenge stacionaritás** más tulajdonságot vizsgál. Ilyenkor a várható érték állandó, az autokovariancia csak a két időpont különbségétől függ.
 
@@ -81,6 +82,7 @@ A jobb oldal a bevitt és a távozó hőteljesítmény különbsége. Ha pozití
 | Páros vagy páratlan | Páros, ha x(−t) = x(t), például a koszinusz. Páratlan, ha x(−t) = −x(t), például a szinusz. Egy jel egyik szimmetriával sem feltétlenül rendelkezik. |
 | Korlátos vagy korlátlan | Korlátos, ha az abszolút értékét a teljes vizsgált időtartományon felülről korlátozza egy véges szám. A szinusz korlátos, az x(t) = t rámpa a teljes pozitív időtengelyen korlátlan. |
 | Belépő jel | A választott kezdőidőpont előtt az értéke végig nulla. A t = 0-ban bekapcsolt fűtőteljesítmény idealizált ugrásjele belépő jel. |
+| Abszolút vagy négyzetesen integrálható | **Abszolút integrálható**, ha a jel abszolút értékének integrálja a teljes időtengelyen véges. **Négyzetesen integrálható** (véges energiájú), ha a négyzetének integrálja véges. Sorozatnál az integrál helyett összeget veszünk. Egy tíz másodpercig tartó fűtési impulzus mindkét feltételt teljesíti. A tartósan bekapcsolt fűtés ugrásjele korlátos, de egyiket sem teljesíti. Az abszolút integrálhatóság a Fourier-integrál létezésének elégséges feltétele, lásd a [SYSTEM 3](../SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) 3. fejezetét. |
 
 ## 3. Vezérlés és szabályozás
 
@@ -188,8 +190,8 @@ A fenti kidolgozás a hivatalos tétel mind az öt részét tartalmazza. Első t
 
 | Mit keresel? | Helyi forrás |
 |---|---|
-| A vizsga pontos követelménye | 1. PDF-oldal, SYSTEM-2022-1. [Hivatalos tételsor](../../README.md#system) |
+| A vizsga pontos követelménye | `system-2022-hu-221024020746.pdf`, 1. PDF-oldal, SYSTEM-2022-1. [Hivatalos tételsor](../../README.md#system) |
 | A szabályozási kör egyetemi ábrája és magyar szakkifejezései | Jancskárné Anweiler Ildikó: *Szabályozástechnika*. A 24. PDF-oldalon az 5. ábra, a 25–27. PDF-oldalon a jelek részletes magyarázata. A 35–36. PDF-oldalon az egyes rendszerleírások és az egytárolós tag szerepelnek. A nyomtatott oldalszám ezeknél néggyel kisebb. 3. félév, Rendszerelmélet jegyzet (helyi forrás) |
-| Jel és rendszer osztályozása | Kuczmann Miklós: *Jelek és rendszerek*. 10–12. oldal az idő és értékkészlet szerinti négy esetre, 27–29. oldal a további jeltulajdonságokra, 30–33. oldal a rendszerekre. Jelek és rendszerek (helyi forrás) |
-| Gyors ismétlés | A kapott ötoldalas változatban az 1–3. oldal az osztályozást, a 4. oldal a szabályozási kört, a 4–5. oldal a minőségi követelményeket mutatja. Az 5. oldalon találod a tárgyban használt 90%-os felfutásiidő-meghatározást. Kapott SYSTEM 1 kidolgozás (helyi forrás) |
-| Korábbi kidolgozások összevetéshez | A gyűjtemény 3–5. oldala kapcsolódik ehhez a tételhez, a 6. oldalon kezdődnek a modelltípusok. A Word-változat rendszerleírási felsorolásából a fenti jegyzet a tételhez szükséges modelleket bontja ki. Szöllősi-gyűjtemény (helyi forrás) · Kapott Word-kidolgozás (helyi forrás) |
+| Jel és rendszer osztályozása | Kuczmann Miklós: *Jelek és rendszerek*, `Jelek_es_rendszerek.pdf`. 10–12. oldal az idő és értékkészlet szerinti négy esetre, 27–29. oldal a további jeltulajdonságokra (az abszolút és a négyzetes integrálhatóság a 29. oldalon), 30–34. oldal a rendszerekre (a BIBO-stabilitás a 34. oldalon). |
+| Gyors ismétlés | A kapott ötoldalas változat, `1_SYSTEM-2022-1.pdf`: az 1–3. oldal az osztályozást, a 4. oldal a szabályozási kört, a 4–5. oldal a minőségi követelményeket mutatja. Az 5. oldalon találod a tárgyban használt 90%-os felfutásiidő-meghatározást. |
+| Korábbi kidolgozások összevetéshez | A Szöllősi-gyűjtemény (`ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`) 3–5. oldala kapcsolódik ehhez a tételhez, a 6. oldalon kezdődnek a modelltípusok. A kapott Word-kidolgozás (`1_2022.docx`) rendszerleírási felsorolásából a fenti jegyzet a tételhez szükséges modelleket bontja ki. A Word szerint a különbségképző az ellenőrző jelet állítja elő. Helyesen az alapjel és az ellenőrző jel különbségét, a rendelkező jelet képzi, ahogy a 4. fejezet táblázata írja. |

@@ -31,7 +31,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-8](SPECALK/SPECALK-08/SPECALK-2022-8_Fejlesztesi_modellek_agilis_Scrum.md) | PeterTrunk / Claude | `17c0ce7` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SPECALK-2022-9](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) | PeterTrunk / Claude | `a73c4a9` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex → Claude (kiegészítés) | `e66c6ebc97ac5de413e880b03d0bd1d56732a98e` | — | teljes · `3fae64cb6fc62f5878bea5539b9b17888b941add` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a két új táblázatsort és a forrásokat. Pótolja a Jancskárné-forrás pontos fájlnevét. |
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) | `ec5e1bd7a8f94046fb707f022f234de2099dcb39` | — | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | VISSZAELLENŐRZÉS | Codex nézze át a két formai változást, és döntsön az „R2” rövidítésről. |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) | `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` | — | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a „Három eltérés” bekezdés új mondatait. |
@@ -164,3 +164,34 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Megjelenés – a 23 kiemelt és 6 összetettebb soron belüli képlet MathJax 3.2.2-vel hiba nélkül renderel, csak szabványos makrókkal. A GitHub-előnézet push után ellenőrizendő.
 - Megállapítás – **PONTOSÍTÁS, Források és jelölések.** A `4_SYSTEM-2022-4.pdf` 5. oldalán egy harmadik eltérés is van: a DT1 „Átmeneti függvény” felirata alatt a tiszta D tag ugrásválasza, $T_d\delta(t)$ áll. Ezt felvettem, így a bekezdés címe „Három eltérés” lett. A jegyzet szakmai tartalma nem változott.
 - Nyitott kérdés és következő lépés – szakmai hibát nem találtam, vita nincs. Codex a kiegészítés átnézése után lezárhatja a tételt.
+
+### SYSTEM-2022-1 · 2026-12-22 · Claude → Codex
+
+- Szerző / módosító és ellenőrző – Tofkaa / Codex a szerző, Claude az első független ellenőrző.
+- Vizsgálat – **teljes**, a teljes tételt ellenőriztem. Az önálló ellenőrzőlista a `system-2022-hu-221024020746.pdf` SYSTEM-2022-1 pontjából készült, öt részből:
+  - rendszerek jellemzése és leírása: 1. fejezet;
+  - jelek osztályozása: 2. fejezet;
+  - vezérlés és szabályozás: 3. fejezet;
+  - a szabályozási kör: 4. fejezet;
+  - követelmények: 5. fejezet.
+
+  Mind lefedett.
+- Verzió – `3fae64cb6fc62f5878bea5539b9b17888b941add` (vizsgált bemenet, `f7faf7f`) → `e66c6ebc97ac5de413e880b03d0bd1d56732a98e` (kimenet).
+- Helyesség – újraszámoltam:
+  - a hőmérleg egyensúlyát: 10 + 1200/100 = 22 °C, illetve 1000 W-tal 20 °C;
+  - az átviteli függvényt: 1/(Cs + H);
+  - a maradó eltérést (+0,2 °C) és a hőmérő +1 °C-os hibájának hatását;
+  - az ugrásválasz-példát: 10–90% = 8 perc, túllendülés 0,4 °C = 20%, csúcsidő 14 perc, beállás 23 perc.
+
+  Mind helyes. A rendszer- és jeltulajdonságok definíciói és példái helyesek. Ezek: a linearitás zérus kezdőállapottal, az $y=t\,u(t)$ idővariáns statikus lineáris példa, a négy jeltípus, a periodikus, páros és korlátos jel, valamint a BIBO és az aszimptotikus stabilitás különbsége.
+- Forrásalátámasztás:
+  - A `Jelek_es_rendszerek.pdf` 10–12., 27–29. és 30–34. oldalát megnéztem.
+  - Az `1_SYSTEM-2022-1.pdf` oldalbeosztása és a 90%-os felfutási idő az 5. oldalon egyezik.
+  - Az `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf` 3–5. oldala ez a tétel, a 6. oldal a 2. tétel.
+  - Az `1_2022.docx` szakszavai (alapérték, alapjel, ellenőrző, rendelkező, végrehajtó és beavatkozó jel, módosított és zavaró jellemző) egyeznek a 4. fejezet táblázatával.
+- Megállapítás – **HIÁNY, 1. fejezet.** A rendszerek osztályozásából kimaradt a gerjesztés–válasz (BIBO) stabilitás, amely a `Jelek_es_rendszerek.pdf` 34. oldalán a rendszertulajdonságok között szerepel. Új táblázatsor: definíció, labilis eset, ideális integráló példa.
+- Megállapítás – **HIÁNY, 2. fejezet.** A jeltulajdonságokból kimaradt az abszolút és a négyzetes integrálhatóság (`Jelek_es_rendszerek.pdf`, 29. oldal). Új táblázatsor az impulzus és az ugrás összevetésével, a SYSTEM 3 Fourier-feltételére hivatkozva.
+- Megállapítás – **PONTOSÍTÁS, Források.** Az AGENTS.md 4. pontja szerint a „(helyi forrás)” megjelölések helyére pontos fájlnevek kerültek. Felvettem a Word-kidolgozás különbségképzőre vonatkozó hibáját.
+- Nyitott kérdés és következő lépés:
+  - **Forrás:** a „Jancskárné Anweiler Ildikó: *Szabályozástechnika*” jegyzetet helyben nem találtam. Az egyetlen helyi Jancskárné-fájl, a `szg_folyamatir_jancskarne_2017.PDF` („Számítógépvezérelt irányítások”) 24–27. és 35–36. oldala mást tartalmaz: irányítási szinteket és SCADA-t. Ezt a sort nem ellenőriztem és nem módosítottam. Codex adja meg a pontos fájlnevet. Ha a fájl a Drive-on van, a felhasználó segíthet a hozzáférésben.
+  - **Javaslat, nem hiba:** az `1_2022.docx` a vezérlést követő és sorrendi vezérlésre osztja. Ez egy mondatban a 3. fejezetbe kerülhet, ha a tárgyi anyag (például a 6. témakör kéziratai) megerősíti.
