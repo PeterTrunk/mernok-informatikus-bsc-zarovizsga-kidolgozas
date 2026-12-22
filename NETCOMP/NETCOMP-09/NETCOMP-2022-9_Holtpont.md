@@ -92,7 +92,7 @@ Erőforrás-holtpont csak akkor alakulhat ki, ha **mind a négy feltétel egysze
 | 4 | **Körkörös várakozás** (*circular wait*) | Két vagy több folyamat **zárt láncot** alkot, amelyben mindegyik a láncban következő által tartott erőforrásra vár. |
 
 - A kétzáras példában mindkét zár kizárólagos, mindkét folyamat egy zárat tart a másikra várva, a rendszer egyiket sem veheti el biztonságosan, és P1 → P2 → P1 várakozási kör jön létre.
-- Ha bármelyik feltételt kizárjuk, megelőzzük az erőforrás-holtpontot. **A gráfbeli körből** akkor következik biztosan holtpont a szokásos blokkoló modellben, ha a körben szereplő minden erőforrástípus egypéldányos. Több példánynál egy körön kívüli folyamat is felszabadíthat megfelelő példányt.
+- A négy feltétel **szükséges** (a 36. dia címe is így nevezi őket). Ha bármelyik feltételt kizárjuk, megelőzzük az erőforrás-holtpontot. **A gráfbeli körből** akkor következik biztosan holtpont a szokásos blokkoló modellben, ha a körben szereplő minden erőforrástípus egypéldányos. Több példánynál egy körön kívüli folyamat is felszabadíthat megfelelő példányt.
 - Coffman a holtpontot erőforrásokra fogalmazta meg. Ugyanez a minta jelenik meg **kommunikációs holtpontnál** (két folyamat egymás üzenetére vár), és a hétköznapokban is: négy autó egy jobbkézszabályos kereszteződésben.
 
 ## 4. Az erőforrás-foglalási gráf (Holt, 1972)
@@ -189,7 +189,7 @@ flowchart TB
 „Dugjuk homokba a fejünket”: úgy teszünk, mintha nem lenne probléma.
 
 - **Mérlegelés:** ha a holtpont ritka, és a kezelése drága vagy korlátozó, egyszerűbb nem foglalkozni vele. Ha mégis bekövetkezik, a felhasználó vagy az operátor leállítja a folyamatot, vagy újraindít.
-- A 43. dia általános célú rendszereket hoz példaként. A lényeg a **kezelés hatóköre**. Egy alkalmazás saját záraihoz a programozó alakíthat ki foglalási sorrendet, miközben az operációs rendszer az alkalmazás összes lehetséges függőségét nem vizsgálja.
+- A 43. dia szerint ez az **általános célú operációs rendszerek** (UNIX, Windows) álláspontja. A lényeg a **kezelés hatóköre**. Egy alkalmazás saját záraihoz a programozó alakíthat ki foglalási sorrendet, miközben az operációs rendszer az alkalmazás összes lehetséges függőségét nem vizsgálja.
 - Ugyanazon rendszeren belül más stratégia is működhet. A Linux **lockdep** például a kernelben megfigyelt zárfüggőségekből képes potenciális holtpontot jelezni.
 - Külön észlelési költség nincs. Az elakadás, a kézi beavatkozás és az elvesző munka viszont költséges lehet. Ha a szolgáltatás kiesése elfogadhatatlan, önmagában ez a stratégia kevés.
 
@@ -354,7 +354,7 @@ Az algoritmus ott alkalmazható jól, ahol a maximális igények előre megadhat
 
 | Stratégia | Mikor dolgozik? | Kell előzetes információ? | Erőforrás-kihasználtság | Költség | Hátrány | Hol használják? |
 |---|---|---|---|---|---|---|
-| **Strucc** | nincs külön ellenőrzés | nem | terhelésfüggő | nincs külön detektálás | az elakadás elhúzódhat | ritka, kis következményű hibáknál |
+| **Strucc** | nincs külön ellenőrzés | nem | nincs korlátozás, holtpontkor a lekötött erőforrások kiesnek | futás közben nincs, holtpontkor kézi beavatkozás | az elakadás elhúzódhat | általános célú OS-ek (43. dia), ritka, kis következményű hibáknál |
 | **Észlelés és helyreállítás** | időnként vagy elakadáskor | nem | azonnal kioszthatja a szabad példányokat | az észlelés futtatása, a helyreállítás vesztesége | munka- és adatvesztés, áldozatválasztás | adatbázisok, kötegelt és nagygépes rendszerek |
 | **Megelőzés** | tervezéskor | a sorszámozáshoz igen | gyakran rossz (előre foglalás) | kicsi futásidőben | korlátozza a programozót | kernelzárak (zárolási sorrend), beágyazott rendszerek |
 | **Elkerülés (bankár)** | minden kérésnél | **igen, a maximális igény** | közepes (óvatos) | minden kérésnél O(m · n²) | ritkán ismert a maximum, nem biztonságos ≠ holtpont | speciális, előre ismert igényű rendszerek |

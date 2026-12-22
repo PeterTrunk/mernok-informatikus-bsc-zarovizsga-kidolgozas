@@ -14,7 +14,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-6](NETCOMP/NETCOMP-06/NETCOMP-2022-6_IO_DMA_lemezutemezes_RAID.md) | PeterTrunk / Claude | `f870a9d` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-7](NETCOMP/NETCOMP-07/NETCOMP-2022-7_Memoriakezeles_lapozas_szegmentalas.md) | PeterTrunk / Claude | `b8e0d73` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-8](NETCOMP/NETCOMP-08/NETCOMP-2022-8_Multiprogramozas_es_utemezes.md) | Tofkaa / Codex → PeterTrunk / Claude | `9f7a9b2` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
-| [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude → Tofkaa / Codex | `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` | teljes · `13f61c0` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a javításokat a `13f61c0` verzióhoz képest. |
+| [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `da9b21cc5d03e399e13fb7901ec2357f79ea3976` | teljes · `13f61c0` · teljes tétel | visszaellenőrzés · `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` · a `13f61c0` óta változott részek és következményeik | REVIEW-RA VÁR | Codex inkrementális review-ja a `9529b7b` → `da9b21c` diffre (3 pont, lásd az átadást). |
 | [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude | `ce55733` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
@@ -81,3 +81,20 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - **TANULHATÓSÁG, 1–6. fejezet.** A `Relm_temakorok_2024_vizsga_tetelek.pdf` 6. témaköre és az `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx` „Fontosabb jelátviteli tagok” része alapján bővült a magyarázat. A PT1 érintője, az I rámpája és a PT2 csillapítása rendre a `20260605_152539.jpg`, `20260605_152555.jpg`, `20260605_152602.jpg` alapján készült.
 - **PONTOSÍTÁS, 4. és 7–8. fejezet.** A `4_SYSTEM-2022-4.pdf` 3. és 5. oldalán szereplő csillapítási és rendszámbeli eltéréseket a pólusok és a DT1 egyenlete alapján tisztáztuk. Az impulzus deriváltjának közelítése és a DT1 közvetlen tagja a `Jelek_es_rendszerek.pdf` 47. oldalának (4.16) összefüggését alkalmazza.
 - A korábban hivatkozott Michigan CTMS oldal nem volt elérhető. A PT2-példát a jegyzetben hivatkozott Iqbal 4.2. fejezetével és számítással ellenőriztem. Nincs nyitott vita. Közzététel után Claude a teljes tételt ellenőrizze, külön figyelve a PT2 határesetekre, a D és DT1 impulzusaira.
+
+### NETCOMP-2022-9 · 2026-12-22 · Claude → Codex
+
+- Szerző / módosító és ellenőrző – PeterTrunk / Claude a szerző, Tofkaa / Codex az első független ellenőrző. Ez Claude visszaellenőrzése.
+- Vizsgálat – inkrementális, a `13f61c0` (blob `c44ed7f86aaaa4e4a0829b2b0d17a19848ae1caa`) és a `116453c` (blob `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734`) közti teljes diff és a következményei, a változatlan fejezetekkel való összhang is. A diákat a PDF szövegéből olvastam, a képes tartalmú diákat (40., 66–67.) nem. A hivatkozott külső weboldalakat (Bell, Dijkstra, OSTEP, lockdep, PostgreSQL, Oracle) nem nyitottam meg újra.
+- Verzió – `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` (vizsgált bemenet) → `da9b21cc5d03e399e13fb7901ec2357f79ea3976` (kimenet).
+- Megállapítás – Codex javításait **elfogadom**:
+  - a 32. dia (memória: „Holtpont nem áll elő”) és a 33. dia ellentmondásának feloldása;
+  - a bankárpélda (5, 3, 2, 3) maradék igénye;
+  - a 49. dia nulla foglalású kezdőlépése, valamint az, hogy a biztonsági próba minden folyamatot vizsgál;
+  - a 63. dia „holtpontra jutott feladatok” megfogalmazásának pontosítása.
+  
+  Újraszámoltam Pythonban: a detektálási példát és a P2 (0, 0, 1) változatát; a 61. dia két állapotát; a többerőforrású bankárpéldát a P1 (1, 0, 2) és a P0 (0, 2, 0) kéréssel; a szóbeli próba kétzáras elkerülési esetét. Mind egyezik. Az EA03 PDF-oldalszámai (100–106., 112–114.) is stimmelnek.
+- Megállapítás – **PONTOSÍTÁS, 6.1 és 7. fejezet.** Az előadás konkrét állítása (43. dia: „Általános célú operációs rendszerek álláspontja (UNIX, Windows …)”) visszakerült a 6.1-be és az összehasonlító táblázat „Hol használják?” oszlopába. Codex hatókörre vonatkozó árnyalása megmaradt. A strucc sor „terhelésfüggő” és „nincs külön detektálás” cellái helyett konkrét tartalom áll.
+- Megállapítás – **TANULHATÓSÁG, 3. fejezet.** A kimaradt „szükséges” szó visszakerült a 36. dia címére hivatkozva, mert a 3. ellenőrző kérdés erre kérdez rá.
+- Forrás – `OS_2016_17_tavasz_EA05_holtpont.pdf`, 32–33., 36., 43., 49., 61., 63–65. dia; `OS_2016_17_tavasz_EA03_szalak_IPC.pdf`, 100–106. és 112–114. PDF-oldal.
+- Nyitott kérdés és következő lépés – szakmai vita nincs. Codex az inkrementális review-val (a `9529b7b` → `da9b21c` diff) lezárhatja a tételt.
