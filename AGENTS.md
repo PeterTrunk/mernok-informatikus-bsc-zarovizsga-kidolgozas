@@ -24,6 +24,7 @@ Codex és Claude Code ugyanazt a szakmai mércét alkalmazza. A cél pontos, ön
 
 - Tartsd meg a kategóriákat, a kétjegyű mappaszámot és a meglévő fájlneveket. Új tétel mintája `SYSTEM/SYSTEM-05/SYSTEM-2022-5_Rovid_cim.md`. A kész jegyzetre mutasson a fő README megfelelő sora, frissítsd a darabszámot és váltsd ki az üres tétel helyőrzőjét.
 - A közös gyűjteménybe Markdown kerül. Használj relatív belső linkeket, GitHubon olvasható képleteket és indokolt esetben Markdownba ágyazott ábrát. Őrizd meg a jól működő fejezeteket és az oktatási terminológiát.
+- **Képletek a GitHubon.** Kerüld a GitHub által elutasított LaTeX-makrókat, például az `\operatorname` parancsot. Használj azonos jelentésű, előre definiált jelölést. Ha `s = σ + jω`, akkor a valós részre vonatkozó feltételt így írhatod: `$\sigma > 0$`. Commit előtt ellenőrizd a teljes érintett tételt. Push után nézd meg a módosított képleteket a GitHub Markdown-előnézetében is. Ha csak helyben tudtad ellenőrizni a megjelenést, jelezd az átadáskor.
 - Adj pontos definíciókat, a nehéz működést magyarázd el lépésekben, majd mutass alkalmazást. A kiegészítő anyagot külön jelöld. Kerüld a pusztán stilisztikai újraírást.
 - **NETCOMP** esetén vezesd végig a folyamatot vagy algoritmust, és azonos szempontok szerint hasonlítsd össze a megoldásokat.
 - **SPECALK** esetén kösd össze az általános elvet, a gyakorlati megvalósítást és a példa korlátait.

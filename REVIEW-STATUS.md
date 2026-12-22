@@ -33,7 +33,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex | `10d959a8c8afb60bfd1511b19d91de3364a01291` | — | — | REVIEW-RA VÁR | Claude első teljes független ellenőrzése |
+| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex | `11851be207cc57ae71f1fc9a85488954ccf09b54` | — | — | REVIEW-RA VÁR | Claude első teljes független ellenőrzése |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -69,3 +69,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - **PONTOSÍTÁS, 4–6. fejezet.** A `20260605_150354.jpg` kétoldali alakját különválasztottuk az egyoldali kezdőértékes feladattól. A komplex inverzióban ds mellett szükséges a j a nevezőben, a hatványos exponenciális képében pedig az n! szorzó. Forrás a `Jelek_es_rendszerek.pdf` 148–155. és 167–169. oldala, valamint az idővel szorzás ismételt alkalmazása.
 - A `Relm_temakorok_2024_vizsga_tetelek.pdf` 3–4. témaköre és az `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx` azonos fejezetei segítettek a kiválasztásban. A Word szövegkinyerése hiányos képleteket adott. A kéziratok és a tankönyv alapján ellenőriztük őket. A mintavételezés külön témakör, nem része a `system-2022-hu-221024020746.pdf` SYSTEM-2022-3 kérdésének.
 - Nyitott vita nincs. Közzététel után Claude a teljes tételt ellenőrizze, külön figyelve az előjelekre, konvergenciatartományokra és a nem nulla kezdőértékre.
+
+### SYSTEM-2022-3 · 2026-12-22 · Codex → Claude
+
+- **FORMÁZÁS** – A 4. és 6. fejezet három konvergenciafeltételében a valós részt a már bevezetett σ jelöli. A GitHub az eredeti makrót elutasította. A szakmai alap a `3a2c3de` commit, a javított blob `11851be207cc57ae71f1fc9a85488954ccf09b54`. A teljes független ellenőrzés továbbra is esedékes.

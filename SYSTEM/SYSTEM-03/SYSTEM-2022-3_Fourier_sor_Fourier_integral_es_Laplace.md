@@ -240,14 +240,14 @@ $$
 X(s)=\int_{0^-}^{\infty}x(t)e^{-st}\,dt.
 $$
 
-A $0^-$ jelölés biztosítja, hogy a nulla időpillanatban ható impulzust is figyelembe vegyük. Azok az $s$ értékek, amelyekre az integrál konvergál, alkotják a **konvergenciatartományt**. Elegendő feltétel, hogy a jel szakaszonként folytonos és exponenciális rendű legyen, azaz nagy időknél az abszolút értékét korlátozza valamilyen $Me^{at}$. Ekkor $\operatorname{Re}s>a$ mellett biztosított a konvergencia.
+A $0^-$ jelölés biztosítja, hogy a nulla időpillanatban ható impulzust is figyelembe vegyük. Azok az $s$ értékek, amelyekre az integrál konvergál, alkotják a **konvergenciatartományt**. Elegendő feltétel, hogy a jel szakaszonként folytonos és exponenciális rendű legyen, azaz nagy időknél az abszolút értékét korlátozza valamilyen $Me^{at}$. Ekkor $\sigma > a$ mellett biztosított a konvergencia.
 
 **Példa – miért éppen 1/s az egységugrás képe?** A bekapcsolás után $\varepsilon(t)=1$, így
 
 $$
 \mathcal L\{\varepsilon(t)\}=\int_0^\infty e^{-st}\,dt
 =\left[-\frac{e^{-st}}s\right]_0^\infty=\frac1s,
-\qquad \operatorname{Re}s>0.
+\qquad \sigma > 0.
 $$
 
 A felső határon a pozitív valós rész miatt eltűnik az exponenciális, az alsó határon pedig 1 az értéke. Ez adja a végeredményt.
@@ -327,7 +327,7 @@ $$
 | $\sin(\omega_0 t)$ | $\omega_0/(s^2+\omega_0^2)$ | A számlálóban a körfrekvencia áll |
 | $\cos(\omega_0 t)$ | $s/(s^2+\omega_0^2)$ | A számlálóban $s$ áll |
 
-**Két gyors felismerés.** Az $e^{-3s}/(s+2)$ törtben az exponenciális tényező 3 időegység késést jelent. A visszaalakított jel $\varepsilon(t-3)e^{-2(t-3)}$. A $2/(s+2)^3$ esetén a magasabb hatvány ismételt pólust jelez. A visszaalakított jel $t^2e^{-2t}\varepsilon(t)$, mert $n=0,1,2,\ldots$ és $\operatorname{Re}s>-a$ esetén
+**Két gyors felismerés.** Az $e^{-3s}/(s+2)$ törtben az exponenciális tényező 3 időegység késést jelent. A visszaalakított jel $\varepsilon(t-3)e^{-2(t-3)}$. A $2/(s+2)^3$ esetén a magasabb hatvány ismételt pólust jelez. A visszaalakított jel $t^2e^{-2t}\varepsilon(t)$, mert $n=0,1,2,\ldots$ és $\sigma > -a$ esetén
 
 $$
 \mathcal L\{t^n e^{-at}\varepsilon(t)\}=\frac{n!}{(s+a)^{n+1}}.
