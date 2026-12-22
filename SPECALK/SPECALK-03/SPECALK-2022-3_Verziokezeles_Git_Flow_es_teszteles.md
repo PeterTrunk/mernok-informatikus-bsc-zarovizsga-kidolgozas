@@ -247,34 +247,57 @@ git merge --no-ff feature/napi-cel -m "Napi cél beolvasztása"
 **A Git Flow egy ábrán.** Az ábrán az elágazások és a beolvasztások sorrendje a fenti lépéseket követi:
 
 ```mermaid
+---
+config:
+  gitGraph:
+    rotateCommitLabel: false
+  themeVariables:
+    commitLabelFontSize: '13px'
+    tagLabelFontSize: '13px'
+---
 gitGraph
     commit id: "kezdet"
     branch develop
     checkout develop
-    commit id: "korábbi funkciók"
+    commit id: "D1"
     branch feature/napi-cel
     checkout feature/napi-cel
-    commit id: "napi cél + teszt"
-    commit id: "javítás review után"
+    commit id: "F1"
+    commit id: "F2"
     checkout develop
-    merge feature/napi-cel
+    merge feature/napi-cel id: "M1"
     branch release/1.2.0
     checkout release/1.2.0
-    commit id: "verziószám, doksi"
+    commit id: "R1"
     checkout main
-    merge release/1.2.0 tag: "v1.2.0"
+    merge release/1.2.0 id: "M2" tag: "v1.2.0"
     checkout develop
-    merge release/1.2.0
-    commit id: "következő funkció"
+    merge release/1.2.0 id: "M3"
+    commit id: "D2"
     checkout main
     branch hotfix/1.2.1
     checkout hotfix/1.2.1
-    commit id: "0 tiltása a szerveren"
+    commit id: "H1"
     checkout main
-    merge hotfix/1.2.1 tag: "v1.2.1"
+    merge hotfix/1.2.1 id: "M4" tag: "v1.2.1"
     checkout develop
-    merge hotfix/1.2.1
+    merge hotfix/1.2.1 id: "M5"
 ```
+
+| Jel | Ág | Mi történik? | Lépés |
+|---|---|---|---|
+| D1 | develop | korábbi, már elkészült funkciók | – |
+| F1, F2 | feature/napi-cel | a napi cél kódja és tesztje, majd javítás a kódellenőrzés után | 1. |
+| M1 | develop | a funkció beolvasztása (pull request után) | 2. |
+| R1 | release/1.2.0 | verziószám, dokumentáció, a teszteléskor talált hibák javítása | 3. |
+| M2 · `v1.2.0` | main | a kiadás beolvasztása és címkézése | 4. |
+| M3 | develop | a release visszavezetése a fejlesztési ágba | 4. |
+| D2 | develop | közben indul a következő funkció | – |
+| H1 | hotfix/1.2.1 | a mainből indul: a 0 tiltása a szerveren, reprodukáló teszttel | 5. |
+| M4 · `v1.2.1` | main | a javítás kiadása és címkézése | 5. |
+| M5 | develop | a javítás visszavezetése, hogy a következő kiadásban se legyen benne a hiba | 5. |
+
+*Az üres karikák a beolvasztó (merge) commitok, a teli karikák a közönséges commitok.*
 
 **A verziószám** a szemantikus verziózás (*SemVer*) szerint FŐ.MELLÉK.JAVÍTÓ, például 1.2.1:
 
