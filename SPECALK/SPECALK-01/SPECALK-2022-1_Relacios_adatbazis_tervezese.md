@@ -1,10 +1,46 @@
 # SPECALK-2022-1 – Relációs adatbázis tervezése
 
+> Relációs adatbázis tervezés módszerei.
+> - Melyek a relációs adatmodellek fő jellemzői, komponensei? Milyen szabályok alkalmazásával képezhetünk le szemantikai modellt relációs modellbe?
+> - Definiálja a funkcionális függőséget! Ismertesse az Armstrong axiómákat! Kulcs, szuperkulcs fogalma. Milyen normálformákat ismer? Normalizálás lépései.
+> - primary key, foreign key, unique key, index fogalma
+> - index kezelés, bfa felépítése
+
+**A felelet váza:**
+
+1. alapfogalmak: adatbázis, DBMS, adatbázisrendszer, adatmodell;
+2. a relációs modell jellemzői és három komponense;
+3. az ER-modell és leképezése táblákra (egy ER-ábrán megmutatva);
+4. funkcionális függőség, kulcsok, Armstrong-axiómák, lezárt;
+5. normálformák és a normalizálás lépései a rendelés példáján, egy 3NF-ben lévő, de BCNF-et sértő ellenpéldával;
+6. PRIMARY KEY, FOREIGN KEY, UNIQUE, INDEX, ugyanerre a példára Oracle DDL-lel;
+7. a B-fa felépítése, beszúrás lépésenként, a B+ fa és az Oracle B*-fa indexe; mikor segít az index, és mikor nem.
+
 A tétel négy kérdésköre a relációs modell és az egyed–kapcsolat modell leképezése, a függőségek és a normalizálás, az SQL-kulcsok és az index, végül az indexkezelés és a B-fa. A példában egy webáruház rendeléseit tervezzük meg. Ugyanazon a példán látszik, melyik döntés biztosítja az adatok helyességét, és melyik teszi gyorsabbá a keresést.
+
+## 0. Alapfogalmak
+
+| Fogalom | Jelentés |
+|---|---|
+| **Adatbázis** (DB) | Egy szakterület tartósan (perzisztensen) tárolt, összefüggő adatainak összessége. Egy adatmodell szerkezetét követi, és a hatékonysághoz, az integritáshoz és az adatvédelemhez szükséges metaadatokat is tárolja. |
+| **Adatbázis-kezelő rendszer** (DBMS) | Az adatbázishoz szabályozott hozzáférést adó szoftver. Lekérdezést, módosítást, tranzakciókezelést, jogosultságkezelést és helyreállítást biztosít. Relációs változata az RDBMS, például Oracle, PostgreSQL, MySQL, SQL Server. |
+| **Adatbázisrendszer** (DBS) | Az adatbázis, a DBMS és az adatbázist használó alkalmazások együttese. |
+| **Adatmodell** | Matematikai alapú formalizmus a valóság adatainak leírására: szerkezet, műveletek és integritási szabályok. Fajtái például a hierarchikus, a hálós, a relációs, az objektumrelációs és a dokumentumalapú (NoSQL) modell. |
+
+**Az absztrakció szintjei.** A **szemantikai** (fogalmi) modell emberközeli, a lényeget emeli ki, de nem teljes. Ilyen az ER-modell. Az **adatbázis** (logikai) modell gépközeli és teljes, például a relációs séma. Ezt követi a **fizikai** szint: táblaterek, indexek, particionálás.
 
 ## 1. A relációs modell és a szemantikai modell leképezése
 
 A **szemantikai modell** a szakterület fogalmait írja le. Megmondja például, hogy egy vevő több rendelést adhat le, és egy rendelés több terméket tartalmazhat. A **logikai tervezés** során ezekből relációs sémákat és megszorításokat készítünk. A **fizikai tervezés** során választunk például indexet a gyakori lekérdezésekhez.
+
+**A relációs modell fő jellemzői** (E. F. Codd, 1970):
+
+- **Matematikai alapon áll:** a reláció halmaz, a műveletek a relációs algebrából jönnek.
+- Az adatbázis **egyenrangú táblákból** áll. Nincs rögzített hozzáférési út vagy szülő–gyerek hierarchia, mint a hierarchikus és a hálós modellben.
+- **A kapcsolatok az adatértékeken keresztül** valósulnak meg (kulcs és idegen kulcs). Nincsenek mutatók.
+- **Halmazorientált műveletek:** egy utasítás sorok egész halmazán dolgozik.
+- **Adatfüggetlenség:** a logikai séma nem függ a fizikai tárolástól. Egy index felvétele nem változtatja meg a lekérdezéseket.
+- **Szabványos, deklaratív nyelv** (SQL): azt írjuk le, *mit* kérünk, a *hogyan*-t a lekérdezéstervező dönti el.
 
 | A relációs modell komponense | Mit jelent? | Példa |
 |---|---|---|
@@ -14,7 +50,77 @@ A **szemantikai modell** a szakterület fogalmait írja le. Megmondja például,
 
 Az elméleti relációban nincs sorsorrend és nincs két azonos sor. SQL-lekérdezés eredményében ismétlődés előfordulhat, a megjelenítés sorrendjét pedig az ORDER BY írja elő.
 
+**A szerkezet elemei:**
+
+- **Értéktartomány** (*domain*): a megengedett értékek halmaza és a rajta értelmezett műveletek, például NUMBER(10), DATE, egy CHECK-feltétel.
+- **Attribútum** (mező, oszlop): név és értéktartomány. Egy cellában egyetlen, atomi érték áll.
+- **Sor** (rekord, *tuple*): egy egyed egy előfordulása.
+- **Reláció** (tábla): azonos szerkezetű sorok névvel ellátott halmaza.
+- **Relációséma:** R(A₁, …, Aₙ), a reláció neve és attribútumai.
+
+**A relációs algebra alapműveletei:**
+
+- **szelekció** (σ): sorok kiválasztása feltétel alapján,
+- **projekció** (π): oszlopok kiválasztása,
+- **Descartes-szorzat** (×),
+- **unió** (∪), **különbség** (−),
+- **átnevezés** (ρ).
+
+Belőlük származtatható például az **összekapcsolás** (⋈, *join*), a **metszet** (∩) és az **osztás** (÷). Az SQL a WHERE-rel szelekciót, a SELECT-listával projekciót, a JOIN-nal összekapcsolást végez.
+
 ### Egyed–kapcsolat (ER) modellből táblák
+
+Az **ER-modell** (Chen, 1976) egyszerű, grafikus szemantikai modell. Három eleme van:
+
+- **egyedtípus:** a modellezett világ elkülöníthető dolgainak halmaza, például Vevő, Termék,
+- **kapcsolat:** az egyedek közötti összefüggés, számossággal (1:1, 1:N, N:M) és a részvétel kötelező vagy opcionális voltával,
+- **tulajdonság:** egyszerű, kulcs-, összetett, többértékű vagy származtatott.
+
+A **gyenge egyed** önmagában nem azonosítható, csak a tulajdonos egyedhez fűződő kapcsolatán keresztül. Ilyen a rendelés tételsora.
+
+A webáruház ER-modellje, rögtön a leképezés eredményével (táblák, kulcsok, idegen kulcsok):
+
+```mermaid
+erDiagram
+    VEVO ||--o{ RENDELES : "lead"
+    RENDELES ||--|{ RENDELT_TETEL : "tartalmaz"
+    TERMEK ||--o{ RENDELT_TETEL : "szerepel"
+    VEVO ||--o{ VEVO_TELEFON : "elerheto"
+    VEVO {
+        number vevoID PK
+        varchar nev
+        varchar iranyitoszam
+        varchar varos
+        varchar utca
+    }
+    VEVO_TELEFON {
+        number vevoID PK,FK
+        varchar telefonszam PK
+    }
+    RENDELES {
+        number rendelesID PK
+        number vevoID FK "NOT NULL"
+        date datum
+    }
+    TERMEK {
+        number termekID PK
+        varchar cikkszam UK
+        varchar nev
+    }
+    RENDELT_TETEL {
+        number rendelesID PK,FK
+        number termekID PK,FK
+        number darab "CHECK > 0"
+        number eladasiAr
+    }
+```
+
+*Az ábrán minden szabály megjelenik:*
+
+- *a Vevő–Rendelés 1:N kapcsolat idegen kulcsként a „sok” oldalra került,*
+- *a Rendelés–Termék N:M kapcsolatból kapcsolótábla lett (RENDELT_TETEL) a kapcsolat saját adataival,*
+- *a többértékű telefonszám külön táblába került,*
+- *az összetett cím mezőkre bomlott.*
 
 | Mit látunk az ER-modellben? | Leképezési szabály |
 |---|---|
@@ -26,11 +132,45 @@ Az elméleti relációban nincs sorsorrend és nincs két azonos sor. SQL-lekér
 | Gyenge egyed | Az azonosításhoz a tulajdonos kulcsa és egy helyi részazonosító együtt kell. Ha tételsorszámot használunk, a kulcs lehet (rendelésID, sorszám). |
 | Rekurzív kapcsolat | A szerepek ugyanahhoz az egyedtípushoz tartoznak. Egy vezető több dolgozójához a Dolgozó.vezetőID a Dolgozó saját kulcsára hivatkozhat. |
 
+**Az általános szabály, amiből a fentiek következnek** (a kapott jegyzet szerint):
+
+1. A kapcsolathoz felveszünk egy relációt, amelynek attribútumai a résztvevő egyedek kulcsai és a kapcsolat saját tulajdonságai.
+2. Ha ennek a relációnak a kulcsa megegyezik valamelyik résztvevő egyed kulcsával, a kapcsolatreláció **beolvasztható** abba az egyedtáblába.
+   - 1:N-nél ez a „sok” oldal, ezért kerül oda az idegen kulcs.
+   - N:M-nél nincs ilyen egyezés, ezért marad külön kapcsolótábla.
+
+Ugyanez a **rekurzív N:M** kapcsolatra: például „alkatrész része alkatrésznek” esetén egy Összetétel(főID, részID, darab) tábla jön létre, két, ugyanarra a táblára mutató idegen kulccsal.
+
+**1:1 kapcsolat a részvétel szerint:**
+
+| Részvétel | Javasolt leképezés |
+|---|---|
+| mindkét oldal kötelező (totális–totális) | Egyetlen táblába is összevonható, vagy az egyik oldalra NOT NULL UNIQUE idegen kulcs kerül. |
+| az egyik oldal kötelező | Az idegen kulcs a **kötelező** oldalra kerül, NOT NULL UNIQUE megszorítással. |
+| mindkét oldal opcionális | Bármelyik oldalra kerülhet NULL-ozható UNIQUE idegen kulcs, vagy külön kapcsolótábla, ha sok lenne a NULL. |
+
 ## 2. Funkcionális függőség, kulcsok és Armstrong-axiómák
 
 **X → Y** akkor érvényes funkcionális függőség, ha a reláció minden megengedett állapotában bármely két, X-en megegyező sor Y-on is megegyezik. X és Y attribútumhalmazok lehetnek. A szabályt a szakterület jelentése indokolja. Attól, hogy egy mai mintában minden vevő neve különböző, a név még nem határozza meg a vevőazonosítót.
 
+**A függőségek fajtái:**
+
+- **Triviális:** Y ⊆ X, mindig teljesül. Például (rendelésID, termékID) → rendelésID.
+- **Teljes:** X → Y, és X egyetlen valódi részhalmazától sem függ Y.
+- **Részleges:** Y már X egy valódi részétől is függ. A 2NF ezt tiltja.
+- **Tranzitív:** X → Y és Y → Z, miközben Y nem határozza meg X-et. Ekkor Z tranzitívan függ X-től. A 3NF ezt tiltja.
+
 **Szuperkulcs** az az attribútumhalmaz, amely a sor minden attribútumát meghatározza. **Kulcsjelölt** a tartalmazásra nézve minimális szuperkulcs. Bármelyik attribútumát elhagyva megszűnik a garantált azonosítás. Egy táblának több kulcsjelöltje is lehet. Közülük egyet választunk elsődleges kulcsnak. **Prímattribútum** bármely kulcsjelölt valamelyik tagja.
+
+**Kulcsfajták:**
+
+- az **elsődleges kulcs** a kiválasztott kulcsjelölt,
+- a többi kulcsjelölt **alternatív kulcs** (SQL-ben UNIQUE + NOT NULL),
+- az **idegen kulcs** egy másik (vagy ugyanazon) tábla kulcsára hivatkozik,
+- a **helyettesítő kulcs** (*surrogate key*) jelentés nélküli, generált azonosító (szekvencia, IDENTITY),
+- a **természetes kulcs** a szakterületből jön, például cikkszám vagy adóazonosító.
+
+Az idegen kulcs és az indexkulcs **nem** azonosít sort, tehát nem „rekordkulcs”.
 
 | Armstrong-axióma | Szabály | Mire használjuk? |
 |---|---|---|
@@ -40,11 +180,42 @@ Az elméleti relációban nincs sorsorrend és nincs két azonos sor. SQL-lekér
 
 Az axiómák helyesek és teljesek a funkcionális függőségekre. Levezethető például az **egyesítés** (X → Y és X → Z alapján X → YZ) és a **felbontás** (X → YZ alapján X → Y). Az **X⁺ attribútumlezárt** kiszámításakor X-ből indulunk. Ha egy ismert függőség bal oldala már benne van a halmazban, hozzáadjuk a jobb oldalát, amíg a halmaz bővül. Ha minden attribútumot elérünk, X szuperkulcs. A minimalitást külön ellenőrizzük.
 
+**Lezárt kiszámítása a példán.** Jelölés: R = rendelésID, T = termékID, V = vevőID, VN = vevőNév, TN = termékNév, D = darab, A = eladási ár. A függőségek:
+
+- R → V,
+- V → VN,
+- T → TN,
+- RT → DA.
+
+| Lépés | Felhasznált függőség | {R, T}⁺ |
+|---|---|---|
+| kezdés | – | {R, T} |
+| 1. | R → V | {R, T, V} |
+| 2. | V → VN | {R, T, V, VN} |
+| 3. | T → TN | {R, T, V, VN, TN} |
+| 4. | RT → DA | {R, T, V, VN, TN, D, A}: **minden attribútum** |
+
+- **{R, T} tehát szuperkulcs.**
+- **Minimális is:** {R}⁺ = {R, V, VN} és {T}⁺ = {T, TN}, egyik sem a teljes séma.
+- **{R, T} az egyetlen kulcsjelölt.** A 7 attribútum 32 szuperkulcsa mind tartalmazza. Pythonnal ellenőriztem.
+
+**Két további fogalom:**
+
+- **A függőséghalmaz lezártja** (F⁺): az F-ből az axiómákkal levezethető összes függőség. Két függőséghalmaz akkor **ekvivalens**, ha a lezártjuk azonos.
+- **Minimális (irreducibilis) fedés:** F-fel ekvivalens, legtömörebb halmaz. A jobb oldalak egyeleműek, a bal oldalak nem szűkíthetők, és egyik függőség sem hagyható el. A 3NF-be bontó szintézis algoritmus ebből indul.
+
 ## 3. Normalizálás egy rendelés példáján
 
 **Cél.** Minden tényt olyan relációban tároljunk, amelynek kulcsától a tény függ. Ha a vevő neve minden tételsorban ismétlődik, egy névváltozás több módosítást kíván, és eltérő nevek maradhatnak az adatbázisban. Ha a terméket csak rendelés részeként tároljuk, az első eladás előtt nehéz felvenni, az utolsó tétel törlésével pedig a neve is elveszik. Ezek a **módosítási, beszúrási és törlési anomáliák**.
 
 **Kiinduló szabályok.** A példában egy rendelésen belül minden termék egyetlen sorban szerepel. Egy rendelés egy vevőé. A terméknév azonosító alapján meghatározott. A tényleges eladási ár rendelésenként eltérhet.
+
+```mermaid
+flowchart LR
+    U["Nem normalizált:<br/>egy rendelés egy sor,<br/>a termékek listája egy mezőben"] -- "ismétlődő csoport<br/>sorokra bontása" --> N1["1NF<br/>T(R, T, V, VN, TN, D, A)<br/>kulcs: (R, T)"]
+    N1 -- "részleges függések<br/>R → V, VN és T → TN<br/>leválasztása" --> N2["2NF<br/>Rendelés(R, V, VN)<br/>Termék(T, TN)<br/>RendeltTétel(R, T, D, A)"]
+    N2 -- "tranzitív függés<br/>V → VN<br/>leválasztása" --> N3["3NF (és BCNF)<br/>Vevő(V, VN)<br/>Rendelés(R, V)<br/>Termék(T, TN)<br/>RendeltTétel(R, T, D, A)"]
+```
 
 1. **1NF.** Egy mezőben a választott tartomány egyetlen értéke szerepel, ismétlődő oszlopcsoport nincs. A „termékek listája” helyett termékenként egy sort veszünk fel: T(rendelésID, termékID, vevőID, vevőNév, termékNév, darab, eladásiÁr).
 2. **Határozzuk meg a függőségeket.** RendelésID → vevőID, vevőID → vevőNév, termékID → termékNév, valamint (rendelésID, termékID) → darab, eladásiÁr. A két azonosító együttes lezártja a teljes séma. Csak a rendelésből a termék, csak a termékből a rendelés nem állapítható meg. A pár tehát kulcsjelölt.
@@ -52,7 +223,35 @@ Az axiómák helyesek és teljesek a funkcionális függőségekre. Levezethető
 4. **3NF.** Minden nem triviális X → A függőségre X szuperkulcs vagy A prím attribútum. A Rendelés táblában a vevőID → vevőNév megsérti ezt. Leválasztjuk a Vevő(vevőID, vevőNév) táblát, így a Rendelésben csak a rendelésID és a vevőID marad.
 5. **Ellenőrizzük a felbontást.** A veszteségmentes összekapcsolás pontosan az eredeti sorokat adja vissza, hamis kombinációk nélkül. A vevőadatok leválasztásakor a közös vevőID a Vevő kulcsa, így egy rendelés egyetlen hozzá tartozó vevősort kaphat vissza. A példa függőségei a felbontás után külön-külön, egy-egy táblán belül ellenőrizhetők. Ez a **függőségmegőrzés**.
 
+**Veszteségmentes kettébontás feltétele** (Heath-tétel): R(X, Y, Z) felbontása R₁(X, Y) és R₂(X, Z) táblára veszteségmentes, ha X → Y vagy X → Z teljesül. Vagyis a közös attribútumhalmaz legalább az egyik rész kulcsa.
+
 **BCNF** esetén minden nem triviális funkcionális függőség bal oldala szuperkulcs. Ez szigorúbb a 3NF-nél, mert nincs kivétel a prím jobb oldalra. A példában megadott függőségek mellett a négy végső tábla BCNF-ben is van. **4NF** esetén minden nem triviális többértékű függőség meghatározója szuperkulcs. Például ha egy oktató nyelvei és oktatott tantárgyai egymástól függetlenek, a két kapcsolatot külön tároljuk. **5NF** az olyan összekapcsolási függőségekkel foglalkozik, amelyek több kisebb reláció veszteségmentes összekapcsolását teszik lehetővé. Ebben a normálformában a nem triviális összekapcsolási függőségeket a kulcsjelöltek indokolják.
+
+**Ellenpélda: 3NF, de nem BCNF.** Konzultáció(hallgató, tárgy, oktató). A szabályok:
+
+- egy hallgatónak egy tárgyból egy konzulense van: (hallgató, tárgy) → oktató,
+- minden oktató egyetlen tárgyat tanít: oktató → tárgy.
+
+A kulcsjelöltek ekkor (hallgató, tárgy) és (hallgató, oktató). Pythonnal ellenőriztem.
+
+- **3NF:** az oktató → tárgy függés jobb oldala, a tárgy, **prím** attribútum, ezért a 3NF teljesül.
+- **BCNF:** az oktató nem szuperkulcs, ezért a BCNF sérül.
+- **Ára:** ha egy oktató tárgya változik, minden hallgatósorában át kell írni.
+- **BCNF-felbontás:** OktatóTárgy(**oktató**, tárgy) és Konzultáció(**hallgató, oktató**). Ez veszteségmentes. Viszont a (hallgató, tárgy) → oktató függés már **egyik táblán belül sem** ellenőrizhető, tehát **elveszik a függőségmegőrzés**.
+- Ezért mondjuk, hogy a 3NF-be bontás mindig elvégezhető veszteségmentesen **és** függőségmegőrzően, a BCNF-be bontás nem mindig.
+
+| Normálforma | Követelmény | Mit szüntet meg? |
+|---|---|---|
+| 1NF | atomi mezők, nincs ismétlődő csoport, van kulcs | többértékű mezők |
+| 2NF | 1NF + nincs részleges függés a kulcs valódi részétől | redundancia az összetett kulcs része miatt |
+| 3NF | 2NF + nem kulcs attribútum nem függ tranzitívan a kulcstól (minden X → A-ra X szuperkulcs vagy A prím) | tranzitív függésből eredő redundancia |
+| BCNF | minden nem triviális X → A-ra X szuperkulcs | a kulcs részébe mutató függések |
+| 4NF | BCNF + minden nem triviális többértékű függés (X ↠ Y) bal oldala szuperkulcs | független többértékű tények keresztszorzata |
+| 5NF | minden nem triviális összekapcsolási függés kulcsjelöltekből következik | csak több táblára bontva megszüntethető redundancia |
+
+A gyakorlatban **3NF-ig vagy BCNF-ig** normalizálunk.
+
+A **denormalizálás** tudatos, ellenőrzött visszalépés a teljesítményért, például adattárházban vagy egy gyakran olvasott, számított összegnél. Ilyenkor a redundáns adat helyességéről (triggerrel, alkalmazáskóddal, materializált nézettel) gondoskodni kell.
 
 ## 4. PRIMARY KEY, FOREIGN KEY, UNIQUE és INDEX
 
@@ -65,9 +264,74 @@ Az axiómák helyesek és teljesek a funkcionális függőségekre. Levezethető
 
 Az **indexkulcs** az indexbe rendezett vagy más módon leképezett érték. Több rendelés tartozhat azonos vevőhöz, ezért a vevőID jó indexkulcs lehet, miközben a Rendelés táblát nem azonosítja egyértelműen. Az adatbázis-kezelő gyakran egyedi index segítségével érvényesíti a PRIMARY KEY vagy UNIQUE megszorítást. Az indexelés fizikai hozzáférési út kialakítása. A **denormalizálás** a logikai sémába szándékosan bevitt redundancia, például a számítható rendelésösszeg külön tárolása.
 
+**A megszorítások és az index különbsége:**
+
+- A **megszorítás** (*constraint*) **logikai szabály**: megmondja, milyen adat megengedett. Megsértésekor az utasítás hibával leáll.
+- Az **index** **fizikai** objektum: csak gyorsít, a megengedett adatokon nem változtat. Kivétel az egyedi index, amely mellékesen egyediséget is kikényszerít.
+- A többi megszorítás: **NOT NULL** (kötelező kitöltés), **CHECK** (soron belüli logikai feltétel, például darab > 0).
+
+**A példa Oracle-szintaxissal** (a DB2 előadás „out-of-line”, külön ALTER TABLE-ös stílusában):
+
+```sql
+CREATE TABLE vevo (
+    vevo_id   NUMBER(10)    NOT NULL,
+    nev       VARCHAR2(100) NOT NULL
+);
+CREATE TABLE termek (
+    termek_id NUMBER(10)    NOT NULL,
+    cikkszam  VARCHAR2(20)  NOT NULL,
+    nev       VARCHAR2(100) NOT NULL
+);
+CREATE TABLE rendeles (
+    rendeles_id NUMBER(10) NOT NULL,
+    vevo_id     NUMBER(10) NOT NULL,          -- kötelező kapcsolat
+    datum       DATE DEFAULT SYSDATE NOT NULL
+);
+CREATE TABLE rendelt_tetel (
+    rendeles_id NUMBER(10)   NOT NULL,
+    termek_id   NUMBER(10)   NOT NULL,
+    darab       NUMBER(5)    NOT NULL,
+    eladasi_ar  NUMBER(12,2) NOT NULL
+);
+
+ALTER TABLE vevo     ADD CONSTRAINT vevo_pk     PRIMARY KEY (vevo_id);
+ALTER TABLE termek   ADD CONSTRAINT termek_pk   PRIMARY KEY (termek_id);
+ALTER TABLE termek   ADD CONSTRAINT termek_uk   UNIQUE (cikkszam);         -- alternatív kulcs
+ALTER TABLE rendeles ADD CONSTRAINT rendeles_pk PRIMARY KEY (rendeles_id);
+ALTER TABLE rendeles ADD CONSTRAINT rendeles_vevo_fk
+      FOREIGN KEY (vevo_id) REFERENCES vevo (vevo_id);
+ALTER TABLE rendelt_tetel ADD CONSTRAINT tetel_pk PRIMARY KEY (rendeles_id, termek_id);
+ALTER TABLE rendelt_tetel ADD CONSTRAINT tetel_rendeles_fk
+      FOREIGN KEY (rendeles_id) REFERENCES rendeles (rendeles_id) ON DELETE CASCADE;
+ALTER TABLE rendelt_tetel ADD CONSTRAINT tetel_termek_fk
+      FOREIGN KEY (termek_id) REFERENCES termek (termek_id);
+ALTER TABLE rendelt_tetel ADD CONSTRAINT tetel_darab_ck CHECK (darab > 0);
+
+-- Az idegen kulcsokhoz az Oracle NEM hoz létre indexet, ezért kézzel:
+CREATE INDEX rendeles_vevo_datum_ix ON rendeles (vevo_id, datum);
+CREATE INDEX tetel_termek_ix        ON rendelt_tetel (termek_id);
+```
+
+**Oracle-sajátosságok** (DB2, 4. előadás):
+
+- A PRIMARY KEY és a UNIQUE megszorításhoz az Oracle **automatikusan egyedi indexet** hoz létre a megszorítás nevén, ha még nincs használható index. A megszorítás eldobásakor az indexet csak akkor törli, ha ő hozta létre.
+- A FOREIGN KEY-hez **nem** hoz létre indexet. Érdemes kézzel indexelni, mert gyorsítja az összekapcsolást. Ráadásul index nélkül a szülősor törlése vagy kulcsmódosítása a gyerektábla teljes bejárásával és szélesebb zárolással jár.
+- **ON DELETE CASCADE:** a szülő törlése a gyerekeket is törli. A másik lehetőség az **ON DELETE SET NULL**. Ha egyiket sem adjuk meg, a törlés hibát ad, amíg van hivatkozó sor.
+- A UNIQUE megszorítás Oracle-ben **több csupa-NULL sort megenged**, mert a NULL nem egyenlő semmivel. Ezért kell alternatív kulcsnál a NOT NULL is.
+
 ## 5. Indexkezelés és a B-fa
 
 A **B-fa** rendezett, kiegyensúlyozott, többágú keresőfa. Egy csomópontban több rendezett kulcs fér el. Egy belső csomópont k kulcsa k+1 gyermektartományt választ el. Minden levél azonos mélységben van. A csomópontokat tipikusan tárolási lapokhoz méretezik. A nagy elágazás miatt sok rekord között is kevés szintet kell bejárni.
+
+**Formálisan** (Bayer–McCreight, 1972), egy *d* rendű B-fában:
+
+- minden csomópontban legfeljebb 2d kulcs van,
+- a gyökér kivételével minden csomópontban legalább *d* kulcs van (legalább félig telített),
+- egy *k* kulcsú belső csomópontnak k + 1 gyereke van,
+- az *i*-edik gyerek részfájában minden kulcs az (i−1)-edik és az *i*-edik kulcs közé esik,
+- **minden levél azonos mélységben** van.
+
+A magasság ezért log-arányos: *n* kulcsnál O(log_d n). A keresés, a beszúrás és a törlés is csak **egy gyökér–levél utat** érint.
 
 | Művelet | Mi történik? |
 |---|---|
@@ -75,9 +339,115 @@ A **B-fa** rendezett, kiegyensúlyozott, többágú keresőfa. Egy csomópontban
 | Beszúrás | Megkeressük az érték helyét. Ha a csomópont megtelik, szétválasztjuk, és egy elválasztó kulcs kerül a szülőbe. A szétválás a gyökérig terjedhet, ekkor a fa magassága eggyel nő. |
 | Törlés | Ha egy csomópont a minimális telítettség alá kerülne, testvércsomópontból átrendezéssel kaphat kulcsot, vagy két csomópont összevonható. A levelek azonos mélysége megmarad. |
 
+### 5.1 Beszúrás lépésenként
+
+Az előadás kulcssorozata: 17, 14, 19, 23, 67, 76, 54, 12, 50, 72, 9. A legkisebb, **legfeljebb 2 kulcsos** csomópontokkal (d = 1, ez a 2–3 fa) építjük fel. Ha egy csomópontba egy harmadik kulcs kerülne, a **középső kulcs felmegy** a szülőbe, a csomópont pedig kettéválik. Pythonnal szimulálva:
+
+| Beszúrás | A fa a beszúrás után (szintenként) | Mi történt? |
+|---|---|---|
+| 17, 14 | [14, 17] | a gyökér egyben levél |
+| 19 | [17] → [14] [19] | túlcsordulás: a 17 felmegy, **a fa magassága nő** |
+| 23 | [17] → [14] [19, 23] | |
+| 67 | [17, 23] → [14] [19] [67] | a [19, 23, 67] levél vált ketté, a 23 felment |
+| 76 | [17, 23] → [14] [19] [67, 76] | |
+| 54 | [23] → [17] [67] → [14] [19] [54] [76] | a levél [54, 67, 76] vált, a 67 felment. A gyökér [17, 23, 67] is túlcsordult, ezért a 23 új gyökér lett: **láncolt hasítás a gyökérig** |
+| 12, 50, 72 | [23] → [17] [67] → [12, 14] [19] [50, 54] [72, 76] | csak levelekbe kerülnek, nincs hasítás |
+| 9 | [23] → [12, 17] [67] → [9] [14] [19] [50, 54] [72, 76] | a [9, 12, 14] levél vált, a 12 felment |
+
+A végeredmény. Minden levél azonos, második mélységben van:
+
+```mermaid
+flowchart TB
+    R["23"] --> A["12 | 17"]
+    R --> B["67"]
+    A --> L1["9"]
+    A --> L2["14"]
+    A --> L3["19"]
+    B --> L4["50 | 54"]
+    B --> L5["72 | 76"]
+    classDef leaf fill:#d4edda,stroke:#1e8449,color:#000
+    class L1,L2,L3,L4,L5 leaf
+```
+
+**Keresés:** az 54 keresése a gyökérnél 23 < 54, ezért jobbra. A 67-es csomópontnál 54 < 67, ezért balra. Az [50 | 54] levélben megvan. Ez **3 csomópont-olvasás** 11 kulcs között. Egy valódi indexben egy csomópont egy 8 KB-os blokk, és több száz kulcsot tartalmaz.
+
+**Miért kevés a szint?** Ha egy blokkba ~200 bejegyzés fér, **3 szint** elég **1 millió** kulcshoz, **4 szint** 100 millióhoz (log₂₀₀ n felfelé kerekítve). Egy kulcs megtalálása így 3–4 blokkolvasás, és a gyökér és az ágak általában már a memóriában (buffer cache) vannak.
+
+### 5.2 B-fa, B+ fa, B*-fa és az Oracle-index
+
 A klasszikus **B-fában** belső csomópont kulcsához is tartozhat rekordhivatkozás, így a keresés ott is véget érhet. A **B+ fában** a belső szintek útjelzőként működnek, az adatbejegyzések a levelekben vannak. Az egymáshoz kapcsolt leveleken a kezdőkulcs megkeresése után sorban folytatható egy tartomány bejárása. Ezért hasznos például egy adott időszak rendeléseinek kereséséhez.
 
+A **B\*-fa** szigorúan véve olyan B-fa-változat, amelyben a csomópontok legalább **kétharmadig** telítettek. A hasítás előbb a testvérrel való kiegyenlítéssel próbálkozik, és két teli csomópont három kétharmados csomóponttá válik. Az Oracle a saját indexét **„B\*-tree”**-nek nevezi, de szerkezetében ez **B+ fa**.
+
+```mermaid
+flowchart TB
+    ROOT["Gyökérblokk (root)"] --> BR1["Ágblokk (branch)"]
+    ROOT --> BR2["Ágblokk (branch)"]
+    BR1 --> LF1["Levélblokk<br/>kulcs + ROWID párok<br/>◀ lánc ▶"]
+    BR1 --> LF2["Levélblokk<br/>kulcs + ROWID párok<br/>◀ lánc ▶"]
+    BR2 --> LF3["Levélblokk<br/>kulcs + ROWID párok<br/>◀ lánc ▶"]
+    LF2 -. "ROWID alapján<br/>egyetlen blokkolvasás" .-> TBL[("Tábla (heap)<br/>adatblokkok")]
+    classDef leaf fill:#d4edda,stroke:#1e8449,color:#000
+    class LF1,LF2,LF3 leaf
+```
+
+*A „◀ lánc ▶” jelölés: a levélblokkok kétirányú láncolt listát alkotnak, ezen halad a tartománykeresés.*
+
+**Az Oracle B\*-fa indexe:**
+
+- **Gyökér- és ágblokkok** (*root*, *branch*) a kulcstartományokkal.
+- **Levélblokkok:** minden indexelt értékhez a **kulcsot és a ROWID-t** tárolják. A ROWID a sor fizikai címe: objektum, fájl, blokk, soron belüli sorszám.
+- A **levelek kétirányú láncolt listát** alkotnak, így a tartománykeresés a leveleken végighaladva folytatható.
+- **Index alapú keresés:**
+  1. a gyökértől a levélig olvas,
+  2. kiolvassa a ROWID-t,
+  3. a ROWID alapján **egyetlen blokkolvasással** eléri a táblasort.
+- **IOT** (*index-organized table*): maga a tábla tárolódik az elsődleges kulcs B-fájában. Ilyenkor nincs külön ROWID-ugrás.
+
+**Egyéb indextípusok (Oracle):**
+
+| Index | Mire jó? |
+|---|---|
+| **Egyedi** (UNIQUE) | egyediség kikényszerítése, pontos keresés |
+| **Összetett** (több oszlopos, legfeljebb 32 oszlop) | több oszlopra szűrő vagy rendező lekérdezések |
+| **Függvényalapú** | kifejezésre szűrünk, például `CREATE INDEX … ON vevo (UPPER(nev))` |
+| **Bitmap** | Kis kardinalitású oszlopokra (állapot, nem), adattárházban. Sok párhuzamos írásnál (OLTP) kerülendő, mert egy módosítás sok sort zárol. |
+| **Fordított kulcsú** (*reverse key*) | Növekvő szekvenciakulcsnál a beszúrásokat szétteríti a levelek között. Tartománykeresésre nem jó. |
+
+**Index-hozzáférési módok** a végrehajtási tervben:
+
+- **INDEX UNIQUE SCAN:** egy érték egyedi indexen,
+- **INDEX RANGE SCAN:** tartomány vagy nem egyedi érték,
+- **INDEX FULL SCAN:** a teljes index logikai, rendezett sorrendben,
+- **INDEX FAST FULL SCAN:** a teljes index fizikai sorrendben, több blokkos olvasással. Gyors, de az eredmény nem rendezett.
+
 **Mikor érdemes indexet létrehozni?** Ha gyakran kérjük le egy vevő rendeléseit időrendben, a (vevőID, dátum) összetett index megfelelő lehet. Először a vevő szerinti tartományt találjuk meg, azon belül már dátum szerinti a sorrend. A kizárólag dátum szerinti kereséshez más oszlopsorrend lehet célszerű. A lekérdezéstervező a szelektivitás és a költség alapján akár teljes táblabejárást is választhat. Minden index tárhelyet igényel, és a beszúrás, törlés vagy indexelt érték módosítása közben az adatbázis-kezelőnek fenn kell tartania. A hasznát a releváns lekérdezések végrehajtási tervével és mérésével ellenőrizzük.
+
+**Mikor nem segít az index?**
+
+- **A lekérdezés nem a vezető oszlopra szűr.** A (vevőID, dátum) index egy csak dátumra szűrő lekérdezésnél legfeljebb kerülőúton (*skip scan*) használható.
+- **Függvény vagy konverzió van az oszlopon.** A `WHERE UPPER(nev) = 'KISS'` mellett egy sima `nev` index nem használható, függvényalapú index kell.
+- **A LIKE minta jokerrel kezdődik**, például `'%alma'`.
+- **Kicsi a szelektivitás.** Ha a sorok nagy részét úgyis vissza kell adni, a teljes bejárás olcsóbb.
+- **A keresett érték NULL.** Egy egyoszlopos B-fa index a csupa-NULL kulcsokat nem tárolja, ezért az `IS NULL` feltételt nem gyorsítja.
+- **Írásigényes táblánál** minden index lassítja az INSERT, UPDATE és DELETE műveletet.
+
+**Az összetett index oszlopsorrendje:** elöl azok az oszlopok legyenek, amelyekre **egyenlőséggel** és **gyakran** szűrünk, utánuk a tartományra szűrt vagy rendezett oszlopok. Az előadás „nagyobb kardinalitású oszlop előre” ökölszabálya csak akkor helyes, ha mindkét oszlopra egyenlőséggel szűrünk. A lekérdezések mintája fontosabb.
+
+## 6. Gyakori tévedések
+
+Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak.
+
+- **„Az indexelés denormalizálás.”** Nem az: a **denormalizálás** a *logikai* sémába bevitt redundancia. Az index *fizikai* hozzáférési út, a séma és a lekérdezések eredménye nem változik tőle. Igaz viszont, hogy mindkettő az olvasást gyorsítja az írás rovására.
+- **„Az előadás »B\* fa« diája.”** A 11 kulcsból (17, 14, 19, …, 9) rajzolt ábra csomópontonként **egy kulcsot** és két gyereket tartalmaz, a levelei **különböző mélységben** vannak, és az 54-nek csak jobb gyereke van. Ez egy **kiegyensúlyozott bináris keresőfa** (a rendezett kulcsokból, mediánt választva), nem B-fa. A valódi B-fa ugyanerre a sorozatra az 5.1 pontban látható.
+- **„B-fa: az adatok a fa külső csúcsaiban, a levelekben helyezkednek el.”** Ez a **B+ fára** (és az Oracle-indexre) igaz. A klasszikus B-fában a belső csomópontok kulcsaihoz is tartozik adat.
+- **„Beszúrásnál és törlésnél újra kell építeni / számolni az egész fát.”** Nem kell: csak a gyökér–levél **úton** történik hasítás vagy összevonás, O(log n) lépésben. Ez a B-fa lényege.
+- **„Rekordkulcs fajtái: … idegen kulcs, index kulcs.”** Az idegen kulcs és az indexkulcs **nem azonosít** sort, ismétlődhet. Rekordot azonosító kulcs a szuperkulcs, a kulcsjelölt és az elsődleges kulcs.
+- **„Az index automatikusan létrejön az egyedi oszlopokra.”** A **PRIMARY KEY és a UNIQUE megszorításhoz** jön létre automatikusan, de az **idegen kulcshoz nem**. Azt érdemes kézzel indexelni.
+- **„BCNF: minden függőség csak jelölt kulcsból indul ki.”** Pontosabban: minden **nem triviális** függőség bal oldala **szuperkulcs**. A triviális függések (például RT → R) mindig megengedettek.
+- **„4NF: minden nem triviális többértékű függőség egyben FD is, A → B és A → C.”** A helyes megfogalmazás: minden nem triviális X ↠ Y többértékű függésben **X szuperkulcs**.
+- **„A 3NF-et célszerű BCNF-fel helyettesíteni.”** Nem mindig lehet: a BCNF-be bontás elveszítheti a **függőségmegőrzést**. Lásd a hallgató–tárgy–oktató példát. A 3NF-be bontás mindig elvégezhető veszteségmentesen és függőségmegőrzően.
+- **„A UNIQUE megszorítás nem enged ismétlődést, tehát NULL-ból is csak egy lehet.”** Oracle-ben több csupa-NULL sor is felvehető. Ezért kell alternatív kulcsnál UNIQUE **és** NOT NULL.
 
 ## Rövid szóbeli próba
 
@@ -86,8 +456,25 @@ A klasszikus **B-fában** belső csomópont kulcsához is tartozhat rekordhivatk
 3. Indokold a tétel összetett kulcsának minimalitását. Mutasd meg, melyik függés miatt választottad külön a Termék táblát a 2NF, és a Vevő táblát a 3NF elérésénél.
 4. Magyarázd el, hogy ugyanaz a vevőID miért lehet egyszerre idegen kulcs és indexelt oszlop, miközben sok rendelésben megismétlődik.
 5. Rajzolj egy kétszintű B-fát, keresd meg benne az 52-t, majd mondd el, mi történhet egy megtelt levélbe történő beszúráskor.
+6. Sorold fel a relációs modell fő jellemzőit és három komponensét! Melyik relációs algebrai műveletnek mi felel meg az SQL-ben?
+7. Számítsd ki az {R, T}⁺ lezártat a példa függőségeiből, és mutasd meg, hogy {R} és {T} külön nem kulcs!
+8. Mondj példát olyan relációra, amely 3NF-ben van, de nem BCNF-ben! Mit veszítünk a BCNF-be bontással?
+9. Építsd fel a 17, 14, 19, 23, 67, 76, 54 sorozatból a legfeljebb 2 kulcsos B-fát! Hol nő a fa magassága?
+10. Miben különbözik a B-fa, a B+ fa és az Oracle „B\*-tree” indexe? Mit tárol az Oracle-index levele?
+11. Milyen indexet hoz létre magától az Oracle, és melyiket nem? Miért érdemes az idegen kulcsot indexelni?
+12. Mondj három esetet, amikor egy létező index nem gyorsít egy lekérdezést!
 
 ## Helyi források
 
 - A követelmény és az eredeti kidolgozás. A PDF 1–4. oldalán a modell és a leképezések, 4–7. oldalán a függőségek, kulcsok és indexek szerepelnek. [Hivatalos tételsor](../../README.md#specalk) · Kapott SPECALK 1 (helyi forrás)
 - A saját Adatbázisok 1 előadásaid a logikai tervezéshez. Relációs adatmodell (helyi forrás) · Adatstruktúra helyessége (helyi forrás) · Normalizálás (helyi forrás)
+- Adatbázisok 2 – Oracle adatbázis a gyakorlatban, 1. előadás (alapfogalmak, Oracle logikai felépítése, index), 2. előadás (SQL nyelv, relációs algebra, normalizálás), 4. előadás (táblák, nézetek, indexek, megszorítások, a „B\* fa” dia) (helyi forrás)
+- Adatbázis vizsgatételkészítés diaanyagokból – Adatbázisok 2 összefoglaló (normálformák, B-fa és bitmap index, index-hozzáférési módok, IOT) (helyi forrás)
+
+## További források
+
+- E. F. Codd: *A Relational Model of Data for Large Shared Data Banks*, Communications of the ACM, 1970
+- P. P. Chen: *The Entity-Relationship Model – Toward a Unified View of Data*, ACM TODS, 1976
+- R. Bayer, E. McCreight: *Organization and Maintenance of Large Ordered Indexes*, Acta Informatica, 1972
+- R. Elmasri, S. B. Navathe: *Fundamentals of Database Systems* (ER-leképezés, funkcionális függőség, normálformák, B- és B+ fák)
+- Oracle Database Concepts – *Indexes and Index-Organized Tables*; Oracle Database SQL Language Reference – *constraint*
