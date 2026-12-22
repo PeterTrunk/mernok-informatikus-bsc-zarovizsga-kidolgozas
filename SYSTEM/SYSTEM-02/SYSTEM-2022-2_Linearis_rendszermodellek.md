@@ -1,6 +1,6 @@
 # SYSTEM-2022-2 – Lineáris rendszermodellek, vizsgálójelek és átviteli függvény
 
-> \*\*Hivatalos tétel.\*\* Lineáris rendszermodellek: bemenet/kimenet modellek és tulajdonságaik. Vizsgáló jelek és tulajdonságaik. Nevezetes válaszfüggvények. Az átviteli függvény. Rendszervizsgálat idő- és operátortartományban.
+> **Hivatalos tétel.** Lineáris rendszermodellek: bemenet/kimenet modellek és tulajdonságaik. Vizsgáló jelek és tulajdonságaik. Nevezetes válaszfüggvények. Az átviteli függvény. Rendszervizsgálat idő- és operátortartományban.
 
 **A tétel alapkérdése:** ha ismerjük a rendszer viselkedését egy egyszerű próbajelre, hogyan számolhatjuk ki a válaszát más bemenetre? Lineáris, időinvariáns rendszerben az egységimpulzusra adott válaszból bármely alkalmas bemenőjelhez felépíthető a nyugalomból induló válasz. Időtartományban ezt a műveletet **konvolúciónak** nevezzük. Laplace-transzformáció után ugyanezt egy szorzással végezzük el.
 
@@ -19,8 +19,8 @@ A bemenet–kimenet modell a rendszerre ható **gerjesztés**, u(t), és a megfi
 Véges rendű, koncentrált paraméterű, folytonos idejű LTI rendszer gyakori leírása az **állandó együtthatós lineáris differenciálegyenlet**:
 
 $$
-a\_n y^{(n)} + \\cdots + a\_1 \\dot y + a\_0 y
-= b\_m u^{(m)} + \\cdots + b\_1 \\dot u + b\_0 u.
+a_n y^{(n)} + \cdots + a_1 \dot y + a_0 y
+= b_m u^{(m)} + \cdots + b_1 \dot u + b_0 u.
 $$
 
 A pont az idő szerinti első deriváltat jelöli, a felső zárójeles index a deriválás rendjét. A legmagasabb szereplő kimeneti derivált rendje **n**. Az egyenlet megoldásához a gerjesztés mellett a kezdeti feltételeket is meg kell adni. A tanult, fizikailag megvalósítható racionális átviteli modelleknél általában m ≤ n. A linearitást a változók és deriváltjaik lineáris kombinációja, az időinvarianciát itt az együtthatók állandósága fejezi ki. A stabilitást külön kell vizsgálni.
@@ -33,7 +33,7 @@ A vizsgálójel előre ismert bemenet. A mért válasz alakjából következteth
 
 |Vizsgálójel|Alak és jellemző tulajdonság|Mit vizsgálunk vele?|
 |-|-|-|
-|**Egységimpulzus**, δ(t)|Ideális, a nulla időpontra koncentrált, egységnyi **területű** impulzus. Matematikailag általánosított függvény.|Egy rövid lökés hatásának időbeli lefolyását.|
+|**Egységimpulzus**, δ(t)|Ideális, a nulla időpontra koncentrált, egységnyi **területű** impulzus. Matematikailag általánosított függvény. **Kiválasztó tulajdonság:** x(t)·δ(t − t₀) = x(t₀)·δ(t − t₀), így a szorzat integrálja x(t₀). Laplace-képe 1.|Egy rövid lökés hatásának időbeli lefolyását.|
 |**Négyszögimpulzus**|Egyszer kapcsol be és egyszer ki. Ha szélessége Δ, magassága 1/Δ, területe 1. Δ csökkentésével az egységimpulzust közelíti.|Véges idejű terhelést modellez. Az impulzusközelítéshez rövid idő és megfelelően nagy amplitúdó szükséges.|
 |**Egységugrás**, ε(t)|Bekapcsolás előtt 0, utána tartósan 1. Laplace-képe 1/s.|Hirtelen alapjel- vagy terhelésváltozást. A válaszon látható a beállás gyorsasága és az esetleges túllendülés.|
 |**Egységsebesség-ugrás**, rámpa|r(t) = t·ε(t). Bekapcsolástól egységnyi meredekséggel nő. Laplace-képe 1/s².|Állandó sebességgel változó előírás követését, például egyenletes pozícióváltozást.|
@@ -48,13 +48,15 @@ A válaszfüggvény a **kimenet időfüggvénye** egy meghatározott bemenetre, 
 
 |Bemenet|Kimenet neve és jelölése ebben a jegyzetben|Mit mond el?|
 |-|-|-|
-|Egységimpulzus δ(t)|**Súlyfüggvény**, impulzusválasz, h(t)|Milyen erősen érvényesül egy korábbi, pillanatszerű gerjesztés hatása az egyes későbbi időpontokban?|
+|Egységimpulzus δ(t)|**Súlyfüggvény**, impulzusválasz, w(t)|Milyen erősen érvényesül egy korábbi, pillanatszerű gerjesztés hatása az egyes későbbi időpontokban?|
 |Egységugrás ε(t)|**Átmeneti függvény**, egységugrás-válasz, v(t)|Hogyan reagál a rendszer egy tartósan bekapcsolt egységnyi bemenetre?|
 
-Kauzális LTI rendszerben **v az impulzusválasz idő szerinti integrálja**, és **h az átmeneti függvény deriváltja**. A nulla időpontbeli esetleges ugrást is figyelembe véve:
+A jelölés a tankönyvé és a kapott jegyzeté. A [SYSTEM 4](../SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) ugyanezt h(t) (átmeneti) és g(t) (súly) betűvel írja, ezért a h betű ott mást jelent.
+
+Kauzális LTI rendszerben **v az impulzusválasz idő szerinti integrálja**, és **w az átmeneti függvény deriváltja**. A nulla időpontbeli esetleges ugrást is figyelembe véve:
 
 $$
-v(t)=\\int\_{0^-}^{t} h(\\tau),d\\tau, \\qquad h(t)=\\frac{dv(t)}{dt}.
+v(t)=\int_{0^-}^{t} w(\tau)\,d\tau, \qquad w(t)=\frac{dv(t)}{dt}.
 $$
 
 Ez azért működik, mert az egységugrás egymás után érkező impulzusok összegeként építhető fel, és a rendszer az eltolt impulzusokra eltolt válaszokat ad. Ha a bemenet egy kétszer akkora ugrás, a kimenet 2v(t). A rámpára adott válasz v(t) integrálásával, az egységgyorsulás-ugrásra adott válasz újabb integrálással kapható meg.
@@ -64,7 +66,7 @@ Ez azért működik, mert az egységugrás egymás után érkező impulzusok ös
 Az átviteli függvény a **kimenet és a bemenet Laplace-transzformáltjának hányadosa zérus kezdeti feltételek mellett**, LTI rendszerben. Jelölje U(s) a bemenet, Y(s) a kimenet transzformáltját. Ekkor
 
 $$
-G(s)=\\frac{Y(s)}{U(s)},\\qquad Y(s)=G(s)U(s).
+G(s)=\frac{Y(s)}{U(s)},\qquad Y(s)=G(s)U(s).
 $$
 
 Az átviteli függvény a rendszert jellemzi, a konkrét kísérletet az U(s) tényező választja ki. Egységimpulzusnál U(s) = 1, így **G(s) a súlyfüggvény Laplace-transzformáltja**. Egységugrásnál U(s) = 1/s, ezért az **átmeneti függvény transzformáltja G(s)/s**.
@@ -72,7 +74,7 @@ Az átviteli függvény a rendszert jellemzi, a konkrét kísérletet az U(s) t�
 Zérus kezdeti feltételekkel a differenciálegyenletben a k-adik deriválásnak az operátortartományban sᵏ-val szorzás felel meg. Az első fejezet egyenletéből tehát:
 
 $$
-G(s)=\\frac{b\_m s^m+\\cdots+b\_1s+b\_0}{a\_n s^n+\\cdots+a\_1s+a\_0}.
+G(s)=\frac{b_m s^m+\cdots+b_1s+b_0}{a_n s^n+\cdots+a_1s+a_0}.
 $$
 
 Az egyszerűsített tört **nevezőjének gyökei a pólusok**, számlálójának gyökei a **zérusok**. Egy p pólushoz az időtartományban exponenciális viselkedés kapcsolódik. Negatív valós rész lecsengést, komplex póluspár lengő összetevőt eredményezhet. Kauzális, proper racionális átviteli függvénynél a bemenet–kimenet rendszer BIBO-stabil, ha minden pólusa a nyílt bal félsíkban van. Egy csillapodó lengés tehát összeegyeztethető a stabilitással. Stabil rendszerben G(0) a statikus erősítés: megadja az állandósult kimeneti változás és a bemeneti ugrás arányát.
@@ -82,10 +84,10 @@ Az egyszerűsített tört **nevezőjének gyökei a pólusok**, számlálójána
 **Időtartományban** megoldhatjuk a differenciálegyenletet a kezdeti feltételekkel. Ha a rendszer nyugalomból indul és ismert a súlyfüggvény, a belépő u(t) bemenethez a konvolúció is megadja a választ:
 
 $$
-y(t)=\\int\_0^t h(t-\\tau)u(\\tau),d\\tau.
+y(t)=\int_0^t w(t-\tau)u(\tau)\,d\tau.
 $$
 
-Az integrálban τ egy **korábbi gerjesztési időpont**, t a **megfigyelés időpontja**. A korábbi u(τ) bemeneti érték súlyát az szabja meg, hogy azóta mennyi idő telt el. Ez az eltelt idő t − τ, ezért szerepel a képletben h(t − τ). Az összes korábbi hozzájárulást összegezzük.
+Az integrálban τ egy **korábbi gerjesztési időpont**, t a **megfigyelés időpontja**. A korábbi u(τ) bemeneti érték súlyát az szabja meg, hogy azóta mennyi idő telt el. Ez az eltelt idő t − τ, ezért szerepel a képletben w(t − τ). Az összes korábbi hozzájárulást összegezzük.
 
 **Operátortartományban** felírjuk G(s)-t és a kiválasztott bemenet U(s) transzformáltját, kiszámítjuk a szorzatukat, majd inverz Laplace-transzformációval visszatérünk az időfüggvényhez. A konvolúció itt közönséges szorzássá alakul.
 
@@ -95,10 +97,10 @@ A SYSTEM 1 szobamodelljét használjuk állandó külső hőmérséklettel. Legy
 
 1. **Időtartomány.** Bekapcsolás után u = 1, így 2·dy/dt + y = 3. Állandósult állapotban a derivált nulla, tehát a végérték 3 °C. Az állandó megoldáshoz a homogén egyenlet megoldását adva y(t) = 3 + c·exp(−t/2). A kezdeti y(0) = 0 alapján c = −3. Így **y(t) = 3·\[1 − exp(−t/2)]** a bekapcsolástól.
 2. **Operátortartomány.** Az egyenlet transzformáltja (2s + 1)Y(s) = 3U(s), tehát G(s) = 3/(2s + 1). Az ugrásra Y(s) = 3/\[s(2s + 1)]. Egyszerű törtekre bontva **Y(s) = 3/s − 3/(s + 1/2)**. A két tag inverze 3 és −3·exp(−t/2), vagyis visszakaptuk ugyanazt az időfüggvényt.
-3. **Ellenőrzés a súlyfüggvénnyel.** Az átmeneti függvény deriváltja **h(t) = 1,5·exp(−t/2)** a bekapcsolás után, előtte nulla. Egységugrásnál a konvolúció ennek 0-tól t-ig vett integrálját adja, vagyis ismét 3·\[1 − exp(−t/2)] az eredmény.
+3. **Ellenőrzés a súlyfüggvénnyel.** Az átmeneti függvény deriváltja **w(t) = 1,5·exp(−t/2)** a bekapcsolás után, előtte nulla. Egységugrásnál a konvolúció ennek 0-tól t-ig vett integrálját adja, vagyis ismét 3·\[1 − exp(−t/2)] az eredmény.
 4. **Fizikai értelmezés.** Két perc elteltével y ≈ 1,90 °C, a végső emelkedés 63,2%-a. A szoba fokozatosan melegszik. A súlyfüggvény lecseng, az átmeneti függvény viszont 3-hoz tart: a rövid hőlökés hatása elmúlik, a tartós többletfűtés új egyensúlyt hoz létre.
 
-**Mit rajzolj a vizsgán?** Két külön tengelypárt. Az elsőn h(t) a bekapcsoláskor 1,5-ről exponenciálisan csökken nullához. A másodikon v(t) nulláról indul, kezdeti meredeksége 1,5, és fokozatosan közelít a 3-as vízszinteshez. Jelöld be a 2 perchez tartozó 1,90-es értéket. Ezen a rajzon a két függvény közötti deriváltkapcsolat is elmagyarázható.
+**Mit rajzolj a vizsgán?** Két külön tengelypárt. Az elsőn w(t) a bekapcsoláskor 1,5-ről exponenciálisan csökken nullához. A másodikon v(t) nulláról indul, kezdeti meredeksége 1,5, és fokozatosan közelít a 3-as vízszinteshez. Jelöld be a 2 perchez tartozó 1,90-es értéket. Ezen a rajzon a két függvény közötti deriváltkapcsolat is elmagyarázható.
 
 ## Feleletvázlat és önellenőrzés
 
@@ -114,9 +116,9 @@ A SYSTEM 1 szobamodelljét használjuk állandó külső hőmérséklettel. Legy
 
 ## Helyi források
 
-* [Hivatalos SYSTEM tételsor](../../README.md#system), 1. oldal, SYSTEM-2022-2.
-* Kapott SYSTEM 2 PDF (helyi forrás), 1–2. oldal a modellhez, 2–4. oldal a vizsgálójelekhez és válaszokhoz, 4–7. oldal az átviteli függvényhez és a konvolúcióhoz.
-* Kuczmann Miklós: Jelek és rendszerek (helyi forrás), 15–18. oldal az ugrás és az impulzus kapcsolatához, 37–46. oldal az ugrásválaszhoz, impulzusválaszhoz és a súlyfüggvénytételhez.
+* [Hivatalos SYSTEM tételsor](../../README.md#system), `system-2022-hu-221024020746.pdf`, 1. oldal, SYSTEM-2022-2.
+* Kapott SYSTEM 2 PDF, `2_SYSTEM-2022-2.pdf`: 1–2. oldal a modellhez, 2–4. oldal a vizsgálójelekhez és válaszokhoz (súlyfüggvény w(t), átmeneti függvény v(t)), 4–7. oldal az átviteli függvényhez és a konvolúcióhoz.
+* Kuczmann Miklós: Jelek és rendszerek, `Jelek_es_rendszerek.pdf`. 15–18. oldal az ugrás és az impulzus kapcsolatához (a Dirac-impulzus kiválasztó tulajdonsága a 18. oldalon), 37–46. oldal az ugrásválaszhoz, impulzusválaszhoz és a súlyfüggvénytételhez.
 * Jancskárné Anweiler Ildikó: Szabályozástechnika (helyi forrás), 35–36. PDF-oldal (nyomtatott 31–32. oldal). Az egytárolós tag sorában egymás mellett szerepel a differenciálegyenlet, az átmeneti függvény, a súlyfüggvény és az átviteli függvény.
-* Kapott Word-kidolgozás (helyi forrás). Az átviteli függvény egyik képletében felcserélődik a bemenet és a kimenet. A helyes sorrendet az Y = G·U kapcsolatból lehet visszaidézni.
+* Kapott Word-kidolgozás, `2_2022.docx`. Az átviteli függvény egyik képletében (H(s) = U(s)/Y(s)) felcserélődik a bemenet és a kimenet. A helyes sorrendet az Y = G·U kapcsolatból lehet visszaidézni.
 

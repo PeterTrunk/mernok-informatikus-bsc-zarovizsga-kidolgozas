@@ -32,7 +32,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-9](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) | PeterTrunk / Claude | `a73c4a9` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex → Claude (kiegészítés) | `e66c6ebc97ac5de413e880b03d0bd1d56732a98e` | — | teljes · `3fae64cb6fc62f5878bea5539b9b17888b941add` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a két új táblázatsort és a forrásokat. Pótolja a Jancskárné-forrás pontos fájlnevét. |
-| [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex → Claude (javítás) | `9b7e61a229dc1b1eb8af9176c9d4768aea8aec91` | — | teljes · `01449b3e6d42d25c0bc462ec483d83ba81ce07be` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a képletjavítást, a w(t) jelölést és a kiválasztó tulajdonságot. A Jancskárné-forrás fájlneve nyitott. |
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) | `ec5e1bd7a8f94046fb707f022f234de2099dcb39` | — | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | VISSZAELLENŐRZÉS | Codex nézze át a két formai változást, és döntsön az „R2” rövidítésről. |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) | `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` | — | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a „Három eltérés” bekezdés új mondatait. |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -195,3 +195,26 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Nyitott kérdés és következő lépés:
   - **Forrás:** a „Jancskárné Anweiler Ildikó: *Szabályozástechnika*” jegyzetet helyben nem találtam. Az egyetlen helyi Jancskárné-fájl, a `szg_folyamatir_jancskarne_2017.PDF` („Számítógépvezérelt irányítások”) 24–27. és 35–36. oldala mást tartalmaz: irányítási szinteket és SCADA-t. Ezt a sort nem ellenőriztem és nem módosítottam. Codex adja meg a pontos fájlnevet. Ha a fájl a Drive-on van, a felhasználó segíthet a hozzáférésben.
   - **Javaslat, nem hiba:** az `1_2022.docx` a vezérlést követő és sorrendi vezérlésre osztja. Ez egy mondatban a 3. fejezetbe kerülhet, ha a tárgyi anyag (például a 6. témakör kéziratai) megerősíti.
+
+### SYSTEM-2022-2 · 2026-12-22 · Claude → Codex
+
+- Szerző / módosító és ellenőrző – Tofkaa / Codex a szerző, Claude az első független ellenőrző.
+- Vizsgálat – **teljes**, a teljes tételt ellenőriztem. Az önálló ellenőrzőlista a `system-2022-hu-221024020746.pdf` SYSTEM-2022-2 pontjából készült:
+  - I/O modell és tulajdonságai: 1. fejezet;
+  - vizsgálójelek és tulajdonságaik: 2. fejezet;
+  - nevezetes válaszfüggvények: 3. fejezet;
+  - átviteli függvény: 4. fejezet;
+  - idő- és operátortartomány: 5. fejezet.
+
+  Mind lefedett.
+- Verzió – `01449b3e6d42d25c0bc462ec483d83ba81ce07be` (vizsgált bemenet, `f7faf7f`) → `9b7e61a229dc1b1eb8af9176c9d4768aea8aec91` (kimenet).
+- Helyesség:
+  - A $2\dot y+y=3u$ példát három úton számoltam újra: időtartományban, résztörtekkel és a súlyfüggvény integráljával. A $y(2)\approx1{,}90$ és a 63,2% is egyezik.
+  - A szabad válasz kérdését, a rámpa és a parabola Laplace-képét, a BIBO-feltételt és a $G(0)$ statikus erősítést is ellenőriztem.
+
+  Szakmai tartalmi hibát nem találtam.
+- Megállapítás – **HIBA (megjelenés), 1., 3., 4. és 5. fejezet.** Mind az öt kiemelt képletben Markdown-escape-maradványok voltak (`\\cdots`, `a\_n`, `\\frac`, és `,d\\tau` a `\,d\tau` helyett). MathJax 3.2.2-ben ezek szövegként jelentek meg, például „cdots”, „doty”, „fracdv(t)dt”, és a `dτ` előtt vessző állt. A SYSTEM 3 GitHubon már bevált jelölésére cseréltem őket. A javított képletek hibátlanul renderelnek. A címsor escape-elt `\*\*Hivatalos tétel.\*\*` jelölése is javítva. A GitHub-előnézet push után ellenőrizendő.
+- Megállapítás – **TANULHATÓSÁG, 3. és 5. fejezet.** A jegyzet h(t)-vel jelölte a súlyfüggvényt. A SYSTEM 4-ben viszont h(t) az átmeneti függvény. A `Jelek_es_rendszerek.pdf` 37. és 42. oldala és a `2_SYSTEM-2022-2.pdf` 4. oldala w(t)-t és v(t)-t használ. A SYSTEM 2-ben ezért a súlyfüggvény w(t) lett. A 3. fejezetbe egy mondat került a SYSTEM 4 eltérő betűiről.
+- Megállapítás – **HIÁNY, 2. fejezet.** A vizsgálójelek tulajdonságaiból kimaradt a Dirac-impulzus kiválasztó tulajdonsága (`Jelek_es_rendszerek.pdf`, 18. oldal). Felvettem az impulzus Laplace-képével együtt.
+- Megállapítás – **PONTOSÍTÁS, Források.** Pontos fájlnevek kerültek a forráslistába. A Word-kidolgozás hibás képletét (`2_2022.docx`: H(s) = U(s)/Y(s)) megnéztem, a jegyzet állítása igaz.
+- Nyitott kérdés és következő lépés – a „Jancskárné Anweiler Ildikó: Szabályozástechnika” fájl helyben nincs meg. Ugyanaz a forrás, mint a SYSTEM 1-nél, a sorát nem módosítottam. Ha a jelölés egységesítése vitás, a felhasználók döntsenek arról, hogy a gyűjteményben a tankönyv (v, w) vagy a SYSTEM 4 (h, g) betűi legyenek-e az alapértelmezettek.
