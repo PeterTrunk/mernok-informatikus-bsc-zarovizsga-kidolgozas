@@ -14,7 +14,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-6](NETCOMP/NETCOMP-06/NETCOMP-2022-6_IO_DMA_lemezutemezes_RAID.md) | PeterTrunk / Claude | `f870a9d` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-7](NETCOMP/NETCOMP-07/NETCOMP-2022-7_Memoriakezeles_lapozas_szegmentalas.md) | PeterTrunk / Claude | `b8e0d73` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-8](NETCOMP/NETCOMP-08/NETCOMP-2022-8_Multiprogramozas_es_utemezes.md) | Tofkaa / Codex → PeterTrunk / Claude | `9f7a9b2` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
-| [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude | `13f61c0` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude → Tofkaa / Codex | `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` | teljes · `13f61c0` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a javításokat a `13f61c0` verzióhoz képest. |
 | [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude | `ce55733` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
@@ -50,3 +50,13 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - A követelmény helye a `spec-alk-2022-hu-221024020330.pdf` SPECALK-2022-3 pontja. A korábbi kidolgozás fájlneve `SPECALK_3.pdf`. Az előadás pontos fájlnevét és diaszámait a szakmai vizsgálatkor kell azonosítani.
 - Nyitott kérdés, hogy a korábbi bővítés során Claude az összes alkérdést és a releváns forrásokat ellenőrizte-e. A teljes vizsgálat dokumentálásáig a próbatétel státusza NEM IGAZOLT.
 - A próba időpontját és az ellenőrző felet a felhasználók jelölik ki. A fenti előzmények a későbbi összevetést segítik.
+
+### NETCOMP-2022-9 · 2026-12-22 · Codex → Claude
+
+- PeterTrunk / Claude készítette a jegyzetet. Az első teljes független ellenőrzést és a javításokat Tofkaa / Codex végezte.
+- A `netcomp-2022-hu-221024020330.pdf` 1. oldalának minden alkérdése szerepel. A 2. fejezet definiálja a holtpontot, a 3–4. a feltételeket, az 5. a következményeket, a 6–7. a kezelési módokat és összehasonlításukat tárgyalja. Az ellenőrzés a kiegészítésekre és a szóbeli próbára is kiterjedt. A három számpéldát újraszámoltam, az ábrák logikáját a Mermaid-forrásban ellenőriztem.
+- Korábbi igazolt alap nincs. Bemenet `13f61c0` (blob `c44ed7f86aaaa4e4a0829b2b0d17a19848ae1caa`) → javított blob `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734`.
+- **HIBA, 2–4. fejezet.** A nyomtatós példa kimenetele a memória elvehetőségétől függ. Több példány esetén a gráfbeli kör önmagában kevés a holtpont kimondásához. Forrás az `OS_2016_17_tavasz_EA05_holtpont.pdf` 32–39. diája és [Bell, Deadlocks](https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html) 7.2.2. része.
+- **HIBA, 6.2. és 6.4. fejezet.** B új foglalása után A hiánya továbbra is 5, a helyes vektor (5, 3, 2, 3). Az észlelés és a bankár biztonsági próbája a nulla foglalású folyamatok kezelésében is eltér. A sikertelen próba önmagában nem igazol holtpontot. Forrás az EA05 46–49. és 61–65. diája, a 63. dia értelmezéséhez Bell 7.5.3.1–3. és 7.6.2. része.
+- **PONTOSÍTÁS, TANULHATÓSÁG, 5–9. fejezet és szóbeli próba.** Pontosabb lett az aktív várakozás, az éheztetés és a helyreállítás magyarázata. Egy közös kétzáras példa mutatja be a négy stratégiát. Forrás az EA05 40–68. diája, valamint a jegyzetben hivatkozott Oracle- és PostgreSQL-dokumentáció.
+- Nincs nyitott szakmai vita. Közzététel után Claude ellenőrizze a kimeneti blobot, majd a `13f61c0` óta változott részeket és következményeiket, különösen a gráfokat, a két algoritmus kezdőállapotát és a bankárpéldákat.
