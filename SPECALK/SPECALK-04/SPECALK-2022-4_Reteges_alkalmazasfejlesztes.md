@@ -293,6 +293,55 @@ sequenceDiagram
 
 A rétegezés éppen ezt teszi lehetővé: mindegyik szelet önállóan, gyorsan tesztelhető.
 
+### A Programozás 4 előadás nagyvállalati szemszöge
+
+Az „Architektúra, többrétegű rendszerek és a Java” előadás a rétegezést **nagyvállalati** környezetben mutatja be.
+
+**A rétegek elválasztásának öt szabálya** (az előadás 20. diája):
+
+| Szabály | Mit jelent a könyvtári példában? |
+|---|---|
+| **Üzleti logika a megjelenítési rétegen tilos.** | A „kölcsönzött példány nem törölhető” szabály a szolgáltatásban van, nem a Vaadin-nézetben vagy a JavaScriptben. |
+| **Az adatellenőrzés csak a megjelenítési rétegen tilos.** | A böngésző jelezheti a hiányzó címet (kényelem), de a szerver **újra ellenőriz**. A SPECALK-03 hotfix-példája éppen ezt mutatja: a 0-t a böngésző tiltotta, az API-n át mégis bejutott. |
+| **Az erőforrásréteg közvetlen kiajánlása tilos.** | A kliens nem kap adatbázis-kapcsolatot vagy táblát. Minden a szolgáltatáson (webszolgáltatáson) keresztül megy, lásd SPECALK-05. |
+| **A központi és az erőforrásréteg skálázható legyen.** | Az alkalmazásszerverből több példány futhat terheléselosztó mögött, az adatbázis fürtözhető vagy replikálható. |
+| **A megjelenítési réteg replikálható legyen.** | Az állapotmentes webréteg tetszőleges számú példányban futhat. Ezért nem szabad a munkamenet-állapotot egyetlen szerver memóriájába zárni. |
+
+**Front-end, back-end, middleware** (az előadás 7. diája, ezt a kapott jegyzet is idézi):
+
+- **Front-end:** a felhasználói felület. Ideális esetben kevés üzleti logika van benne, ergonomikus elrendezés, „3 kattintás” szabály: minden funkció legfeljebb három kattintással elérhető.
+- **Back-end:** a perzisztens tár (többnyire relációs adatbázis) és az üzleti logika. Ez lehet Java (EJB, Spring-szolgáltatás) vagy **adatbázisban tárolt eljárás** (PL/SQL, lásd SPECALK-02).
+- **Middleware:** jellemzően webszolgáltatás, amely a back-endet hívja, és a front-end mellett más back-endek is használják.
+
+**Rendszerkapcsolati elemek egy Java alkalmazásszerverben:**
+
+- **DataSource és kapcsolatkészlet** (*connection pool*): az alkalmazásszerver előre megnyitott, paraméterezett számú adatbázis-kapcsolatot ad kölcsön az adatelérési rétegnek. Spring Bootban ez a HikariCP.
+- **JNDI:** névszolgáltatás, amelyen az alkalmazás név szerint kéri el például a DataSource-t.
+- **JAAS:** az alkalmazásszerverbe integrált hitelesítés és jogosultságkezelés (Prog4 11. előadás).
+- **Az alkalmazásszerver** (Tomcat, WildFly, WebLogic) több WAR, JAR vagy EAR alkalmazást futtat, kérésenként külön szálon. Az előadás szerint saját szálat indítani tilos, mert a szálkezelés a konténeré.
+
+**Környezetek** – ugyanaz a rétegzett alkalmazás több példányban fut, egyre szigorúbb ellenőrzéssel:
+
+```mermaid
+flowchart LR
+    DEV["DEV<br/>fejlesztői<br/>„játszótér”"] --> TST["TST 1…x<br/>csak az új<br/>funkciók tesztje"]
+    TST --> INTEG["INTEG<br/>integrációs teszt<br/>más rendszerekkel"]
+    INTEG --> UAT["UAT<br/>az élesítendő egységek<br/>teljes funkcionális<br/>átvételi tesztje"]
+    UAT --> PROD["PROD<br/>éles<br/>környezet"]
+    classDef prod fill:#f8d7da,stroke:#c0392b,color:#000
+    class PROD prod
+```
+
+**További szempontok az előadásból:**
+
+- **Kötegelt** (*batch*) feldolgozás: éjszakai zárás, tükörrendszerek, indítás utáni bedolgozás, szinkron és aszinkron folyamatok. Ezek is az üzleti réteget használják, nem közvetlenül a táblákat.
+- **Adatbázis-verziókezelés:** a sémát létrehozó és módosító szkriptek kerülnek a verziókezelőbe (az adatok nem, kivéve a paraméter- és konfigurációs táblákat). Eszköz például a Flyway és a Liquibase.
+- **Architektúratervezéskor** a kérdések:
+  - milyen adatokra épül az alkalmazás, és milyen saját adatai lesznek,
+  - mely folyamatokhoz és meglévő rendszerekhez kapcsolódik,
+  - milyen felületen kommunikál a felhasználóval.
+  - Új funkciónál: mely alkalmazásokat és képernyőket érint, és kell-e új rendszerkapcsolat.
+
 ## 6. Feleletvázlat és önellenőrzés
 
 **A felelet sorrendje:** definiáld a logikai réteget, nevezd meg a három alapréteg felelősségét, majd két előnyt indokolj is meg. Ezután rajzold fel a könyvmentés útját. A rajzon mutass rá a hibás bemenet, a jogosulatlan művelet és a sikeres tárolás helyére. Zárásként magyarázd el, mi változna adatbázis bevezetésekor.
@@ -329,6 +378,7 @@ Ezek az örökölt jegyzetben is előfordulnak.
 - A tétel szövege és az eredeti áttekintés. A kapott PDF 1–3. oldala az előnyöket és a rétegeket, 3–5. oldala az MVC-t és az architektúraábrákat tárgyalja. [Hivatalos tételsor](../../README.md#specalk) · Kapott SPECALK 4 (helyi forrás)
 - A mentési útvonal a saját Prog5 gyakorlatban. A nézetben a save metódust, a szolgáltatásban a jogosultsági feltételt és a repository kiválasztását keresd. BookFormView (helyi forrás) · BookServiceImpl (helyi forrás)
 - Az adattárolás szerződése és megvalósításai. BookRepository (helyi forrás) · InMemoryBookRepository (helyi forrás) · DbBookRepository (helyi forrás)
+- Programozás 4 – 5. előadás: Architektúra, többrétegű rendszerek és a Java (környezetek, front-end/back-end/middleware, rendszerkapcsolati elemek, a rétegek elválasztásának szabályai) (helyi forrás)
 - Programozás 4 – Összefoglaló („Logikai rétegek” ábra), Adatbázis-kezelés („Az adatbázis réteg elhelyezkedése”: üzleti és perzisztens objektumok), Servlet és JSP előadás (alkalmazásszerverek, JAR/WAR/EAR) (helyi forrás)
 - A saját Prog5-kidolgozásaid: 00 Spring (sztereotípia-annotációk, AOP, tranzakciós proxy), 01 Spring MVC (DispatcherServlet), 07 Spring JDBC (a tranzakcióhatár a service rétegen), 08 JPA, 09 REST (DTO, ResponseEntity) (helyi forrás)
 - M. Fowler: *Patterns of Enterprise Application Architecture* (Layering, Service Layer, Data Transfer Object, Repository); A. Cockburn: *Hexagonal Architecture* (2005); T. Reenskaug: *MVC* (1979)
