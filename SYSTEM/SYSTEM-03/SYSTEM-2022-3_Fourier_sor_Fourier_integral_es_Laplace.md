@@ -333,7 +333,7 @@ $$
 \mathcal L\{t^n e^{-at}\varepsilon(t)\}=\frac{n!}{(s+a)^{n+1}}.
 $$
 
-A számlálóban a faktoriális az idővel való ismételt szorzásból származik. A $1/(s+a)$ függvényt kétszer deriválva $2/(s+a)^3$ adódik.
+A számlálóban a faktoriális az idővel való ismételt szorzásból származik. Az $1/(s+a)$ függvényt kétszer deriválva $2/(s+a)^3$ adódik.
 
 ### Az R2 fűtési példája lépésről lépésre
 
@@ -404,7 +404,7 @@ Az első tört a már kiszámolt válasz. A másodikból $e^{-t/2}$ lesz, így e
 ## Források és oldalszámok
 
 - [Hivatalos SYSTEM tételsor](../../README.md#system), `system-2022-hu-221024020746.pdf`, SYSTEM-2022-3. A tárgyi háttérhez `Relm_temakorok_2024_vizsga_tetelek.pdf`, 3. témakör és a 4. témakör Laplace-része.
-- Kuczmann Miklós, `Jelek_es_rendszerek.pdf`, 104–110. és 120–123. oldal (sor, periodikus válasz, Fourier-pár), 127–136. és 140–145. oldal (tételek, impulzus, alakhűség, sávszélesség), 148–155. és 167–169. oldal (Laplace, inverzió).
+- Kuczmann Miklós, `Jelek_es_rendszerek.pdf`, 104–110. és 120–123. oldal (sor, periodikus válasz, Fourier-pár), 127–136. és 140–145. oldal (tételek, impulzus, alakhűség, sávszélesség), 148–155. oldal (Laplace, deriválás), 156–160. oldal (integrálás, konvolúció, csillapítási tétel, kezdeti- és végértéktétel, $t^n$ képe), 167–169. oldal (inverzió).
 - `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx`, „Fourier-sor és spektrum” és „Mintavételezés és rekonstrukció” fejezetek. A képletek jelölése a tankönyv szerinti körfrekvenciás konvenciót követi.
 - A 3. témakör kéziratai közül `20260605_150722.jpg` (együtthatók, spektrumrajz), `20260605_150733.jpg` (periodikus válasz, műveleti szabályok), `20260605_150742.jpg` (alakhűség és inverzió). A 4. témakörből `20260605_150354.jpg` (kétoldali Laplace-alak és operátoros megoldás).
 - Korábbi kidolgozások – `3_2022.docx`, „Spektrum fogalma”, `3_SYSTEM-2022-3.pdf`, 4. oldal, valamint `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 10–18. oldal, régi 4. tétel.

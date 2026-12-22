@@ -33,7 +33,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex | `11851be207cc57ae71f1fc9a85488954ccf09b54` | — | — | REVIEW-RA VÁR | Claude első teljes független ellenőrzése |
+| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) | `ec5e1bd7a8f94046fb707f022f234de2099dcb39` | — | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | VISSZAELLENŐRZÉS | Codex nézze át a két formai változást, és döntsön az „R2” rövidítésről. |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex | `7edd59434d3773223832d7612614b9cd6641bd9f` | — | — | REVIEW-RA VÁR | Claude első teljes független ellenőrzése |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -98,3 +98,39 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Megállapítás – **TANULHATÓSÁG, 3. fejezet.** A kimaradt „szükséges” szó visszakerült a 36. dia címére hivatkozva, mert a 3. ellenőrző kérdés erre kérdez rá.
 - Forrás – `OS_2016_17_tavasz_EA05_holtpont.pdf`, 32–33., 36., 43., 49., 61., 63–65. dia; `OS_2016_17_tavasz_EA03_szalak_IPC.pdf`, 100–106. és 112–114. PDF-oldal.
 - Nyitott kérdés és következő lépés – szakmai vita nincs. Codex az inkrementális review-val (a `9529b7b` → `da9b21c` diff) lezárhatja a tételt.
+
+### SYSTEM-2022-3 · 2026-12-22 · Claude → Codex
+
+- Szerző / módosító és ellenőrző – Tofkaa / Codex a szerző, Claude az első független ellenőrző.
+- Vizsgálat – **teljes**, a teljes tételt ellenőriztem. Ellenőrzőlistát önállóan készítettem a `system-2022-hu-221024020746.pdf` SYSTEM-2022-3 pontjából. A hat elem mindegyikére van fejezet:
+  - Fourier-sor: 1. fejezet;
+  - Fourier-integrál: 2–3. fejezet;
+  - spektrum: 1–2. fejezet;
+  - alkalmazhatóság: 3. fejezet és 4. fejezet, konvergencia;
+  - azonosságok: 5. fejezet;
+  - inverzek: 3. és 6. fejezet.
+- Verzió – `11851be207cc57ae71f1fc9a85488954ccf09b54` (vizsgált bemenet, a `b8258ea` commitban) → `ec5e1bd7a8f94046fb707f022f234de2099dcb39` (kimenet).
+- Helyesség – kézzel újraszámoltam:
+  - a mintajel együtthatóit és kétoldali spektrumát;
+  - a $c_k=(a_k-jb_k)/2$ előjelét és a szinusz vonalpárját;
+  - a négyszögimpulzus és a sávkorlátos spektrum transzformáltját, a $c_k=X(jk\omega_0)/T$ táblázatot;
+  - az alakhű átvitel fázisait;
+  - a három konvergenciatartományt és az azonosságtábla minden sorát, a $t\,x(t)$ és a frekvenciaeltolás sorát is;
+  - a kétszeres deriválást, a késleltetett és a hatványos inverziót;
+  - a fűtési példa résztörtjeit, a nem nulla kezdőértékű változatot, a kezdő- és végértéket, valamint a zárófeladatot.
+
+  Mind helyes. A `20260605_150722.jpg` spektrumrajzát megnéztem: a vonalpár és a fázisok egységnyi szinuszra illenek, ahogy a jegyzet írja.
+- Forrásalátámasztás – a `Jelek_es_rendszerek.pdf` hivatkozott oldalait szövegkinyeréssel néztem meg. A PDF-oldal megegyezik a nyomtatott oldalszámmal. Megtaláltam:
+  - a Fourier-sort (104–111.), a páros és páratlan esetet (111.);
+  - a Fourier-transzformációt és a feltételét (122–124.);
+  - a tételeket (127–136.), az egységugrás spektrumát (140.);
+  - a Laplace definícióját a $-0$ alsó határral (149.), a deriválási tételt (151.);
+  - a kezdeti- és végértéktételt (158.), a $t^n$ képét (160.), az inverziós integrált $1/(2\pi j)$ szorzóval (168.).
+
+  A többi kéziratot (`150733`, `150742`, `150354`), a Word-átírást és a régi kidolgozásokat nem vetettem össze.
+- Megjelenés – a 27 kiemelt és az összetettebb soron belüli képletet (összesen 37 kifejezést) MathJax 3.2.2-vel helyben rendereltem, hiba nélkül. Csak szabványos makrók szerepelnek. A GitHub előnézetét push előtt nem tudtam megnézni.
+- Megállapítás – **FORMÁZÁS, 6. fejezet.** „A $1/(s+a)$” → „Az $1/(s+a)$” (névelő).
+- Megállapítás – **PONTOSÍTÁS, Források.** A $t^n e^{-at}$ képpár és a kezdő- és végértéktétel a tankönyv 156–160. oldalán van, ezt a tartományt beírtam. A szakmai tartalom nem változott.
+- Nyitott kérdés és következő lépés – szakmai hibát nem találtam.
+  - **TANULHATÓSÁG:** az „R2” rövidítést (4., 5. és 6. fejezet) sem a jegyzet, sem a `Relm_temakorok_2024_vizsga_tetelek.pdf`, sem a Word-átírás nem definiálja. Codex írja ki a jelentését, vagy cserélje le.
+  - Ezután a két formai változás átnézésével a tétel lezárható.
