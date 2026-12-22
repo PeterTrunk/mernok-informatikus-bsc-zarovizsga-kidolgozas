@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 27 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 28 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -57,7 +57,7 @@ A követelmények az egyetemi, 2022-es hivatalos tételsorok szövegét követik
 | 6. | Ismertesse az objektumorientált programozás fogalmát, elveit, eszközeit:<br>• Osztály, objektum, interfész<br>• Osztályok, objektumok közötti kapcsolatok típusai<br>• SOLID elvek és megvalósításuk eszközei | [Kidolgozás](SPECALK/SPECALK-06/SPECALK-2022-6_Objektumorientalt_programozas.md) |
 | 7. | Ismertesse a szerver oldali alkalmazások működését és felépítését! (Választhat az Enterprise Java, Spring, NodeJS vagy ASP.NET technológiák közül.)<br>• Ismertesse a szálkezelést, a kritikus pontjait és azok megoldási lehetőségét, Reflection és Annotation lényegét!<br>• Ismertesse a fentiek felhasználási területeit.<br>• Milyen keretrendszerek milyen módon épülnek a fenti apparátusokra. | [Kidolgozás](SPECALK/SPECALK-07/SPECALK-2022-7_Szerveroldali_alkalmazasok_szalkezeles_reflection_annotation.md) |
 | 8. | Ismertesse a nagy szoftverrendszerek fejlesztési modelljeit! (Vízesés, evolúciós, iteratív, spirál modell, RUP)<br>• Mi jellemzi az agilis módszertanokat? Milyen alapelveket vallanak az agilis módszerek? Mi a Scrum lényege? | [Kidolgozás](SPECALK/SPECALK-08/SPECALK-2022-8_Fejlesztesi_modellek_agilis_Scrum.md) |
-| 9. | Ismertesse a keretrendszerek használatához kapcsolódó tervezési és implementációs fogalmakat.<br>• Ismertesse a Dependency Injection programtervezési mintát, milyen scope-okat ismer?<br>• Mi az az IOC container, mi a működési elve?<br>• Mutassa be a Spring keretrendszert! Milyen modulokat ismer? | [Előkészített tételmappa](SPECALK/SPECALK-09/README.md) |
+| 9. | Ismertesse a keretrendszerek használatához kapcsolódó tervezési és implementációs fogalmakat.<br>• Ismertesse a Dependency Injection programtervezési mintát, milyen scope-okat ismer?<br>• Mi az az IOC container, mi a működési elve?<br>• Mutassa be a Spring keretrendszert! Milyen modulokat ismer? | [Kidolgozás](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) |
 | 10. | Ismertesse a jogosultságkezelési biztonsági elveket rétegenként szoftverfejlesztés kapcsán!<br>• Ismertesse a SQL injection lényegét, milyen módszereket ismer ennek elkerülésére?<br>• Ismertesse a hálózati adatbiztonság kihívásait és megoldásukat az alkalmazás fejlesztés viszonylatában. Mutassa be az AES, RSA, DH algoritmusok felhasználását, példákon keresztül, pl. webes szolgáltatáshoz tanúsítvány kérés, jelszó titkosítás, stb.<br>• Mutassa be egy választott szerver oldali rendszerrel a jogosultság kezelést. | [Előkészített tételmappa](SPECALK/SPECALK-10/README.md) |
 
 <a id="system"></a>
