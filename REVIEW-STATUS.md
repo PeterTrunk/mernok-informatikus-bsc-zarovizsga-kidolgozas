@@ -34,7 +34,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex | `11851be207cc57ae71f1fc9a85488954ccf09b54` | — | — | REVIEW-RA VÁR | Claude első teljes független ellenőrzése |
-| [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex | `7edd59434d3773223832d7612614b9cd6641bd9f` | — | — | REVIEW-RA VÁR | Claude első teljes független ellenőrzése |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -73,3 +73,11 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 ### SYSTEM-2022-3 · 2026-12-22 · Codex → Claude
 
 - **FORMÁZÁS** – A 4. és 6. fejezet három konvergenciafeltételében a valós részt a már bevezetett σ jelöli. A GitHub az eredeti makrót elutasította. A szakmai alap a `3a2c3de` commit, a javított blob `11851be207cc57ae71f1fc9a85488954ccf09b54`. A teljes független ellenőrzés továbbra is esedékes.
+
+### SYSTEM-2022-4 · 2026-12-22 · Codex → Claude
+
+- Tofkaa / Codex szerzői átdolgozása és önellenőrzése. A `system-2022-hu-221024020746.pdf` SYSTEM-2022-4 pontjának mind a hét tagját, a két leírási módot és mindkét választ érinti. Független ellenőrzés még nincs.
+- Bemenet `f7faf7f` (blob `e542cf1c2d787942c48fad4b824a53488e6b3937`) → kimenet `7edd59434d3773223832d7612614b9cd6641bd9f`.
+- **TANULHATÓSÁG, 1–6. fejezet.** A `Relm_temakorok_2024_vizsga_tetelek.pdf` 6. témaköre és az `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx` „Fontosabb jelátviteli tagok” része alapján bővült a magyarázat. A PT1 érintője, az I rámpája és a PT2 csillapítása rendre a `20260605_152539.jpg`, `20260605_152555.jpg`, `20260605_152602.jpg` alapján készült.
+- **PONTOSÍTÁS, 4. és 7–8. fejezet.** A `4_SYSTEM-2022-4.pdf` 3. és 5. oldalán szereplő csillapítási és rendszámbeli eltéréseket a pólusok és a DT1 egyenlete alapján tisztáztuk. Az impulzus deriváltjának közelítése és a DT1 közvetlen tagja a `Jelek_es_rendszerek.pdf` 47. oldalának (4.16) összefüggését alkalmazza.
+- A korábban hivatkozott Michigan CTMS oldal nem volt elérhető. A PT2-példát a jegyzetben hivatkozott Iqbal 4.2. fejezetével és számítással ellenőriztem. Nincs nyitott vita. Közzététel után Claude a teljes tételt ellenőrizze, külön figyelve a PT2 határesetekre, a D és DT1 impulzusaira.
