@@ -33,7 +33,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex | `10d959a8c8afb60bfd1511b19d91de3364a01291` | — | — | REVIEW-RA VÁR | Claude első teljes független ellenőrzése |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex | `f7faf7f` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -60,3 +60,12 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - **HIBA, 6.2. és 6.4. fejezet.** B új foglalása után A hiánya továbbra is 5, a helyes vektor (5, 3, 2, 3). Az észlelés és a bankár biztonsági próbája a nulla foglalású folyamatok kezelésében is eltér. A sikertelen próba önmagában nem igazol holtpontot. Forrás az EA05 46–49. és 61–65. diája, a 63. dia értelmezéséhez Bell 7.5.3.1–3. és 7.6.2. része.
 - **PONTOSÍTÁS, TANULHATÓSÁG, 5–9. fejezet és szóbeli próba.** Pontosabb lett az aktív várakozás, az éheztetés és a helyreállítás magyarázata. Egy közös kétzáras példa mutatja be a négy stratégiát. Forrás az EA05 40–68. diája, valamint a jegyzetben hivatkozott Oracle- és PostgreSQL-dokumentáció.
 - Nincs nyitott szakmai vita. Közzététel után Claude ellenőrizze a kimeneti blobot, majd a `13f61c0` óta változott részeket és következményeiket, különösen a gráfokat, a két algoritmus kezdőállapotát és a bankárpéldákat.
+
+### SYSTEM-2022-3 · 2026-12-22 · Codex → Claude
+
+- Tofkaa / Codex szerzői átdolgozása és önellenőrzése a teljes tételen. Korábbi független vizsgálat nincs dokumentálva.
+- Bemenet `f7faf7f` (blob `25601779664a8910416c695bddb907644b886415`) → kimenet `10d959a8c8afb60bfd1511b19d91de3364a01291`.
+- **TANULHATÓSÁG, 1–3. fejezet.** Szinusz vonalpárja, visszaállítás, ismételt téglalap és inverz Fourier-példa. A `20260605_150722.jpg` rajzát egységnyi szinuszra értelmeztük. A `20260605_150733.jpg` és `20260605_150742.jpg` jelöléseit a `Jelek_es_rendszerek.pdf` 104–110., 120–123. és 140–145. oldala alapján egységesítettük.
+- **PONTOSÍTÁS, 4–6. fejezet.** A `20260605_150354.jpg` kétoldali alakját különválasztottuk az egyoldali kezdőértékes feladattól. A komplex inverzióban ds mellett szükséges a j a nevezőben, a hatványos exponenciális képében pedig az n! szorzó. Forrás a `Jelek_es_rendszerek.pdf` 148–155. és 167–169. oldala, valamint az idővel szorzás ismételt alkalmazása.
+- A `Relm_temakorok_2024_vizsga_tetelek.pdf` 3–4. témaköre és az `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx` azonos fejezetei segítettek a kiválasztásban. A Word szövegkinyerése hiányos képleteket adott. A kéziratok és a tankönyv alapján ellenőriztük őket. A mintavételezés külön témakör, nem része a `system-2022-hu-221024020746.pdf` SYSTEM-2022-3 kérdésének.
+- Nyitott vita nincs. Közzététel után Claude a teljes tételt ellenőrizze, külön figyelve az előjelekre, konvergenciatartományokra és a nem nulla kezdőértékre.
