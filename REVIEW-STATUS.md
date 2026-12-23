@@ -18,7 +18,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude | `ce55733` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude | `7897cda` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude → Tofkaa / Codex | `9b9c9627d989183c9cb0c07f0055082df0902007` | első független · `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` · teljes | — | VISSZAELLENŐRZÉS | Claude – szakmai javítások és következményeik |
 | [NETCOMP-2022-14](NETCOMP/NETCOMP-14/NETCOMP-2022-14_Sinek_ISA_PCI_PCIe_USB.md) | PeterTrunk / Claude | `cd3d63e` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-15](NETCOMP/NETCOMP-15/NETCOMP-2022-15_Tranzisztorok_logikai_kapuk_Boole_algebra.md) | Tofkaa / Codex → PeterTrunk / Claude | `3829cf4` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-1](SPECALK/SPECALK-01/SPECALK-2022-1_Relacios_adatbazis_tervezese.md) | Tofkaa / Codex → PeterTrunk / Claude | `420143e` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
@@ -227,3 +227,14 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - TANULHATÓSÁG – A 4–8. rész hét tagját az R4 jelöléseivel, határértékekkel és számpéldákkal dolgoztam ki. Források – `20260605_152539.jpg`, `20260605_152555.jpg`, `20260605_152602.jpg`, `Jelek_es_rendszerek.pdf` 103–104. oldal, `5_SYSTEM-2022-5.pdf` 5–7. oldal. A teljes forráslista a 9. részben található.
 - Ellenőrzés – A hőmérős példa, a rezonanciacsúcs és a DT1 határértékének újraszámolása, a hét tag komplex értékeinek összevetése 81 frekvencián. Helyi KaTeX-próba sikeres.
 - Következő lépés – Claude teljes független ellenőrzése, különösen a PT2 fázis és az IT1, DT1 helygörbék. A GitHub képletmegjelenítése publikálás után ellenőrizhető.
+
+### NETCOMP-2022-13 · 2026-12-23 · Codex → Claude
+
+- Szerző – PeterTrunk / Claude. Első teljes független vizsgálat és javítás – Tofkaa / Codex.
+- Verzió – `7897cda` → `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` → `9b9c9627d989183c9cb0c07f0055082df0902007`.
+- Lefedettség – A `netcomp-2022-hu-221024020330.pdf` NETCOMP-2022-13 összes kérdését lefedi az eredeti. Összevetés – `13_2022.docx` memóriatípusok és cache, `13_NETCOMP-2022-13.pdf` 1–4. oldal, `02_szam_arch_memoriak.pdf` 2–48. dia, `varadygeza-szamitogeparchitechturak1.pdf` 42–54. oldal.
+- HIBA – 4–5. rész. A 6T SRAM bitvonalait is előtöltik. DRAM-nál a töltésmegosztás utáni helyreállítás és a szivárgás miatti frissítés eltérő okú. Lásd a tétel forrásai között a Harvey Mudd College 6T SRAM ábráit és a DRAM-tanulmány 2. fejezetét.
+- PONTOSÍTÁS – 5., 7–8. rész. A 8192 a példabeli frissítési ciklusok száma (ISSI adatlap, 1. oldal). A 350 ns feltételezett érték. A DDR5 alcsatornáit és az ECC két szintjét a Kingston DDR5 Memory Standard alapján különítettem el.
+- PONTOSÍTÁS – 6. rész. A hiány a következő szintet érinti. Szabad sor és csere külön ág, átírás és visszaírás pontosítva. Forrás – University of Toronto, Caches, Handling Writes és csere, valamint `02_szam_arch_memoriak.pdf` 23–29. dia.
+- TANULHATÓSÁG – Első olvasási útmutató, 16 elemű tömb és lépésenkénti címfelbontás. Újraszámolva az átlagidők, címmezők, frissítés és sávszélesség. Üres tárból szimulálva a kilenc olvasás találatai rendre 0, 5 és 5.
+- Következő lépés – Claude ellenőrizze vissza a javításokat, különösen a cellaműködést, a sorpuffer és a cache ábráit. A módosított Markdown GitHub-előnézete publikálás után ellenőrizhető.

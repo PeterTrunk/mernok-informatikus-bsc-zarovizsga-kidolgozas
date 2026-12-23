@@ -2,6 +2,8 @@
 
 > Ismertesse a különböző memóriatípusok jellemzőit, az SRAM-ok és DRAM-ok működési elvét, tipikus felhasználásukat. Milyen elven működnek a gyorsítótárak?
 
+**Első olvasásra** a 2–3. részben az osztályozást nézd meg, majd a 4.1., 5.1., 5.5. és 6.1–6.2. részt olvasd el. A felelethez tudd elmagyarázni, mi tartja meg a bitet, miért kerül az egyik cellatípus a gyorsítótárba, a másik a főmemóriába, és mi történik két szomszédos cím olvasásakor. A modulok története és a hibajavító kódok kiegészítő anyagok.
+
 **A felelet váza:**
 
 1. a memóriahierarchia: miért kell több fajta tár;
@@ -17,12 +19,12 @@
 
 ## 1. Miért kell több fajta memória? A memóriahierarchia
 
-A tökéletes memória **nagy, gyors, olcsó és nem felejtő** lenne. Ilyen nincs: minél gyorsabb egy tár, annál **drágább** bitenként, és annál **kisebb**. Ezért a gépek **hierarchiát** építenek. Fent kicsi és gyors tárak vannak a CPU közelében, lent nagy és lassú, de olcsó tárak.
+A gyors, nagy kapacitású, olcsó és tartós tárolást különböző technológiákkal oldjuk meg. A CPU közelében kis kapacitású, gyors, bitenként drágább tárakat használunk. Lejjebb nagyobb, lassabb és bitenként olcsóbb tárak következnek. Az ábra egy lehetséges gép nagyságrendjeit szemlélteti, a tényleges méretek és késleltetések gépenként eltérnek.
 
 ```mermaid
 flowchart TB
-    R["Regiszterek<br/>~1 KB · < 1 ns · a CPU-ban"] --> L1["L1 gyorsítótár (SRAM)<br/>32–64 KB magonként · ~1 ns"]
-    L1 --> L2["L2 gyorsítótár (SRAM)<br/>256 KB – 2 MB · ~3–5 ns"]
+    R["Regiszterek a CPU-ban"] --> L1["L1 gyorsítótár (SRAM)<br/>néhány tíz KiB · ~1 ns"]
+    L1 --> L2["L2 gyorsítótár (SRAM)<br/>256 KiB – 2 MiB · ~3–5 ns"]
     L2 --> L3["L3 gyorsítótár (SRAM)<br/>néhány – több tíz MB · ~10–20 ns, közös"]
     L3 --> M["Főmemória (DRAM)<br/>GB-ok · ~50–100 ns"]
     M --> S["Háttértár: SSD (flash) / merevlemez<br/>TB-ok · ~0,1 ms / ~10 ms · nem felejtő"]
@@ -44,11 +46,13 @@ A hierarchia azért működik, mert a programok **lokálisan** használják a me
 | Szempont | Fajták | Példa |
 |---|---|---|
 | **Hely a hierarchiában** | **elsődleges** (a CPU közvetlenül, I/O nélkül éri el): regiszter, gyorsítótár, főmemória · **másodlagos** (háttértár): lemez, SSD · **harmadlagos** (archív): szalag, optikai könyvtár | |
-| **Adatmegőrzés** | **felejtő** (*volatile*): a tápfeszültséggel elveszik · **nem felejtő** (maradandó) | RAM ↔ ROM, flash, lemez |
+| **Adatmegőrzés** | **felejtő** (*volatile*) vagy **nem felejtő** | Az SRAM és a DRAM táp nélkül elveszíti az adatot. A ROM és a flash megőrzi. |
 | **Írhatóság** | **csak olvasható** · egyszer írható · **többször írható és olvasható** | ROM · PROM · RAM, flash |
-| **Hozzáférés módja** | **tetszőleges** (*random access*): bármely rekesz ugyanannyi idő alatt · **közvetlen** (*direct*): a lemezen bármely blokk, de a pozíciótól függő idővel · **soros** (*sequential*): az elejétől kell végigmenni | RAM · lemez · szalag |
+| **Hozzáférés módja** | **Tetszőleges** (*random access*) esetén egy rekesz közvetlenül címezhető, a hozzáférési idő közel azonos nagyságrendű. **Közvetlen** (*direct*) elérésnél a blokk kiválasztható, az idő a pozíciótól is függ. **Soros** eléréskor a köztes részen végig kell haladni. | RAM, merevlemez, mágnesszalag |
 | **Címzés egysége** | bájt- vagy szócímzés (főmemória) · blokk (lemez, SSD) · fájl (fájlrendszer) | |
 | **Fizikai elv** | **félvezető**: flip-flop, kondenzátor, lebegő kapu · **mágneses**: lemez, szalag · **optikai**: CD, DVD, Blu-ray | |
+
+A **RAM** (*Random Access Memory*) elnevezés a hozzáférés módjára utal. A szokásos írható és olvasható munkamemóriák két típusa az SRAM és a DRAM. Mindkettő felejtő. A „statikus” szó azt jelenti, hogy tápellátás mellett a tárolt bitet nem kell időnként újratölteni.
 
 **Jellemző paraméterek:** kapacitás, **elérési idő** (a kéréstől az adatig), **ciklusidő** (két egymást követő elérés között), sávszélesség, bitenkénti ár, fogyasztás, adatmegőrzés, élettartam (írási ciklusok száma).
 
@@ -56,7 +60,7 @@ A hierarchia azért működik, mert a programok **lokálisan** használják a me
 
 - A memória **rekeszekből** áll, és mindegyiknek **címe** van. A rekesz a **legkisebb címezhető egység**. Ma szinte mindenütt **8 bit** (bájt), régen 1–60 bit is előfordult.
 - *n* bites címmel 2ⁿ rekesz címezhető, függetlenül a rekesz méretétől.
-- A **szó** több bájtból áll (32 bites gépen 4, 64 bitesen 8 bájt). Az utasítások többsége szavakkal dolgozik.
+- A **szó** a processzor által egységként kezelt bitcsoport. Mérete architektúrafüggő. Egy 32 bites szó 4, egy 64 bites 8 darab 8 bites bájtot foglal.
 - **Bájtsorrend** (*endianness*): **big endian** (a legnagyobb helyiértékű bájt van az alacsonyabb címen; SPARC, IBM nagygépek, hálózati bájtsorrend) és **little endian** (a legkisebb helyiértékű van elöl; Intel x86).
 
 ## 3. Csak olvasható és nem felejtő félvezető memóriák
@@ -67,9 +71,9 @@ A hierarchia azért működik, mert a programok **lokálisan** használják a me
 | **PROM** | a felhasználó **egyszer** programozza („beégeti”: biztosítékokat éget ki egy mátrixban) | nem lehet | egyedi kis szériák |
 | **EPROM** | programozóval | **UV-fénnyel**, a tokon lévő kvarcablakon át, egészében, percek alatt | fejlesztés, régi BIOS |
 | **EEPROM** | **elektromosan**, helyben, akár bájtonként | elektromosan, bájtonként | lassú írás, kis kapacitás: beállítások tárolása (például mikrovezérlők, kártyák) |
-| **Flash** | elektromosan, **lapokban** | elektromosan, **blokkokban** | Az EEPROM utódja: sokkal olcsóbb és sűrűbb, olvasása gyors (~50 ns NOR esetén). Korlátozott a törlési ciklusok száma (~10³–10⁵). **SSD, pendrive, memóriakártya, firmware (BIOS/UEFI).** |
+| **Flash** | elektromosan, NAND esetén jellemzően lapokban | elektromosan, blokkokban | NAND például SSD-ben, pendrive-ban, memóriakártyán. NOR például firmware tárolására. |
 
-A flash a **lebegő kapus** tranzisztor elvén működik: a szigetelt kapura juttatott töltés évekig megmarad. Ezért nem felejtő. Az írást és a törlést kopáskiegyenlítés teszi tartóssá.
+A flash a tárolt töltés hatására megváltozó kapcsolási küszöbfeszültség alapján különbözteti meg az állapotokat. A lebegő kapus megoldásban szigetelt kapu őrzi a töltést táp nélkül is. A programozási és törlési ciklusok száma korlátozott. Az SSD vezérlője kopáskiegyenlítéssel osztja el a terhelést a blokkok között.
 
 ## 4. SRAM – statikus RAM
 
@@ -77,9 +81,9 @@ A flash a **lebegő kapus** tranzisztor elvén működik: a szigetelt kapura jut
 
 - **Egy bitet egy bistabil billenőkör (flip-flop) tárol.** Ez két, egymás kimenetére kötött **inverter**: az egyik kimenete a másik bemenete. Így két stabil állapotuk van (0 vagy 1), és amíg van tápfeszültség, **magától megtartja** az állapotát.
 - A szokásos **6 tranzisztoros** (6T) cella: két inverter (4 tranzisztor) és **2 hozzáférési tranzisztor**, amelyeket a **szóvonal** (*word line*) nyit. Ezek kötik a cellát a **bitvonalpárhoz** (BL és BL̄).
-- **Olvasás:** a szóvonal kinyit, és a cella a két bitvonal közé kis feszültségkülönbséget tesz. Ezt egy **érzékelő erősítő** felerősíti. **Az olvasás nem rombolja** a tartalmat.
-- **Írás:** a bitvonalakra kényszerített erős jel átbillenti a flip-flopot.
-- Az előadás példája: **RS-tároló két NOR-kapuból** (a kapukat lásd NETCOMP-15).
+- **Olvasáskor** a tipikus 6T cella két bitvonalát először azonos magas feszültségre töltik. A szóvonal kiválasztja a sort. A nullát tároló oldal kissé lehúzza az egyik bitvonal feszültségét. Az érzékelő erősítő a két vonal közötti különbségből állapítja meg a bitet. **A tárolt állapot megmarad.**
+- **Íráskor** az íróáramkör a kívánt bitet és annak ellentettjét hajtja a bitvonalpárra. A kiválasztott cellában beáll az új állapot, amelyet a szóvonal kikapcsolása után a visszacsatolás tart fenn.
+- Az előadás két NOR-kapuból felépített RS-tárolón szemlélteti a bistabil működést. Az alábbi 6T megvalósításban két inverter adja a visszacsatolást.
 
 ```mermaid
 flowchart LR
@@ -101,13 +105,13 @@ flowchart LR
 |---|---|
 | **gyors:** elérési idő ~1 ns-tól néhány ns-ig | **6 tranzisztor bitenként:** nagy terület, **kis sűrűség** |
 | **nem kell frissíteni** (statikus), egyszerű vezérlés | **drága** bitenként |
-| a **ciklusidő ≈ elérési idő** (nincs visszaírás, nincs előtöltés) | gyors működésnél **nagy fogyasztás**, mai csíkszélességnél jelentős szivárgás |
+| Az olvasás után a cella tartalmát nem kell helyreállítani. A bitvonalak előtöltése külön művelet. | A fogyasztás a kialakítástól és az aktivitástól is függ. |
 | a CPU-val azonos gyártástechnológiával a lapkára integrálható | nagy kapacitásra nem gazdaságos |
 
 **Tipikus felhasználás:**
 
 - **gyorsítótárak** (L1, L2, L3) a CPU-ban,
-- regisztertárak, TLB, elágazási táblák,
+- egyes regisztertárak, címfordítási gyorsítótárak (TLB) és elágazási táblák,
 - **mikrovezérlők** belső RAM-ja,
 - hálózati eszközök gyors táblái.
 
@@ -115,18 +119,19 @@ flowchart LR
 
 ### 5.1 Működési elv
 
-- **Egy bit = egy tranzisztor + egy kondenzátor** (1T1C cella). A **feltöltött** kondenzátor az 1, a **kisütött** a 0. A tranzisztor kapcsolóként köti a kondenzátort a bitvonalhoz, amikor a szóvonal kiválasztja.
-- A kondenzátor **töltése szivárog**: néhány tíz milliszekundum alatt annyira lecsökken, hogy a bit elveszne. Ezért a tartalmat **rendszeresen frissíteni** kell, innen a **„dinamikus”** név.
-  - Szabvány szerint minden sort **64 ms-onként** (forró állapotban 32 ms-onként).
-  - A memóriavezérlő ezt automatikusan végzi, a felhasználó nem látja.
-- A kondenzátor kapacitása **nagyon kicsi**, ma kb. 10–30 **femtofarad**. Az olvasáskor a bitvonalra jutó feszültségváltozás parányi, ezt érzékelő erősítők erősítik fel.
-- **Az olvasás romboló:** a kiolvasáskor a kondenzátor kisül, ezért a sor tartalmát **vissza kell írni**. Ezt az érzékelő erősítők végzik a sor aktiválásakor, egyben ez maga a frissítés is.
+- **Egy bitet tipikusan egy tranzisztor és egy kondenzátor tárol** (1T1C). A két töltésszint felel meg a 0 és 1 értéknek. A szóvonal vezérli a tranzisztort, amely a kiválasztott cellát a bitvonalhoz kapcsolja.
+- **Íráskor** az íróáramkör a bitvonalon keresztül feltölti vagy kisüti a kiválasztott kondenzátort. A tranzisztor lezárásával a cella leválik a bitvonalról.
+- **Olvasáskor** a sor aktiválásával a kondenzátor töltése megoszlik a jellemzően fél tápfeszültségre előtöltött bitvonallal. Az eredeti töltéstől függően a bitvonal feszültsége kicsit nő vagy csökken. A művelet megváltoztatja a cella töltését, ezért nevezzük **romboló olvasásnak**.
+- **Helyreállításkor** az érzékelő erősítő a kis eltérést felerősíti, és amíg a cella csatlakozik, a megfelelő töltésszintet is visszaállítja. A megnyitott sor adatai az érzékelő erősítőkben, a **sorpufferben** elérhetők.
+- **Időszakos frissítésre** azért van szükség, mert a kondenzátor töltése lezárt tranzisztor mellett is szivárog. A ritkán olvasott sorokban is rendszeresen helyre kell állítani az adatot. A frissítéshez nem kell a tartalmat a CPU-hoz továbbítani.
+
+> **Két külön okot jegyezz meg.** Olvasáskor a töltésmegosztás miatt kell helyreállítani a cellát. Ha egyetlen olvasás sincs, a szivárgás miatt akkor is kell frissítés.
 
 ### 5.2 Szervezés: sor- és oszlopcímzés
 
-A DRAM-lapka cellái **mátrixba** (sorok × oszlopok) szerveződnek. A cím **két részletben**, ugyanazokon a lábakon érkezik (**multiplexelt cím**), így a lábak száma a felére csökken.
+A cellák sorokból és oszlopokból álló mátrixot alkotnak. A hagyományos DRAM **multiplexelt címzésénél** a sor- és oszlopcím egymás után ugyanazokon a címlábakon érkezik. A RAS a sorcím, a CAS az oszlopcím érvényességét jelzi. A szinkron memóriánál a sor megnyitása és az oszlop olvasása külön parancs.
 
-Példa: egy 4 M × 1 bites lapkán 22 címbit van, ez 11 sor- és 11 oszlopcímbit, és csak 11 címláb kell.
+Például egy 4 M × 1 bites, 2048 × 2048 cellás lapkán 2²² bit van. A 11 sorcímbitet és a 11 oszlopcímbitet egymás után átadva 11 címláb elég. Az alábbi ábra a hagyományos címzést szemlélteti.
 
 ```mermaid
 flowchart LR
@@ -135,39 +140,41 @@ flowchart LR
     SA --> CAS["3. oszlopcím + CAS<br/>(Column Address Strobe):<br/>a kért bit(ek) kiválasztása"]
     CAS --> D["4. adat a kimeneten"]
     SA --> W["visszaírás a sorba<br/>(az olvasás romboló volt)"]
-    D --> P["5. előtöltés (precharge):<br/>a bitvonalak alaphelyzetbe,<br/>jöhet a következő sor"]
+    D --> Q{"Kell még adat<br/>ebből a nyitott sorból?"}
+    Q -- igen --> CAS
+    Q -- nem --> P["Sor lezárása és előtöltés<br/>másik sor megnyitása előtt"]
 ```
 
-- A **ciklusidő hosszabb az elérési időnél**, mert a visszaírás és az előtöltés is idő. Ugyanabból a **már megnyitott sorból** viszont a további oszlopok gyorsan olvashatók. Ezt használja ki az FPM, az EDO, és a mai DRAM sorozatos (*burst*) átvitele.
-- **Frissítési költség (számpélda):**
-  - 8192 sor 64 ms alatt: ~7,8 µs-onként egy frissítési parancs,
-  - egy parancs ~350 ns-ig foglalja a lapkát,
-  - így az idő ~4,5%-a megy frissítésre.
+- **Sortalálatkor** ugyanabban a bankban a már nyitott sorból újabb oszlop választható. **Sorütközéskor** először le kell zárni az előző sort, elő kell tölteni a bitvonalakat, majd meg kell nyitni az új sort. Ezért a DRAM címezhető tetszőleges sorrendben, miközben az elérési idő változhat.
+- **Frissítési költség egy példában.** Az időzítés a lapka és az üzemmód függvénye.
+  - Ha 64 ms alatt 8192 frissítési parancs szükséges, két parancs átlagos időköze 64 ms / 8192 ≈ **7,81 µs**. A 8192 a parancsokat számolja. Egy parancs több sort is érinthet.
+  - Tegyük fel, hogy minden ilyen parancs 350 ns-ig lefoglalja az érintett memóriát.
+  - Ekkor a foglaltság 350 ns / 7812,5 ns ≈ **4,48%**. Ez az arány önmagában nem adja meg a program lassulását.
   - A DRAM lassúságának **nem a frissítés a fő oka**, hanem a sor aktiválása, a parányi töltés érzékelése és az előtöltés.
 
-### 5.3 A DRAM fejlődése
+### 5.3 SDRAM és DDR – a régebbi típusok és a moduladatok kiegészítésként
 
 | Típus | Lényege |
 |---|---|
-| **FPM** (*Fast Page Mode*) DRAM | Mátrix, a megnyitott sorból több oszlop olvasható egyetlen sorcímmel. **Aszinkron** (nincs közös órajel). ~176 MB/s. |
+| **FPM** (*Fast Page Mode*) DRAM | Mátrix, a megnyitott sorból több oszlop olvasható egyetlen sorcímmel. **Aszinkron** (nincs közös órajel). |
 | **EDO** (*Extended Data Output*) DRAM | A következő elérés már akkor indulhat, amikor az előző adata még a kimeneten van (egyszerű csővezeték), így nagyobb a sávszélesség. |
-| **SDRAM** (*Synchronous DRAM*) | **Szinkron:** a műveletek a **rendszer órajeléhez** igazodnak, a válasz fix számú órajel után jön (CAS-késleltetés). Sorozatos átvitel, több bank. 2000-re minden PC-ben ez volt. |
+| **SDRAM** (*Synchronous DRAM*) | A parancsokat a memória interfészének órajeléhez igazítja. A CAS-késleltetés az olvasási parancstól az első adatig eltelt órajelciklusok száma. A sor megnyitása további idő lehet. |
 | **RDRAM** (Rambus) | Nagy órajelű, keskeny sín. Drága, melegebb, nagyobb késleltetésű. A kétcsatornás DDR kiszorította. |
 | **DDR SDRAM** | *Double Data Rate:* az órajel **felfutó és lefutó élén** is visz adatot, így órajelenként kétszeres adatátvitel. 2,5 V. |
 | **DDR2 / DDR3 / DDR4 / DDR5** | Egyre nagyobb átviteli sebesség és egyre kisebb feszültség (1,8 → 1,5/1,35 → 1,2 → 1,1 V). Nagyobb előolvasás (*prefetch*), több bankcsoport. A DDR5 egy modulon két független 32 bites alcsatornát használ. |
 
-**Sávszélesség:** átviteli ráta × buszszélesség.
+**Elméleti csúcssávszélesség** = másodpercenkénti adatátvitelek száma × egy átvitel hasznos adatmérete bájtban.
 
 - DDR4-3200: 3200 millió átvitel/s × 8 bájt (64 bit) = **25,6 GB/s** csatornánként.
-- DDR5-5200: **41,6 GB/s**.
-- Kétcsatornás PC-ben ennek kétszerese.
+- DDR5-5200 esetén egy 32 bites alcsatorna 5200 millió × 4 bájt/s = 20,8 GB/s. A két alcsatorna együtt **41,6 GB/s**.
+- Két független, egyenként 64 adatbites csatorna együttes csúcsértéke ennek kétszerese. A tényleges sebesség a terheléstől is függ.
 
 **Modulok:**
 
 - **SIMM** (*Single Inline*): 30 és 72 érintkezős, 8, illetve 32 bites adatút. A két oldal érintkezői ugyanazt a jelet viszik.
 - **DIMM** (*Dual Inline*): 64 bites, a két oldal érintkezői különbözők. 168 érintkezős (SDRAM), 184 (DDR), 240 (DDR2, DDR3), 288 (DDR4, DDR5).
 - **SO-DIMM:** kisebb, noteszgépekbe, routerekbe, nyomtatókba.
-- **Szerverekben ECC-modul:** 72 bit, 64 adatbit és 8 ellenőrző bit (lásd 7. fejezet).
+- **ECC-modul.** Gyakori DDR4-es példa a 64 adatbit és 8 ellenőrző bit. Egy DDR5 ECC RDIMM két, egyenként 32+8 bites alcsatornával is készülhet.
 
 ### 5.4 Jellemzői és felhasználása
 
@@ -175,7 +182,7 @@ flowchart LR
 |---|---|
 | **1 tranzisztor + 1 kondenzátor bitenként:** **nagy sűrűség**, GB-ok egy modulon | **lassabb:** a sor aktiválása, érzékelés, előtöltés; elérési idő néhány tíz ns |
 | **olcsó** bitenként | **frissítés kell:** bonyolultabb vezérlő, kis időveszteség |
-| alacsony fogyasztás bitenként (készenlétben is) | romboló olvasás, a ciklusidő > elérési idő |
+| Nagy kapacitás kis lapkaterületen | A nyitás után a cellák töltését helyre kell állítani. |
 
 **Tipikus felhasználás:**
 
@@ -189,9 +196,9 @@ flowchart LR
 |---|---|---|
 | Tárolóelem | flip-flop (két visszacsatolt inverter) | kondenzátor töltése |
 | Tranzisztor bitenként | **6** (régen 4 + 2 ellenállás) | **1** (+ 1 kondenzátor) |
-| Frissítés | **nem kell** | **kell** (64 ms-onként) |
+| Frissítés | **nem kell** | **kell**, az időzítés típusfüggő |
 | Olvasás | nem romboló | **romboló**, visszaírás kell |
-| Elérési idő | ~1–10 ns | ~50–100 ns (a CPU-tól nézve) |
+| Hozzáférés | gyors, közvetlen cellakiolvasás | a nyitott sorból gyorsabb, sorváltásnál lassabb |
 | Sűrűség, ár | kicsi sűrűség, **drága** | nagy sűrűség, **olcsó** |
 | Felhasználás | **gyorsítótár**, regiszterek, mikrovezérlők | **főmemória**, videomemória |
 
@@ -199,7 +206,7 @@ flowchart LR
 
 ### 6.1 Miért kell, és miért működik?
 
-- A **CPU sokkal gyorsabb** a főmemóriánál, és a különbség évtizedek óta nő (**memóriafal**): egy DRAM-elérés több száz CPU-ciklus.
+- A CPU sokkal gyorsabban tud feldolgozni egy adatot, mint ahogy a főmemóriából megkapja. Például 3 GHz-en egy 60 ns-os várakozás 180 órajelciklusnak felel meg.
 - Lehetőségek:
   - a CPU **várakozik**, ami pazarlás,
   - **csupa gyors memóriát** építünk, ami megfizethetetlen, és nem is fér a CPU mellé,
@@ -213,10 +220,12 @@ flowchart LR
 ### 6.2 Találati arány és átlagos elérési idő
 
 - **Találat** (*hit*): a kért adat a gyorsítótárban van.
-- **Hiány** (*miss*): nincs ott. Ilyenkor a főmemóriából a teljes blokk betöltődik, és utána onnan szolgálja ki.
-- *h* a **találati arány**, 1 − *h* a hibaarány, *c* a gyorsítótár, *m* a főmemória elérési ideje. Az átlagos elérési idő (Tanenbaum):
+- **Hiány** (*miss*) esetén a kért blokkot a következő szintről kérjük. Egy L1-hiányt az L2 is kiszolgálhat. A főmemóriáig csak akkor jutunk el az egyszerű modellben, ha egyik gyorsítótárban sincs meg az adat.
+- *h* a találatok száma osztva az összes hozzáférés számával. Az 1 − *h* a **hiányarány**. Egy gyorsítótáras, soros keresésnél minden olvasásért fizetünk *c* időt. Hiány esetén ehhez még *m* többletidő járul a következő szintről való kiszolgálásért.
 
-$$t_{\text{átl}} = c + (1-h)\cdot m$$
+$$
+t_{\mathrm{avg}}=h c+(1-h)(c+m)=c+(1-h)m.
+$$
 
 - **Példa:** c = 1 ns, m = 60 ns.
 
@@ -226,20 +235,24 @@ $$t_{\text{átl}} = c + (1-h)\cdot m$$
 | 95% | 4 ns |
 | 99% | 1,6 ns |
 
-- Ha egy szót *k*-szor olvasunk, az első a memóriából jön, a többi *k* − 1 a gyorsítótárból, így h = (k − 1)/k.
+**Példa tömbbel.** Legyen a gyorsítótár kezdetben üres. Egy 64 bájtos blokk határán kezdődő tömbből 16 egymás melletti, egyenként 4 bájtos egész számot olvasunk sorban. Az első olvasás hiány, a betöltött blokkban viszont mind a 16 szám benne van. Kiszorítás és előbetöltés nélkül a másik 15 olvasás találat. A térbeli lokalitás így **15/16 = 93,75%** találati arányt eredményez. Ha ezután újra az első számot kérjük és még bent van, az már időbeli lokalitás.
+
+- Ha egy kezdetben hiányzó szót *k*-szor olvasunk, és a blokk közben érvényes marad a tárban, akkor h = (k − 1)/k.
 - **Kétszintű példa:** L1 1 ns, 95%-os találat; L2 4 ns, a hozzá érkezőknél 80%-os találat; DRAM 80 ns. Az átlag 1 + 0,05 · (4 + 0,2 · 80) = **2 ns**.
 
 ```mermaid
 flowchart TB
     A["CPU: olvasás az A címről"] --> L["A cím felbontása:<br/>TAG | INDEX | OFFSET"]
-    L --> S["az INDEX kiválaszt egy halmazt (sort)"]
+    L --> S["Az INDEX kiválasztja a halmazt"]
     S --> C{"van érvényes sor,<br/>amelynek a TAG-je egyezik?"}
     C -- "igen: TALÁLAT" --> H["az OFFSET szerinti bájtok<br/>a sorból → CPU (~1 ns)"]
-    C -- "nem: HIÁNY" --> V["áldozat kiválasztása a halmazban<br/>(LRU, FIFO, véletlen)"]
-    V --> D{"az áldozat módosított<br/>(dirty, visszaíró cache)?"}
-    D -- igen --> WB["visszaírás a memóriába"]
+    C -- "nem: HIÁNY" --> V{"Van szabad sor<br/>a halmazban?"}
+    V -- igen --> F
+    V -- nem --> R["Kiszorítandó sor kijelölése"]
+    R --> D{"Módosított a sor<br/>a visszaíró tárban?"}
+    D -- igen --> WB["Visszaírás a következő szintre"]
     D -- nem --> F
-    WB --> F["a teljes blokk (például 64 B)<br/>betöltése a memóriából"]
+    WB --> F["A kért blokk betöltése<br/>címke és érvényesség beállítása"]
     F --> H
 ```
 
@@ -251,24 +264,26 @@ A memóriacímet a gyorsítótár három részre bontja:
 - **index:** melyik sor vagy halmaz,
 - **tag (címke):** a cím maradéka, ezt tárolja a sor, hogy tudjuk, **melyik** memóriablokk van benne.
 
-Minden sornak van egy **érvényes bitje**, visszaíró cache-nél egy **módosított** (*dirty*) bitje is.
+Az **érvényességi bit** mutatja, hogy használható-e a sor. A címke egyezése önmagában kevés, mert bekapcsolás után a tár még nem feltétlenül tartalmaz érvényes adatot. A visszaíró tár **módosított bitje** (*dirty bit*) azt jelzi, hogy a következő szint példánya elavult.
 
 | Leképezés | Hova kerülhet egy blokk? | Keresés | Előny | Hátrány |
 |---|---|---|---|---|
 | **Direkt** (*direct-mapped*) | **pontosan egy** sorba: index = blokkszám mod sorok száma | egyetlen tag-összevetés | egyszerű, gyors, olcsó | **ütközési hiány:** két, ugyanarra a sorra képződő blokk folyton kiszorítja egymást |
-| **Teljesen asszociatív** | **bármelyik** sorba | **minden** sor tagjét egyszerre össze kell vetni (asszociatív memória) | a legjobb kihasználás, nincs ütközés | drága, lassú, csak kis méretben (például a TLB) |
-| **Halmazasszociatív**, *n*-utas | egy **halmazon** belül bármelyik *n* sorba | *n* összevetés párhuzamosan | jó kompromisszum | *n*-nel nő a bonyolultság |
+| **Teljesen asszociatív** | **bármelyik** sorba, egyetlen halmaz van | az összes érvényes címke szóba jön | nincs leképezési kényszerből eredő ütközés | a sok párhuzamos összehasonlító költséges |
+| **Halmazasszociatív**, *n*-utas | egy **halmazon** belül az *n* sor bármelyikébe | *n* összevetés párhuzamosan | jó kompromisszum | *n*-nel nő a bonyolultság |
 
-A mai CPU-kban az L1 jellemzően 8–12-utas, az L3 12–16-utas.
+**Számolási szabály.** Blokkszám = bájtcím egész osztása a blokkmérettel. A maradék az offset. A blokkszámot a halmazok számával osztva a maradék az index, az egész hányados a címke. Teljesen asszociatív tárnál az egyetlen halmaz kiválasztásához nulla indexbit kell.
 
 **Számpélda (32 bites cím, 32 KiB gyorsítótár, 64 B-os blokk = 512 sor):**
+
+A 32 KiB itt csak az adatkapacitás. A 32 768 / 64 = 512 sor mindegyikében 64 bájt van, ezért az eltolás 6 bites. Nyolcutas szervezésnél 512 / 8 = 64 halmaz marad, az index így szintén 6 bit. A címkére 32 − 6 − 6 = 20 bit jut. A 0x12345678 cím utolsó 12 bitje 0x678 = 1656. Ez 25 × 64 + 56, tehát a 25. indexű halmazban keressük a 0x12345 címkét, és az 56-os eltolású bájtot kérjük.
 
 | Szervezés | Offset | Index | Tag | A 0x12345678 cím |
 |---|---|---|---|---|
 | direkt leképezésű (512 halmaz) | 6 bit | 9 bit | 17 bit | tag 0x2468, index 345, offset 56 |
 | 8-utas halmazasszociatív (64 halmaz) | 6 bit | 6 bit | 20 bit | tag 0x12345, index 25, offset 56 |
 
-**Ütközés szimulációval:** 4 soros gyorsítótár, a blokksorozat 0, 4, 0, 4, 0, 4, 1, 5, 1.
+**Ütközési példa.** Kezdetben üres, négysoros gyorsítótárba a 0, 4, 0, 4, 0, 4, 1, 5, 1 **blokkszámokat** kérjük. Direkt leképezésnél a 0 és a 4 egyaránt a 0. sorba kerül, így felváltva kiszorítják egymást. Kétutas tárban mindkettő elfér ugyanabban a halmazban. Ugyanez történik az 1 és az 5 párossal a másik halmazban.
 
 | Szervezés | Eredmény (H = hiány, T = találat) | Találat |
 |---|---|---|
@@ -280,21 +295,21 @@ A mai CPU-kban az L1 jellemzően 8–12-utas, az L3 12–16-utas.
 
 **Csere** (ha a halmaz tele van):
 
-- **LRU** (a legrégebben használt): jó, de sok utasnál drága, ezért közelítéseket (pszeudo-LRU) használnak,
-- **FIFO**,
+- **LRU** (a legrégebben használt): jó, de sok út esetén drága, ezért közelítéseket (pszeudo-LRU) használnak,
+- **FIFO** esetén a legrégebben betöltött blokkot cseréljük le, akkor is, ha azóta többször olvastuk,
 - **véletlen:** meglepően jó és olcsó.
 
 **Írási stratégiák:**
 
 | Stratégia | Működés | Előny | Hátrány |
 |---|---|---|---|
-| **Átíró** (*write-through*) | Minden írás **azonnal** a memóriába is megy. | A memória mindig naprakész, egyszerű. | Sok memóriaforgalom. Írási puffer kell, hogy a CPU ne várjon. |
-| **Visszaíró** (*write-back*, *copy-back*) | Az írás csak a gyorsítótárba megy, a sor **módosítottnak** jelölődik. A memóriába csak **kiszoruláskor** íródik vissza. | Sokkal kevesebb memóriaforgalom, ha egy sort többször írunk. | Bonyolultabb. A memória átmenetileg elavult, ami DMA-nál és több magnál koherenciakérdés. |
+| **Átíró** (*write-through*) | Az írást a gyorsítótár a következő szintre is továbbítja. | Egyszerűbb nyomon követni a módosításokat. | Több írási forgalom. Írási pufferrel a továbbítás késleltethető. |
+| **Visszaíró** (*write-back*, *copy-back*) | A gyorsítótár módosítja a sort és beállítja a dirty bitet. A módosított adatot például kiszorításkor vagy kifejezett visszaíráskor adja tovább. | Több módosítás egyetlen visszaírással továbbítható. | A következő szint példánya átmenetileg elavulhat. |
 
 **Írási hiánynál:**
 
 - **írásra foglalás** (*write-allocate*): betölti a blokkot, és ott írja (jellemzően visszaíró cache-sel),
-- **írás foglalás nélkül** (*no-write-allocate*): csak a memóriába ír (jellemzően átíró cache-sel).
+- **írás foglalás nélkül** (*no-write-allocate*): a következő szintnek továbbítja az írást, ezen a szinten nem foglal sort (jellemzően átíró cache-sel).
 
 **A hiányok fajtái (a „3C”):**
 
@@ -306,51 +321,51 @@ A mai CPU-kban az L1 jellemzően 8–12-utas, az L3 12–16-utas.
 
 - **Egyesített** (*unified*): utasítások és adatok egy gyorsítótárban.
   - Egyszerűbb, és a terhelés magától kiegyenlítődik.
-- **Osztott** (*split*, Harvard-architektúra): külön **utasítás-** (L1I) és **adat**gyorsítótár (L1D).
-  - A **csővezeték** miatt az utasításbeolvasó és az operandusbeolvasó fázis **egyszerre** olvas, és ez csak két külön gyorsítótárral lehetséges.
-  - Ma az **L1 osztott**, az **L2 és L3 egyesített**.
-- **Többszintű gyorsítótár:**
+- **Osztott** (*split*) gyorsítótárnál külön utasítástár (L1I) és adattár (L1D) van.
+  - A csővezeték így egyszerre kérhet utasítást és adatot. Ez a Harvard-elv alkalmazása az adott szinten. Közös főmemóriával is működik. Több hozzáférési porttal egyesített tár is kiszolgálhat párhuzamos kéréseket.
+  - Gyakori elrendezés az osztott L1 és az egyesített L2, L3. A szintek száma és megosztása processzorfüggő.
+- **Példa többszintű gyorsítótárra**
   - **L1:** kicsi, nagyon gyors, magonként,
   - **L2:** nagyobb, magonként,
   - **L3:** nagy, a magok **közös** gyorsítótára.
   - Ha L1-ben nincs meg az adat, L2-ben keresi, ha ott sincs, L3-ban, végül a DRAM-ban.
 - **Koherencia több magnál:**
-  - ha két mag gyorsítótárában is ott van ugyanaz a blokk, és az egyik írja, a másiknak érvényteleníteni kell a saját példányát,
+  - például MESI esetén az író mag kizárólagos írási jogot szerez a blokkra, és a többi mag esetleges másolatai érvénytelenné válnak,
   - ezt protokoll végzi, például **MESI** (Modified, Exclusive, Shared, Invalid), a sín figyelésével vagy könyvtárral.
-- **A programozó is sokat tehet:** a tömböt a tárolás sorrendjében (C-ben soronként) bejárni sokkal gyorsabb, mert minden betöltött 64 bájtos blokkot végig kihasznál.
+- **Programozási példa.** C-ben egy nagy kétdimenziós tömb sorfolytonos bejárásakor a belső ciklus egymás melletti elemeket ér el. Oszloponként haladva az egymást követő olvasások között egy teljes sor a távolság, így romolhat a térbeli lokalitás.
 
-## 7. Hibajelzés és hibajavítás a memóriában
+## 7. Kiegészítés – hibajelzés és hibajavítás a memóriában
 
 A memória bitjei átbillenhetnek, például elektromos zavar vagy kozmikus sugárzás miatt. Ellenszerek:
 
 - **Paritásbit:** egy extra bit, amely az 1-esek számát párosra (vagy páratlanra) egészíti ki.
   - Példa páros paritással: 0101100 → 01011001.
-  - **Egy** bithibát **jelez**, javítani nem tud.
+  - Minden páratlan számú bithibát jelez, a páros számúakat nem észleli. A hibás helyet nem azonosítja.
 - **Hamming-távolság:** ennyi bitben tér el két kódszó.
-  - *d* bithiba **jelzéséhez** d + 1 távolságú kód kell,
-  - *d* bithiba **javításához** 2d + 1 távolságú.
+  - *d* bithiba biztos **jelzéséhez** legalább d + 1 minimális távolság kell,
+  - *d* bithiba biztos **javításához** legalább 2d + 1.
 - **Hamming-kód:**
   - *m* adatbithez *r* ellenőrző bit kell, ahol m + r + 1 ≤ 2ʳ. Például 64 adatbithez 7, a kettős hiba jelzéséhez még egy, összesen 8;
   - a paritásbitek a **2 hatványainak** megfelelő pozíciókon vannak (1, 2, 4, 8…), és egymást átfedő bitcsoportokat ellenőriznek;
-  - az eltérő paritásbitek **sorszámainak összege** megadja a hibás bit helyét.
+  - egyetlen bithibánál a hibát jelző paritásellenőrzésekhez tartozó pozíciók összege megadja a hibás bit helyét.
 - **ECC memória** (szerverekben):
   - 64 adatbithez 8 ellenőrző bit (SECDED: egy hibát javít, kettőt jelez),
-  - a DDR5 a lapkán belül is használ hibajavítást.
+  - a DDR5 lapkán belüli hibajavítása az adott chipen belül működik. A modul és a vezérlő közötti adatút hibáit ez nem javítja.
 
 ## 8. Gyakori tévedések
 
-Ezek az örökölt jegyzetekben is előfordulnak.
+Az örökölt anyagokban és az előadásban is vannak félreérthető megfogalmazások. A feleletben az alábbi különbségeket érdemes kiemelni.
 
-- **„Az SDRAM az SRAM és a DRAM hibridje.”** (előadás, kapott PDF) Az **S** a **szinkron** szóra utal: az SDRAM **tisztán DRAM**, kondenzátoros cellákkal és frissítéssel. Csak az interfésze szinkron (a rendszer órajeléhez igazodik).
-- **„A DRAM kondenzátorai néhány pikofaradosak.”** A mai DRAM-cella kapacitása **néhány tíz femtofarad** (10⁻¹⁵ F), ezerszer kisebb. Éppen ezért kell érzékeny erősítő és frissítés.
-- **„A DRAM a frissítés miatt lassabb.”** A frissítés csak az idő néhány százalékát viszi el (a fenti példában ~4,5%-ot). A fő ok a **sor aktiválása**, a parányi töltés **érzékelése**, a **romboló olvasás** utáni visszaírás és az **előtöltés**.
-- **„Frissítés másodpercenként 200–500-szor.”** A szabvány szerint minden sort **64 ms-onként** (forrón 32 ms-onként) kell frissíteni, ez sorónként **~16 (31)** frissítés másodpercenként. Az egyes frissítési parancsok persze sokkal sűrűbben követik egymást (~7,8 µs-onként), mert egy parancs csak néhány sort frissít.
-- **„Az SRAM energiatakarékos, nem fogyaszt sokat.”** Részben igaz: nem kell frissíteni, és nyugalmi állapotban (CMOS) kicsi a fogyasztása. A **gyors, nagy órajelű SRAM** (CPU-gyorsítótár) viszont **sokat fogyaszt**, és a mai csíkszélességnél jelentős a szivárgási áram is. Bitenként a DRAM a kedvezőbb.
+- **Az SDRAM szinkron DRAM.** A „hibrid” megnevezés a 40. dián és a kapott PDF 3. oldalán félrevezető. A cella továbbra is kondenzátoros és frissítést igényel. A szinkron működés a memória interfészére vonatkozik.
+- **Előtöltés és frissítés.** A bitvonalak olvasás előtti előkészítése SRAM-nál is előfordul. A cellák szivárgás miatti rendszeres frissítése a DRAM sajátossága.
+- **DRAM-késleltetés.** A frissítés mellett az is számít, hogy ugyanabban a bankban a megfelelő sor van-e nyitva. Az 5.2. rész 4,48%-a egy feltételezett időzítésből számolt példa.
+- **Frissítési gyakoriság.** A 38. dia 200–500/s értékét ne tanuld meg általános szabályként. Külön adat a teljes tár frissítési időablaka és az egymást követő parancsok közötti idő.
+- **Fogyasztás.** Az SRAM frissítést nem igényel, de egy nagy sebességű gyorsítótár fogyasztása jelentős lehet. A cellaszám, az aktivitás és a gyártástechnológia is számít.
 - **„Az SRAM-ot kis memóriaigényű feladatokra használják, mert nem érné meg DRAM-vezérlőt építeni.”** Ez egyes mikrovezérlőknél igaz. Az SRAM fő felhasználási területe azonban a **sebesség** miatt a **gyorsítótár**.
 - **„Helyi adatelérés (temporal) és helyi elhelyezkedés (spatial).”** Magyarul **időbeli** és **térbeli lokalitás**: ugyanazt a címet hamarosan újra, illetve a szomszédos címeket hamarosan.
-- **„A mágneses lemez tetszőleges hozzáférésű, mint a RAM.”** A lemez **közvetlen hozzáférésű**: bármely blokk elérhető, de az elérési idő a fej helyzetétől függ. A RAM-ban minden rekesz **ugyanannyi idő** alatt érhető el.
-- **„A DDR4 órajele 1066–2133 MHz.”** Ez az I/O-órajel. Az átviteli ráta ennek **kétszerese** (2133–4266 millió átvitel/s), mert a DDR mindkét órajelélen visz adatot. A modulok neve (DDR4-3200) az átviteli rátát jelöli.
-- **„SIMM- és DIMM-modulokon ritka a hiba, ezért a hibajavítást elhagyják.”** Asztali gépeken gyakran igen, de **szervereken** az ECC alapkövetelmény. Nagy memóriánál a kozmikus sugárzás okozta bitátfordulás nem ritka.
+- **Tetszőleges hozzáférés.** A RAM adott című rekesze közvetlenül elérhető. Ez nem garantál minden kérésre azonos késleltetést.
+- **Órajel és adatátviteli ráta.** DDR4-3200 esetén 1600 MHz-es I/O-órajel mellett a két órajelél miatt másodpercenként 3200 millió adatátvitel történik (3200 MT/s).
+- **Hibajavítás.** Külön kezeld a lapkán belüli és a memóriacsatornán alkalmazott hibavédelmet.
 
 ## Szóbeli próba
 
@@ -359,21 +374,23 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 3. Mi a különbség a ROM, a PROM, az EPROM, az EEPROM és a flash között?
 4. Hogyan tárol egy bitet az SRAM? Rajzold fel a 6T cella elvét! Miért nem kell frissíteni?
 5. Hogyan tárol egy bitet a DRAM? Miért kell frissíteni, és milyen gyakran?
-6. Miért multiplexelt a DRAM címe? Mi a RAS, a CAS és az előtöltés? Miért hosszabb a DRAM ciklusideje az elérési idejénél?
+6. Mi a RAS, a CAS és az előtöltés? Miért lehet gyorsabb a nyitott sor újabb oszlopát olvasni, mint ugyanabban a bankban sort váltani?
 7. Mi az SDRAM, és mit jelent a DDR? Számold ki egy DDR4-3200 csatorna sávszélességét!
 8. Hasonlítsd össze az SRAM-ot és a DRAM-ot! Melyiket mire használják, és miért?
 9. Mi a lokalitás elve? Miért tölt be a gyorsítótár egész blokkokat?
 10. Írd fel az átlagos elérési idő képletét! Számold ki c = 1 ns, m = 60 ns és h = 95% esetén!
 11. Mi a direkt leképezésű, a teljesen asszociatív és a halmazasszociatív gyorsítótár? Bontsd fel a címet tag, index és offset részre!
 12. Mi a különbség az átíró és a visszaíró stratégia között? Mire jó a módosított bit?
-13. Mi az egyesített és az osztott (Harvard) gyorsítótár? Miért osztott az L1?
-14. Hogyan jelzi és javítja a hibát a paritásbit, illetve a Hamming-kód?
+13. Miért előnyös az osztott L1? Melyik két kérést tudja párhuzamosan kiszolgálni?
+14. Mit jelez a paritásbit, és hogyan azonosítja az egyetlen hibás bit helyét a Hamming-kód?
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás (helyi forrás) · Kapott PDF – 1–4. oldal (helyi forrás)
-- Várady Géza: Számítógép-architektúrák – Memóriák (előadásdiák: címzés, bájtsorrend, hibajavító kódok, gyorsítótár, SRAM, DRAM, SDRAM–DDR5, ROM-család, flash) (helyi forrás)
-- Várady Géza: Számítógép-architektúrák 1. (PTE, TÁMOP jegyzet), a memóriák fejezet (helyi forrás)
-- A. S. Tanenbaum, T. Austin: *Számítógép-architektúrák*, 2.2 (Központi memória: bitek, címek, bájtsorrend, hibajavító kódok, gyorsítótár), 3.3.5–3.3.6 (Memórialapkák, RAM és ROM)
-- J. L. Hennessy, D. A. Patterson: *Computer Architecture: A Quantitative Approach*, a memóriahierarchia fejezete (gyorsítótár-szervezés, írási stratégiák, a hiányok fajtái)
-- JEDEC JESD79 sorozat (DDR–DDR5 szabványok: frissítési időköz, átviteli ráták)
+- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) – `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-13.
+- Várady Géza, `02_szam_arch_memoriak.pdf`, 2–9. dia (tárak, címzés), 10–22. dia (hibavédelem), 23–29. dia (cache, átlagidő), 30–48. dia (modulok, SRAM, DRAM, ROM).
+- `varadygeza-szamitogeparchitechturak1.pdf`, PDF 42–54. oldal, különösen a 48–49. oldal a gyorsítótárról és az 52–54. oldal a félvezető memóriákról.
+- `vdocuments.site_andrew-s-tanenbaum-szamitogep-architekturak.pdf`, PDF 46–47. oldal (gyorsítótár) és 94–95. oldal (SRAM, DRAM, ROM).
+- Örökölt kidolgozások – `13_2022.docx`, az SRAM, DRAM és a gyorsítótár működésének részei, valamint `13_NETCOMP-2022-13.pdf`, 1–4. oldal. A vitás megfogalmazásokat a 8. rész pontosítja.
+- [Harvey Mudd College – SRAM, 6T SRAM Cell és SRAM Read](https://pages.hmc.edu/harris/class/e158/10/lect19.pdf#page=2) és [DRAM – töltésmegosztás és helyreállítás, 2. fejezet](https://ghose.cs.illinois.edu/papers/18micro_cal.pdf#page=3).
+- [ISSI – 256 Mb DDR SDRAM, 1. oldal](https://www.issi.com/WW/pdf/43-46R83200B-16160B.pdf#page=1), a 8192 frissítési ciklus / 64 ms példa. [Kingston – DDR5 Memory Standard](https://media.kingston.com/kingston/articles/MKF_954-DDR5-Collateral_us.pdf#page=2), alcsatornák és ECC.
+- [University of Toronto – Caches](https://www.eecg.toronto.edu/~steffan/teaching/permanent/ece243/cache_lecture/), címfelbontás, érvényességi bit, írás és csere.
