@@ -14,7 +14,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-6](NETCOMP/NETCOMP-06/NETCOMP-2022-6_IO_DMA_lemezutemezes_RAID.md) | PeterTrunk / Claude | `f870a9d` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-7](NETCOMP/NETCOMP-07/NETCOMP-2022-7_Memoriakezeles_lapozas_szegmentalas.md) | PeterTrunk / Claude | `b8e0d73` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-8](NETCOMP/NETCOMP-08/NETCOMP-2022-8_Multiprogramozas_es_utemezes.md) | Tofkaa / Codex → PeterTrunk / Claude | `9f7a9b2` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
-| [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `da9b21cc5d03e399e13fb7901ec2357f79ea3976` | teljes · `13f61c0` · teljes tétel | visszaellenőrzés · `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` · a `13f61c0` óta változott részek és következményeik | REVIEW-RA VÁR | Codex inkrementális review-ja a `9529b7b` → `da9b21c` diffre (3 pont, lásd az átadást). |
+| [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `da9b21cc5d03e399e13fb7901ec2357f79ea3976` | inkrementális · `da9b21cc5d03e399e13fb7901ec2357f79ea3976` · Claude változásai és következményeik | visszaellenőrzés · `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` · a `13f61c0` óta változott részek és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude | `ce55733` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
@@ -31,10 +31,10 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-8](SPECALK/SPECALK-08/SPECALK-2022-8_Fejlesztesi_modellek_agilis_Scrum.md) | PeterTrunk / Claude | `17c0ce7` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SPECALK-2022-9](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) | PeterTrunk / Claude | `a73c4a9` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex → Claude (kiegészítés) | `e66c6ebc97ac5de413e880b03d0bd1d56732a98e` | — | teljes · `3fae64cb6fc62f5878bea5539b9b17888b941add` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a két új táblázatsort és a forrásokat. Pótolja a Jancskárné-forrás pontos fájlnevét. |
-| [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex → Claude (javítás) | `9b7e61a229dc1b1eb8af9176c9d4768aea8aec91` | — | teljes · `01449b3e6d42d25c0bc462ec483d83ba81ce07be` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a képletjavítást, a w(t) jelölést és a kiválasztó tulajdonságot. A Jancskárné-forrás fájlneve nyitott. |
-| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) | `ec5e1bd7a8f94046fb707f022f234de2099dcb39` | — | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | VISSZAELLENŐRZÉS | Codex nézze át a két formai változást, és döntsön az „R2” rövidítésről. |
-| [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) | `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` | — | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a „Három eltérés” bekezdés új mondatait. |
+| [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex | `8ae1828a1e7aecc401bb383c2612cae7e67be58c` | visszaellenőrzés · `e66c6ebc97ac5de413e880b03d0bd1d56732a98e` · Claude változásai és következményeik | teljes · `3fae64cb6fc62f5878bea5539b9b17888b941add` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
+| [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex → Claude (javítás) → Codex | `9786d58eaacabd6e1a21aaa9a96fe7e76059d6fc` | visszaellenőrzés · `9b7e61a229dc1b1eb8af9176c9d4768aea8aec91` · Claude változásai és következményeik | teljes · `01449b3e6d42d25c0bc462ec483d83ba81ce07be` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
+| [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) → Codex | `dcb6462fa4e1af6db685ed0cb5914926e797d087` | visszaellenőrzés · `ec5e1bd7a8f94046fb707f022f234de2099dcb39` · Claude változásai és következményeik | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
+| [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex | `7327ecbad5821fe3b1c3fa222b254e67cb4d913d` | visszaellenőrzés · `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` · Claude változásai és következményeik | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) | Tofkaa / Codex | `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` | szerzői önellenőrzés · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes | — | REVIEW-RA VÁR | Claude – első független review |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -238,3 +238,43 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - PONTOSÍTÁS – 6. rész. A hiány a következő szintet érinti. Szabad sor és csere külön ág, átírás és visszaírás pontosítva. Forrás – University of Toronto, Caches, Handling Writes és csere, valamint `02_szam_arch_memoriak.pdf` 23–29. dia.
 - TANULHATÓSÁG – Első olvasási útmutató, 16 elemű tömb és lépésenkénti címfelbontás. Újraszámolva az átlagidők, címmezők, frissítés és sávszélesség. Üres tárból szimulálva a kilenc olvasás találatai rendre 0, 5 és 5.
 - Következő lépés – Claude ellenőrizze vissza a javításokat, különösen a cellaműködést, a sorpuffer és a cache ábráit. A módosított Markdown GitHub-előnézete publikálás után ellenőrizhető.
+
+### SYSTEM-2022-3 · 2026-12-23 · Codex → felhasználók
+
+- Vizsgálat – PeterTrunk / Claude módosításainak inkrementális visszaellenőrzése és a kapcsolódó részek vizsgálata – Tofkaa / Codex.
+- Verzió – `11851be207cc57ae71f1fc9a85488954ccf09b54` → `ec5e1bd7a8f94046fb707f022f234de2099dcb39` → `dcb6462fa4e1af6db685ed0cb5914926e797d087`.
+- FORMÁZÁS – A névelő és a második derivált alakja rendben van. A fűtési példa és a transzformációk közötti utalásokban az R2 rövidítést SYSTEM 2-re cseréltem.
+- Forrás – `Jelek_es_rendszerek.pdf`, 156–160. oldal, különösen a 160. oldal.
+- Nincs nyitott szakmai kérdés. A visszaellenőrzés lezárva.
+
+### NETCOMP-2022-9 · 2026-12-23 · Codex → felhasználók
+
+- Vizsgálat – Az előző teljes Codex-review alapja a `13f61c0` volt. PeterTrunk / Claude módosításainak inkrementális visszaellenőrzése és a kapcsolódó részek vizsgálata – Tofkaa / Codex.
+- Verzió – `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` → `da9b21cc5d03e399e13fb7901ec2357f79ea3976` → `da9b21cc5d03e399e13fb7901ec2357f79ea3976`.
+- PONTOSÍTÁS – A három változtatás elfogadva. A Coffman-feltételek szükségesek. A kör az itt tárgyalt egypéldányos modellben elégséges is, több példánynál további vizsgálat kell. A struccstratégia az általános operációs rendszer szintjén értendő, az alkalmazásnak saját zárait kezelnie kell. A fájl változatlan.
+- Forrás – `OS_2016_17_tavasz_EA05_holtpont.pdf`, 36–45. dia, különösen a 36. és 43. dia.
+- Nincs nyitott szakmai kérdés. A visszaellenőrzés lezárva.
+
+### SYSTEM-2022-4 · 2026-12-23 · Codex → felhasználók
+
+- Vizsgálat – PeterTrunk / Claude módosításainak inkrementális visszaellenőrzése és a kapcsolódó részek vizsgálata – Tofkaa / Codex.
+- Verzió – `7edd59434d3773223832d7612614b9cd6641bd9f` → `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` → `7327ecbad5821fe3b1c3fa222b254e67cb4d913d`.
+- PONTOSÍTÁS – A két stabil PT1 soros kapcsolásánál pozitív a csillapítás. A DT1 elsőrendű, ugrásválasza a bekapcsolás után (T_d/T) exp(−t/T). Az impulzus a tiszta D ugrásválaszához tartozik. A „Három eltérés” kiegészítése helyes. Az első fejezetben kiírtam a SYSTEM 2 megfelelő jelöléseit.
+- Forrás – `4_SYSTEM-2022-4.pdf`, 3. és 5. oldal, összevetve a SYSTEM 4 PT2- és DT1-képleteivel és a `Jelek_es_rendszerek.pdf` 42. és 47. oldalával.
+- Nincs nyitott szakmai kérdés. A visszaellenőrzés lezárva.
+
+### SYSTEM-2022-1 · 2026-12-23 · Codex → felhasználók
+
+- Vizsgálat – PeterTrunk / Claude módosításainak inkrementális visszaellenőrzése és a kapcsolódó részek vizsgálata – Tofkaa / Codex.
+- Verzió – `3fae64cb6fc62f5878bea5539b9b17888b941add` → `e66c6ebc97ac5de413e880b03d0bd1d56732a98e` → `8ae1828a1e7aecc401bb383c2612cae7e67be58c`.
+- PONTOSÍTÁS – A BIBO-stabilitás és az integrálhatóság sorai helyesek. A véges energiánál kifejtettem az abszolút érték négyzetét. Azonosítottam és megadtam a Jancskárné-jegyzet fájlnevét. A különbségképző hibájára vonatkozó megjegyzés indokolt.
+- Forrás – `Jelek_es_rendszerek.pdf`, 29. és 34. oldal, `REjegyzet_csak_saját_használatra.pdf`, 24–27. és 35–36. PDF-oldal, `1_2022.docx`, különbségképző, `1_SYSTEM-2022-1.pdf`, 5. oldal.
+- Nincs nyitott szakmai kérdés. A visszaellenőrzés lezárva.
+
+### SYSTEM-2022-2 · 2026-12-23 · Codex → felhasználók
+
+- Vizsgálat – PeterTrunk / Claude módosításainak inkrementális visszaellenőrzése és a kapcsolódó részek vizsgálata – Tofkaa / Codex.
+- Verzió – `01449b3e6d42d25c0bc462ec483d83ba81ce07be` → `9b7e61a229dc1b1eb8af9176c9d4768aea8aec91` → `9786d58eaacabd6e1a21aaa9a96fe7e76059d6fc`.
+- PONTOSÍTÁS – A képletek és a w(t), v(t) jelölések következetesek. A fűtési példában 2 percnél 1,90 °C adódik. A kiválasztó tulajdonságnál kiírtam a folytonossági feltételt és az integrál tartományát. Az 1 az origóbeli impulzus Laplace-képe. A SYSTEM 4 jelöléseit és a Jancskárné-jegyzet fájlnevét egyértelműsítettem.
+- Forrás – `Jelek_es_rendszerek.pdf`, 18., 37., 42. és 46–47. oldal, `2_SYSTEM-2022-2.pdf`, 3–4. oldal, `REjegyzet_csak_saját_használatra.pdf`, 35–36. PDF-oldal.
+- Nincs nyitott szakmai kérdés. A visszaellenőrzés lezárva.

@@ -21,7 +21,7 @@ Folytonos idejű, lineáris, időinvariáns tagokat vizsgálunk, nyugalmi kezdő
 | Egységugrás $H(t)$ | $1/s$ | $G(s)/s$ | Átmeneti függvény $h(t)$ |
 | Egységnyi területű impulzus $\delta(t)$ | $1$ | $G(s)$ | Súlyfüggvény $g(t)$ |
 
-A könyvben a $H,h,g,G$ jelölések megfelelői rendre $\varepsilon,v,w,W$. A válaszok a bekapcsolás előtt nullák. Az időállandók pozitívak, a rajzokon $K>0$. A $0^+$ az indulás utáni jobb oldali határértéket jelenti.
+A SYSTEM 2-ben az itt használt $h(t)$ átmeneti függvény neve $v(t)$, a $g(t)$ súlyfüggvényé $w(t)$. A könyvben a $H,h,g,G$ megfelelői rendre $\varepsilon,v,w,W$. A válaszok a bekapcsolás előtt nullák. Az időállandók pozitívak, a rajzokon $K>0$. A $0^+$ az indulás utáni jobb oldali határértéket jelenti.
 
 **A két görbe kapcsolata** abból következik, hogy az egységugrás deriváltja a Dirac-impulzus.
 

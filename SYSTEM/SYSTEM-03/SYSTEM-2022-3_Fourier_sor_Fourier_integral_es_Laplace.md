@@ -234,7 +234,7 @@ $$
 s=\sigma+j\omega,\qquad e^{-st}=e^{-\sigma t}e^{-j\omega t}.
 $$
 
-A $\sigma$ valós rész a súlyozást, az $\omega$ a rezgést írja le. Az R2-ben használt **egyoldali Laplace-transzformáció** definíciója
+A $\sigma$ valós rész a súlyozást, az $\omega$ a rezgést írja le. A SYSTEM 2-ben használt **egyoldali Laplace-transzformáció** definíciója
 
 $$
 X(s)=\int_{0^-}^{\infty}x(t)e^{-st}\,dt.
@@ -293,7 +293,7 @@ Legyen $x$ és $y$ transzformáltja $X$ és $Y$ az adott oszlop változójával.
 
 - **Eltolás.** A Fourier-képben a késleltetés szorzójának abszolút értéke 1, a fázisa $-\omega d$. Ha az impulzust később indítjuk, az amplitúdóspektrum változatlan, a fázis megváltozik.
 - **Deriválás és integrálás.** A deriválás a transzformáltban szorzássá válik. Az egyoldali Laplace-képben a kezdeti érték a parciális integrálás alsó határából származik. Zérus kezdőérték mellett a deriválás $s$-sel szorzás, a nullától induló integrálás $s$-sel osztás. Innen adódik az impulzus, ugrás és rámpa képe rendre $1$, $1/s$, $1/s^2$.
-- **Konvolúció.** Az R2-ben a nyugalomból induló LTI rendszer válasza a súlyfüggvény és a bemenet konvolúciója. A transzformáció után $Y(s)=G(s)U(s)$. Ezzel egy integrálszámítást szorzásra cseréltünk. Ha a Fourier-képek is léteznek, ugyanez $Y(j\omega)=G(j\omega)U(j\omega)$ alakban írható fel.
+- **Konvolúció.** A SYSTEM 2-ben a nyugalomból induló LTI rendszer válasza a súlyfüggvény és a bemenet konvolúciója. A transzformáció után $Y(s)=G(s)U(s)$. Ezzel egy integrálszámítást szorzásra cseréltünk. Ha a Fourier-képek is léteznek, ugyanez $Y(j\omega)=G(j\omega)U(j\omega)$ alakban írható fel.
 
 **Mi történik, ha kétszer deriválunk?** Fourier esetén az első deriválás $j\omega$, a második $(j\omega)^2=-\omega^2$ szorzót ad. Az egyoldali Laplace-szabályt kétszer alkalmazva
 
@@ -335,7 +335,7 @@ $$
 
 A számlálóban a faktoriális az idővel való ismételt szorzásból származik. Az $1/(s+a)$ függvényt kétszer deriválva $2/(s+a)^3$ adódik.
 
-### Az R2 fűtési példája lépésről lépésre
+### A SYSTEM 2 fűtési példája lépésről lépésre
 
 A szoba hőmérsékletének változása $y$, a fűtőteljesítmény változása $u$. Az időt percben mérjük. A modell $2\dot y+y=3u$. Az induló eltérés nulla, a teljesítményt tartósan 1 kW-tal növeljük. Azt keressük, hány fokkal emelkedik a hőmérséklet $t$ perc alatt.
 

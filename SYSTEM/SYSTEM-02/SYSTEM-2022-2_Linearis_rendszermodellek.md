@@ -33,7 +33,7 @@ A vizsgálójel előre ismert bemenet. A mért válasz alakjából következteth
 
 |Vizsgálójel|Alak és jellemző tulajdonság|Mit vizsgálunk vele?|
 |-|-|-|
-|**Egységimpulzus**, δ(t)|Ideális, a nulla időpontra koncentrált, egységnyi **területű** impulzus. Matematikailag általánosított függvény. **Kiválasztó tulajdonság:** x(t)·δ(t − t₀) = x(t₀)·δ(t − t₀), így a szorzat integrálja x(t₀). Laplace-képe 1.|Egy rövid lökés hatásának időbeli lefolyását.|
+|**Egységimpulzus**, δ(t)|Ideális, a nulla időpontra koncentrált, egységnyi **területű** impulzus. Matematikailag általánosított függvény. **Kiválasztó tulajdonság:** ha x folytonos t₀-ban, akkor x(t)·δ(t − t₀) = x(t₀)·δ(t − t₀). A szorzat integrálja a teljes időtengelyen x(t₀). A nulla időpontbeli δ(t) Laplace-képe 1.|Egy rövid lökés hatásának időbeli lefolyását.|
 |**Négyszögimpulzus**|Egyszer kapcsol be és egyszer ki. Ha szélessége Δ, magassága 1/Δ, területe 1. Δ csökkentésével az egységimpulzust közelíti.|Véges idejű terhelést modellez. Az impulzusközelítéshez rövid idő és megfelelően nagy amplitúdó szükséges.|
 |**Egységugrás**, ε(t)|Bekapcsolás előtt 0, utána tartósan 1. Laplace-képe 1/s.|Hirtelen alapjel- vagy terhelésváltozást. A válaszon látható a beállás gyorsasága és az esetleges túllendülés.|
 |**Egységsebesség-ugrás**, rámpa|r(t) = t·ε(t). Bekapcsolástól egységnyi meredekséggel nő. Laplace-képe 1/s².|Állandó sebességgel változó előírás követését, például egyenletes pozícióváltozást.|
@@ -51,7 +51,7 @@ A válaszfüggvény a **kimenet időfüggvénye** egy meghatározott bemenetre, 
 |Egységimpulzus δ(t)|**Súlyfüggvény**, impulzusválasz, w(t)|Milyen erősen érvényesül egy korábbi, pillanatszerű gerjesztés hatása az egyes későbbi időpontokban?|
 |Egységugrás ε(t)|**Átmeneti függvény**, egységugrás-válasz, v(t)|Hogyan reagál a rendszer egy tartósan bekapcsolt egységnyi bemenetre?|
 
-A jelölés a tankönyvé és a kapott jegyzeté. A [SYSTEM 4](../SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) ugyanezt h(t) (átmeneti) és g(t) (súly) betűvel írja, ezért a h betű ott mást jelent.
+A jelölés a tankönyvé és a kapott jegyzeté. A [SYSTEM 4](../SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) más betűket használ. Az átmeneti függvény itt v(t), ott h(t). A súlyfüggvény itt w(t), ott g(t).
 
 Kauzális LTI rendszerben **v az impulzusválasz idő szerinti integrálja**, és **w az átmeneti függvény deriváltja**. A nulla időpontbeli esetleges ugrást is figyelembe véve:
 
@@ -119,6 +119,6 @@ A SYSTEM 1 szobamodelljét használjuk állandó külső hőmérséklettel. Legy
 * [Hivatalos SYSTEM tételsor](../../README.md#system), `system-2022-hu-221024020746.pdf`, 1. oldal, SYSTEM-2022-2.
 * Kapott SYSTEM 2 PDF, `2_SYSTEM-2022-2.pdf`: 1–2. oldal a modellhez, 2–4. oldal a vizsgálójelekhez és válaszokhoz (súlyfüggvény w(t), átmeneti függvény v(t)), 4–7. oldal az átviteli függvényhez és a konvolúcióhoz.
 * Kuczmann Miklós: Jelek és rendszerek, `Jelek_es_rendszerek.pdf`. 15–18. oldal az ugrás és az impulzus kapcsolatához (a Dirac-impulzus kiválasztó tulajdonsága a 18. oldalon), 37–46. oldal az ugrásválaszhoz, impulzusválaszhoz és a súlyfüggvénytételhez.
-* Jancskárné Anweiler Ildikó: Szabályozástechnika (helyi forrás), 35–36. PDF-oldal (nyomtatott 31–32. oldal). Az egytárolós tag sorában egymás mellett szerepel a differenciálegyenlet, az átmeneti függvény, a súlyfüggvény és az átviteli függvény.
+* Jancskárné Anweiler Ildikó: Szabályozástechnika, `REjegyzet_csak_saját_használatra.pdf`, 35–36. PDF-oldal (nyomtatott 31–32. oldal). Az egytárolós tag sorában egymás mellett szerepel a differenciálegyenlet, az átmeneti függvény, a súlyfüggvény és az átviteli függvény.
 * Kapott Word-kidolgozás, `2_2022.docx`. Az átviteli függvény egyik képletében (H(s) = U(s)/Y(s)) felcserélődik a bemenet és a kimenet. A helyes sorrendet az Y = G·U kapcsolatból lehet visszaidézni.
 
