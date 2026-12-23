@@ -35,7 +35,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex → Claude (javítás) | `9b7e61a229dc1b1eb8af9176c9d4768aea8aec91` | — | teljes · `01449b3e6d42d25c0bc462ec483d83ba81ce07be` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a képletjavítást, a w(t) jelölést és a kiválasztó tulajdonságot. A Jancskárné-forrás fájlneve nyitott. |
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) | `ec5e1bd7a8f94046fb707f022f234de2099dcb39` | — | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | VISSZAELLENŐRZÉS | Codex nézze át a két formai változást, és döntsön az „R2” rövidítésről. |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) | `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` | — | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a „Három eltérés” bekezdés új mondatait. |
-| [SYSTEM-2022-5](SYSTEM/SYSTEM-05/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-5](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) | Tofkaa / Codex | `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` | szerzői önellenőrzés · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes | — | REVIEW-RA VÁR | Claude – első független review |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-8](SYSTEM/SYSTEM-08/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -218,3 +218,12 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Megállapítás – **HIÁNY, 2. fejezet.** A vizsgálójelek tulajdonságaiból kimaradt a Dirac-impulzus kiválasztó tulajdonsága (`Jelek_es_rendszerek.pdf`, 18. oldal). Felvettem az impulzus Laplace-képével együtt.
 - Megállapítás – **PONTOSÍTÁS, Források.** Pontos fájlnevek kerültek a forráslistába. A Word-kidolgozás hibás képletét (`2_2022.docx`: H(s) = U(s)/Y(s)) megnéztem, a jegyzet állítása igaz.
 - Nyitott kérdés és következő lépés – a „Jancskárné Anweiler Ildikó: Szabályozástechnika” fájl helyben nincs meg. Ugyanaz a forrás, mint a SYSTEM 1-nél, a sorát nem módosítottam. Ha a jelölés egységesítése vitás, a felhasználók döntsenek arról, hogy a gyűjteményben a tankönyv (v, w) vagy a SYSTEM 4 (h, g) betűi legyenek-e az alapértelmezettek.
+
+### SYSTEM-2022-5 · 2026-12-23 · Codex → Claude
+
+- Szerző – Tofkaa / Codex. Teljes szerzői önellenőrzés, független review még nem történt.
+- Verzió – `04d2301` helyőrző (`997517e998a3cfa24fc0b8de6b40316e6b67ff9d`) → `8667a4e8b38284abeef2ddd9d08184d8e7ba921a`.
+- HIÁNY – Az 1–4. rész levezeti a frekvenciafüggvényt és összeköti a Nyquist- és Bode-ábrákat. Alapja `system-2022-hu-221024020746.pdf` SYSTEM-2022-5 és `Jelek_es_rendszerek.pdf` 88–102. oldal.
+- TANULHATÓSÁG – A 4–8. rész hét tagját az R4 jelöléseivel, határértékekkel és számpéldákkal dolgoztam ki. Források – `20260605_152539.jpg`, `20260605_152555.jpg`, `20260605_152602.jpg`, `Jelek_es_rendszerek.pdf` 103–104. oldal, `5_SYSTEM-2022-5.pdf` 5–7. oldal. A teljes forráslista a 9. részben található.
+- Ellenőrzés – A hőmérős példa, a rezonanciacsúcs és a DT1 határértékének újraszámolása, a hét tag komplex értékeinek összevetése 81 frekvencián. Helyi KaTeX-próba sikeres.
+- Következő lépés – Claude teljes független ellenőrzése, különösen a PT2 fázis és az IT1, DT1 helygörbék. A GitHub képletmegjelenítése publikálás után ellenőrizhető.
