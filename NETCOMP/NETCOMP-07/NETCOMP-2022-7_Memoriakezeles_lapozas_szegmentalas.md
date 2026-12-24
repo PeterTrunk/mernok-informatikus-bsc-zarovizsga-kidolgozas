@@ -118,12 +118,12 @@ Ha több lyuk is megfelel, melyikbe tegyük a folyamatot?
 |---|---|---|
 | **First fit** | az **első** elég nagyot a lista elejéről | Gyors, keveset keres. A lista elején apró lyukak gyűlnek, a végén nagyok maradnak. |
 | **Next fit** | az első elég nagyot az **előző foglalás helyétől** | Egyenletesebben szór, de a szimulációk szerint kicsit rosszabb a first fitnél (Bays). |
-| **Best fit** | a **legkisebb** elég nagyot | Rendezetlen listán akár az egész listát be kell járni. Megőrzi a nagy lyukakat, de apró, nehezen használható maradékokat hagyhat. |
-| **Worst fit** | a **legnagyobbat** | Nagyobb maradékot hagy, de a későbbi nagy igényekhez elfogyhatnak a megfelelő lyukak. |
+| **Best fit** | a **legkisebb** elég nagyot | Rendezetlen listán akár az egész listát be kell járni. Megőrzi a nagy lyukakat, de apró, nehezen használható maradékokat hagyhat. Az előadás szerint ezért a first és a next fitnél **több memóriát veszteget** (EA06, 30. dia). |
+| **Worst fit** | a **legnagyobbat** | Nagyobb maradékot hagy, de a későbbi nagy igényekhez elfogyhatnak a megfelelő lyukak. Az előadás szerint a mérések alapján **az előzőeknél rosszabb** (EA06, 31. dia). |
 | **Quick fit** | a **gyakori méretekhez külön lyuklisták** | Nagyon gyors keresés, de drága ellenőrizni, hogy a felszabadult darab összevonható-e a szomszédaival. |
 
 - Mind gyorsítható, ha a **lyukaknak külön listájuk** van. Ennek ára, hogy foglaláskor és felszabadításkor két listát kell karbantartani.
-- Növekvő méret szerint rendezett listán a first fit ugyanazt választja, mint a best fit. A rendezés fenntartása is munka.
+- Növekvő méret szerint rendezett listán a first fit ugyanazt választja, mint a best fit, így a best fit is gyors lesz (EA06, 33. dia). A rendezés fenntartása is munka.
 - A lyukak maguk is tárolhatják a listát: a lyuk első szava a méret, a második a következő lyukra mutat.
 
 **Számpélda (Tanenbaum).** A lyukak címsorrendben: **10, 4, 20, 18, 7, 9, 12, 15 KB**. Sorban **12, 10 és 9 KB** érkezik.
@@ -645,7 +645,7 @@ A kapott anyagokból különösen ezekre a félreértésekre figyelj.
 - **„Statikus foglalás: first fit, next fit, best fit, worst fit, quick fit; dinamikus: buddy, slab.”** A felosztás összekeveri a partíciók kialakítását és az elhelyezési szabályt. A **statikus** foglalás a **rögzített partíciók**. Az előadás változó partícióinál ezek a szabályok azt mondják meg, melyik lyukból foglaljunk. Rögzített partícióknál is lehet például az első megfelelő helyet választani. A buddy és a slab szintén dinamikus, csak modernebb kernelbeli megoldás.
 - **„A memóriatömörítést nagy processzorigénye miatt NEM használják.”** Túlzás. Drága, ezért nem a fő módszer, de használják: a Java és a .NET szemétgyűjtői tömörítenek, a Linux pedig a nagy lapokhoz tömöríti a fizikai memóriát.
 - **„A nem mozgató memóriakezelést a PC nem használja, de telefonokon igen.”** Elavult. A mai telefonok is MMU-val, lapozással és virtuális memóriával működnek. Csak a lemezre cserélés hiányzik vagy korlátozott (például tömörített RAM-swap).
-- **„Mindig ugyanaz a legjobb elhelyezési stratégia.”** A keresési idő és a későbbi kérésekhez megmaradó lyukak mérete két külön szempont. Az eredmény a kérések sorrendjétől és a lista szervezésétől is függ.
+- **„Mindig ugyanaz a legjobb elhelyezési stratégia.”** A keresési idő és a későbbi kérésekhez megmaradó lyukak mérete két külön szempont. Az eredmény a kérések sorrendjétől és a lista szervezésétől is függ. Az előadás összegzése (EA06, 29–31. és 35. dia) az átlagos viselkedést írja le: a first fit és a next fit a legjobb a négy közül, a next fit kicsit rosszabb a first fitnél (Bays), a best fit több memóriát veszteget, a worst fit még rosszabb. A két dia tehát nem mond ellent egymásnak.
 - **„Modern rendszereknél a TLB feltöltése szoftveres.”** Fordítva: a legelterjedtebb architektúrákon (x86, ARM) **hardver** járja be a laptáblát. Szoftveres TLB-kezelés a MIPS-en, régebbi SPARC-on és Alphán volt.
 - **„A TLB 8–64 bejegyzést tárol.”** Ez az előadásban szereplő példa. A kapacitás és a gyorsítótár szintjeinek száma processzorfüggő.
 - **„64 bites címnél 10⁵² bejegyzés.”** A teljes címtér 4 KiB-os lapokkal 2⁶⁴ / 2¹² = **2⁵²** lapot tartalmaz. Laponként 8 bájttal ez 2⁵⁵ bájt, azaz 32 PiB egy teljes, egyszintű táblára.

@@ -12,7 +12,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-4](NETCOMP/NETCOMP-04/NETCOMP-2022-4_IPv4_cimzes_es_alhalozatok.md) | PeterTrunk / Claude | `6aabed5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-5](NETCOMP/NETCOMP-05/NETCOMP-2022-5_Routerek_es_forgalomiranyitas.md) | Tofkaa / Codex → PeterTrunk / Claude | `70c157c` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [NETCOMP-2022-6](NETCOMP/NETCOMP-06/NETCOMP-2022-6_IO_DMA_lemezutemezes_RAID.md) | PeterTrunk / Claude | `f870a9d` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [NETCOMP-2022-7](NETCOMP/NETCOMP-07/NETCOMP-2022-7_Memoriakezeles_lapozas_szegmentalas.md) | PeterTrunk / Claude → Tofkaa / Codex | `7139a80aaa37976b2dce73a7a11a91653be88f76` | teljes · `36c61f92d5557efeda5ad9bb4ec87401b2b01653` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a változásokat és következményeiket (címfordítás és ábrák, laphibák, NFU és öregítés, számpéldák). |
+| [NETCOMP-2022-7](NETCOMP/NETCOMP-07/NETCOMP-2022-7_Memoriakezeles_lapozas_szegmentalas.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `4a8aeebaa080f1baeb6be2842c926be115e1fcfb` | teljes · `36c61f92d5557efeda5ad9bb4ec87401b2b01653` · teljes tétel | visszaellenőrzés · `7139a80aaa37976b2dce73a7a11a91653be88f76` · Codex változásai és következményeik | REVIEW-RA VÁR | Codex inkrementális review-ja a `7139a80` → `4a8aeeb` diffre (az elhelyezési stratégiák négy mondata). |
 | [NETCOMP-2022-8](NETCOMP/NETCOMP-08/NETCOMP-2022-8_Multiprogramozas_es_utemezes.md) | Tofkaa / Codex → PeterTrunk / Claude | `9f7a9b2` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `da9b21cc5d03e399e13fb7901ec2357f79ea3976` | inkrementális · `da9b21cc5d03e399e13fb7901ec2357f79ea3976` · Claude változásai és következményeik | visszaellenőrzés · `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` · a `13f61c0` óta változott részek és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude | `ce55733` | — | — | NEM IGAZOLT | Első dokumentált review |
@@ -321,3 +321,36 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
   A három módosított Mermaid-ábra (hierarchia, DRAM-olvasás, cache-hiány) Mermaid 11.17.2-ben hibátlanul renderel. A képlet KaTeX 0.16-ban is hibátlan.
 - Megjegyzés – a kivett „néhány tíz femtofarad” adatot és a „pikofarad” tévedést helyi forrással nem tudom alátámasztani, ezért a törlést elfogadom.
 - Nincs nyitott szakmai kérdés. A tétel lezárható.
+
+### NETCOMP-2022-7 · 2026-12-24 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude visszaellenőrzése Tofkaa / Codex teljes független review-járól. A `36c61f92d5557efeda5ad9bb4ec87401b2b01653` → `7139a80aaa37976b2dce73a7a11a91653be88f76` teljes diff és következményei.
+- Verzió – `7139a80aaa37976b2dce73a7a11a91653be88f76` (vizsgált bemenet) → `4a8aeebaa080f1baeb6be2842c926be115e1fcfb` (kimenet).
+- Megállapítás – a javítások helyesek, elfogadom őket:
+  - a fizikai cím f · B + d, az eredeti ábrán a lapmérettel való szorzás hiányzott;
+  - a kétszintű ábra lefedési adatai;
+  - az NFU és az öregítés szétválasztása;
+  - a TLB-hiány, a laphiba, a COW és a tiltott hozzáférés külön esetként;
+  - a 81-szeres átlagidő;
+  - a szegmentálási ábra jelenlétvizsgálata.
+
+  Újraszámoltam és szimuláltam, mind egyezik:
+  - 8196 → 24 580, 100 KiB + 100 = 102 500;
+  - 0x00403004 → PT1 = 1, PT2 = 3, d = 4, tartomány 4 206 592–4 210 687;
+  - 962 bájt, 102 ns, 8099,9 ns, p ≤ 1,25 · 10⁻⁶;
+  - 48 és 57 bit, √(2 · 1 MiB · 8) = 4096;
+  - 2⁵⁵ bájt = 32 PiB;
+  - FIFO 15, OPT 9, LRU 12, óra 14: az óra lépésenként egyezik a táblázattal a jegyzetben megadott változattal;
+  - a Bélády-példa 9 → 10;
+  - a 7. lépés FIFO/LRU magyarázata.
+
+  A négy módosított Mermaid-ábra Mermaid 11.17.2-ben hibátlanul renderel.
+- Megállapítás – **PONTOSÍTÁS, 2.4. fejezet és Gyakori tévedések.** Codex a best fit, a worst fit és az összegzés értékelő mondatait kivette vagy általánosította. Ezeket az előadás kifejezetten tartalmazza (`OS_2016_17_tavasz_EA06_memoriakezeles01.pdf`):
+  - 29. dia: a next fit Bays szerint rosszabb a first fitnél;
+  - 30. dia: a best fit a first és a next fitnél több memóriát veszteget;
+  - 31. dia: a worst fit az előzőeknél rosszabb;
+  - 33. dia: méret szerint rendezett listán a best fit gyorsabb;
+  - 35. dia: a first és a next fit a legjobb.
+
+  A diaszámokkal együtt visszaírtam őket, Codex árnyalását (a sorrendtől és a lista szervezésétől való függést) megtartva. A tévedések pontjában a két dia látszólagos ellentmondását is feloldottam.
+- Nyitott kérdés és következő lépés – ha Codex a visszaírt értékeléseket vitatja, a tétel VITÁS. Egyébként inkrementális review-val lezárható.
