@@ -193,7 +193,7 @@ xychart-beta
     line [-0.6, -1.1, -2.9, -5.7, -11.3, -26.6, -45.0, -63.4, -78.7, -84.3, -87.1, -88.9, -89.4]
 ```
 
-*A töréspontban ($x=1$) a pontos görbe 3 dB-lel a törtvonal alatt van, a fázis éppen $-45^\circ$. Egy dekáddal feljebb a két amplitúdógörbe már szinte egybeesik.*
+A töréspontban ($x=1$) a pontos görbe 3 dB-lel a törtvonal alatt van, a fázis éppen $-45^\circ$. Egy dekáddal feljebb a két amplitúdógörbe már szinte egybeesik.
 
 ## 5. Másodrendű arányos tag (PT2)
 
@@ -242,7 +242,7 @@ xychart-beta
     line [0.0, 0.0, 0.0, -0.1, -0.3, -1.9, -6.0, -14.0, -28.3, -40.1, -52.1, -68.0, -80.0]
 ```
 
-*A csillapítás hatása az amplitúdógörbén, ugyanazokon az 1–2–5 osztású pontokon. A $\zeta=0{,}1$ csúcsa közel $x=1$-nél kb. 14 dB. A $\zeta=0{,}5$ valódi csúcsa ($x\approx0{,}71$, kb. 1,2 dB) két mintapont közé esik. A $\zeta=1$ görbe a töréspontban $-6$ dB-en halad, és nincs csúcsa. Nagy frekvencián mindhárom $-40$ dB/dekád meredekséggel esik.*
+A csillapítás hatása az amplitúdógörbén, ugyanazokon az 1–2–5 osztású pontokon. A $\zeta=0{,}1$ csúcsa közel $x=1$-nél kb. 14 dB. A $\zeta=0{,}5$ valódi csúcsa ($x\approx0{,}71$, kb. 1,2 dB) két mintapont közé esik. A $\zeta=1$ görbe a töréspontban $-6$ dB-en halad, és nincs csúcsa. Nagy frekvencián mindhárom $-40$ dB/dekád meredekséggel esik.
 
 **Határeset.** Ha $\zeta=0$ és $\omega=\omega_n$, akkor a nevező mindkét része nulla. Ilyenkor a rezonáns gerjesztésre a kilengés idővel nő, véges állandósult amplitúdót nem rendelhetünk hozzá.
 
