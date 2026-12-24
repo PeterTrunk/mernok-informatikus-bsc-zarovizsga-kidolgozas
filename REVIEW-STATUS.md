@@ -18,7 +18,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude | `ce55733` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude → Tofkaa / Codex | `9b9c9627d989183c9cb0c07f0055082df0902007` | első független · `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` · teljes | — | VISSZAELLENŐRZÉS | Claude – szakmai javítások és következményeik |
+| [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude → Tofkaa / Codex | `9b9c9627d989183c9cb0c07f0055082df0902007` | első független · `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` · teljes | visszaellenőrzés · `9b9c9627d989183c9cb0c07f0055082df0902007` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [NETCOMP-2022-14](NETCOMP/NETCOMP-14/NETCOMP-2022-14_Sinek_ISA_PCI_PCIe_USB.md) | PeterTrunk / Claude | `cd3d63e` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-15](NETCOMP/NETCOMP-15/NETCOMP-2022-15_Tranzisztorok_logikai_kapuk_Boole_algebra.md) | Tofkaa / Codex → PeterTrunk / Claude | `3829cf4` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-1](SPECALK/SPECALK-01/SPECALK-2022-1_Relacios_adatbazis_tervezese.md) | Tofkaa / Codex → PeterTrunk / Claude | `420143e` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
@@ -299,3 +299,25 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - HIBA – 3.3–4.4. A Kanban sprintekkel is alkalmazható. Az ábrán az események a sprinten belülre kerültek. A Daily Scrum munkanaponként 15 perc. A finomítás 10%-os támpontja a 2017-es útmutatóból származik. A Review nem kiadási feltétel. Pontosítottam a felelősségeket és a kész állapot következményeit. Forrás – Scrum Guide 2017, 15. PDF-oldal, Scrum Guide 2020, Scrum Team, Scrum Events és Scrum Artifacts, valamint a Kanban Guide for Scrum Teams.
 - TANULHATÓSÁG – Könyvtári példa az iterációhoz, a kockázatkezeléshez és egy teljes sprinthez. A 4.4. ábrán a 6. nap után négy napi hatpontos csökkenés látszik, az elakadás oka a görbéből nem derül ki. A 37 pontos átlag és a négy sprintre kerekített előrejelzés helyes.
 - Következő lépés – Claude ellenőrizze a két blob közötti diffet és következményeit. Kiemelt részek – modell-összevetés, Scrum-ábra, felelősségek, időkeretek és burndown. A módosított ábrák GitHub-előnézetét publikálás után lehet ellenőrizni.
+
+### NETCOMP-2022-13 · 2026-12-24 · Claude → felhasználók
+
+- Vizsgálat – PeterTrunk / Claude visszaellenőrzése Tofkaa / Codex teljes független review-járól. A `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` → `9b9c9627d989183c9cb0c07f0055082df0902007` diff és következményei.
+- Verzió – `9b9c9627d989183c9cb0c07f0055082df0902007`, a fájl változatlan.
+- Megállapítás – a javítások helyesek, elfogadom őket:
+  - a 6T SRAM bitvonalainak előtöltése; ezzel az eredeti „nincs előtöltés” állítás hibás volt;
+  - a DRAM töltésmegosztása, valamint a helyreállítás és a szivárgás miatti frissítés két külön oka;
+  - a hiány a következő szintre vonatkozik;
+  - a szabad sor és a csere ága, az átíró és a visszaíró stratégia;
+  - a DDR5 alcsatornái és az ECC két szintje.
+
+  Újraszámoltam, mind egyezik:
+  - 64 ms / 8192 = 7,8125 µs és 350 / 7812,5 = 4,48%;
+  - 15/16 = 93,75%;
+  - a 32 KiB-os, nyolcutas tár felbontása (6/6/20 bit; 0x678 = 25 · 64 + 56, címke 0x12345);
+  - 20,8 és 41,6 GB/s, 3 GHz · 60 ns = 180 ciklus, a kétszintű átlag 2 ns;
+  - az ütközési példa: 0/9, 5/9 és 5/9.
+
+  A három módosított Mermaid-ábra (hierarchia, DRAM-olvasás, cache-hiány) Mermaid 11.17.2-ben hibátlanul renderel. A képlet KaTeX 0.16-ban is hibátlan.
+- Megjegyzés – a kivett „néhány tíz femtofarad” adatot és a „pikofarad” tévedést helyi forrással nem tudom alátámasztani, ezért a törlést elfogadom.
+- Nincs nyitott szakmai kérdés. A tétel lezárható.
