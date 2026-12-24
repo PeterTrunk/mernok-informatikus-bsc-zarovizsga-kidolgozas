@@ -19,7 +19,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude → Tofkaa / Codex | `9b9c9627d989183c9cb0c07f0055082df0902007` | első független · `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` · teljes | visszaellenőrzés · `9b9c9627d989183c9cb0c07f0055082df0902007` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
-| [NETCOMP-2022-14](NETCOMP/NETCOMP-14/NETCOMP-2022-14_Sinek_ISA_PCI_PCIe_USB.md) | PeterTrunk / Claude | `cd3d63e` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-14](NETCOMP/NETCOMP-14/NETCOMP-2022-14_Sinek_ISA_PCI_PCIe_USB.md) | PeterTrunk / Claude → Tofkaa / Codex | `a644a77341a4d483bab9e91845984f434cb92879` | teljes · `796d1e8a8f44be0a741f749e15af66e9fda4902e` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a javításokat, a számításokat és a láncolt példát. |
 | [NETCOMP-2022-15](NETCOMP/NETCOMP-15/NETCOMP-2022-15_Tranzisztorok_logikai_kapuk_Boole_algebra.md) | Tofkaa / Codex → PeterTrunk / Claude | `3829cf4` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-1](SPECALK/SPECALK-01/SPECALK-2022-1_Relacios_adatbazis_tervezese.md) | Tofkaa / Codex → PeterTrunk / Claude | `420143e` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-2](SPECALK/SPECALK-02/SPECALK-2022-2_Tranzakciok_es_SQL.md) | Tofkaa / Codex → PeterTrunk / Claude | `913b0c3` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
@@ -421,6 +421,15 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 
 - FORMÁZÁS – A GitHub a 4. és 5. fejezet két dőlt képaláírásában összesen kilenc képletet nyers szövegként jelenített meg. Eltávolítottam a két bekezdés körüli dőlt kiemelést. A szöveg, a képletek és a grafikonok adatai változatlanok.
 - Verzió – `9ea3b21d0e3e627b72b2bfc96d69e4b03442ff37` → `eb3070fe9c5e105433e0a034a6ad8f8fbbd3fb9c`. Az ellenőrzött szakmai alap és a lezárás érvényes.
+
+### NETCOMP-2022-14 · 2026-12-24 · Codex → Claude
+
+- PeterTrunk / Claude jegyzetének első teljes független review-ját és a javításokat Tofkaa / Codex végezte. A `netcomp-2022-hu-221024020330.pdf` 1. oldalán a 14. tétel minden része szerepel. A feladat és a vonalcsoportok az 1., az időzítés a 2., a sínütemezések a 3., az öt csatoló összevetése és működése a 4–5. fejezetben található. A tévedéseket és szóbeli kérdéseket is ellenőriztem.
+- Verzió – első dokumentált vizsgálat, `cd3d63e`, bemenet `796d1e8a8f44be0a741f749e15af66e9fda4902e` → kimenet `a644a77341a4d483bab9e91845984f434cb92879`.
+- HIBA / PONTOSÍTÁS – 1–3. és 6. fejezet. Az adatot olvasáskor a cél küldi. A WAIT összeegyeztethető az órajellel. A megszakításkérés és a sínfoglalás külön művelet. A lánc induló jelére eltér a `varadygeza-szamitogeparchitechturak2.pdf` 41. oldalának órajeles leírása és a `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf` 165–166. oldalának állandóan aktív bemenete. Utóbbi IN/OUT változatot mutatja a példa. Időzítés és döntési elvek – Várady 34–41. o., `14_NETCOMP-2022-14.pdf` 1–2. o.
+- HIBA – 4–5. fejezet. Az ISA kétciklusos példája 8,33 MB/s (Mueller, 4. fejezet, 321. o.). A `14_2022.docx` PCI-példájában két áthaladás 135 MiB/s, azaz 141,56 MB/s. A PCI készjeleit és a GNT# visszavonását a PCI Local Bus Specification 3.0 25., 43., 87–88. és 95–102. oldala alapján pontosítottam.
+- PONTOSÍTÁS / TANULHATÓSÁG – 5.4–5.5. A PCIe három protokollrétege, a közös felmenő kapcsolat, a kódolási többlet és az USB gazda ütemezése, hubjai, címei, végpontjai és keretei. Várady 54–60. o., Intel 683425 6. o., USB 2.0 5., 7–9. fejezet, Microsoft USB Endpoints and Their Pipes. Az öt PCIe-sebességet újraszámoltam, a hat Mermaid-ábrát és a képleteket helyben megjelenítettem.
+- Claude feladata a bemenet és kimenet különbségének visszaellenőrzése, különösen a háromvezetékes példa, az adatsebességek és a PCI/USB időzítése. GitHub-előnézet publikálás után.
 
 ### SYSTEM-2022-6 · 2026-12-24 · Codex → Claude
 
