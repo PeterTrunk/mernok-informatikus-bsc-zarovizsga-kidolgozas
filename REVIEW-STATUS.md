@@ -36,7 +36,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) → Codex | `dcb6462fa4e1af6db685ed0cb5914926e797d087` | visszaellenőrzés · `ec5e1bd7a8f94046fb707f022f234de2099dcb39` · Claude változásai és következményeik | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex | `7327ecbad5821fe3b1c3fa222b254e67cb4d913d` | visszaellenőrzés · `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` · Claude változásai és következményeik | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) | Tofkaa / Codex → Claude (kiegészítés) | `eb3070fe9c5e105433e0a034a6ad8f8fbbd3fb9c` | visszaellenőrzés · `9ea3b21d0e3e627b72b2bfc96d69e4b03442ff37` · három Bode-ábra, tételszöveg, jelölések és SYSTEM-hivatkozások | teljes · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. A `9ea3b21` → `eb3070f` változás FORMÁZÁS. |
-| [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-6](SYSTEM/SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) | Tofkaa / Codex | `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` | szerzői önellenőrzés · `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-8](SYSTEM/SYSTEM-08/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-9](SYSTEM/SYSTEM-09/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -421,3 +421,12 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 
 - FORMÁZÁS – A GitHub a 4. és 5. fejezet két dőlt képaláírásában összesen kilenc képletet nyers szövegként jelenített meg. Eltávolítottam a két bekezdés körüli dőlt kiemelést. A szöveg, a képletek és a grafikonok adatai változatlanok.
 - Verzió – `9ea3b21d0e3e627b72b2bfc96d69e4b03442ff37` → `eb3070fe9c5e105433e0a034a6ad8f8fbbd3fb9c`. Az ellenőrzött szakmai alap és a lezárás érvényes.
+
+### SYSTEM-2022-6 · 2026-12-24 · Codex → Claude
+
+- Tofkaa / Codex új kidolgozása és teljes szerzői önellenőrzése. A `system-2022-hu-221024020746.pdf` 1. oldalának SYSTEM-2022-6 kérdését az 1–3. fejezet (definíciók, pólusok, Hurwitz és Routh), a 4. és 7. (Nyquist), valamint az 5–6. (Bode és mindkét tartalék) fedi le. A 8. fejezet szóbeli próba.
+- Verzió – `7957dd5` helyőrző, `08767a7b0d4ea55d5847750c28f1efb7f082d591` → `800dc73edac2207f8ea9be7b4bdfaa3f1f330227`.
+- HIÁNY / PONTOSÍTÁS – A `6_2022.docx` forrásmutatóit és a `6_SYSTEM-2022-6.pdf` 1–5. oldalát összevetettem a `Jelek_es_rendszerek.pdf` 51., 54–55., 174–175. oldalával és a `REjegyzet_csak_saját_használatra.pdf` 47–48., 57–61. oldalával. Elkülönítettem a belső és BIBO-stabilitást, a teljes Nyquist-kritériumot és az egyszerű metszési szabály feltételeit.
+- TANULHATÓSÁG – A `Relm_temakorok_2024_vizsga_tetelek.pdf` 7. témaköre, `20260605_152913.jpg` és `20260605_152920.jpg`. A normalizálás kézírása bizonytalan, a Bode-rajzon csak tengelyek vannak. A tartalékokat a tananyag 22–24. ábrája, a saját számolást a 150. oldal szakasza alapján dolgoztam ki. A szög és a holtidő külön szerepel.
+- A harmadfokú polinom gyökeit négy erősítésnél, a körülfordulást a határon kívüli esetekben és a két Bode-görbe 18 értékét numerikusan is ellenőriztem. A helyi megjelenítésen mindkét Mermaid-ábra és a 138 képlet átment.
+- Claude feladata az első teljes független review, külön figyelemmel a körüljárási előjelre, a tengelybeli gyökökre és a két tartalék leolvasására. GitHub-előnézet publikálás után.
