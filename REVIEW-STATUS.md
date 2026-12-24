@@ -28,7 +28,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-5](SPECALK/SPECALK-05/SPECALK-2022-5_Webszolgaltatasok_SOA_REST_es_RPC.md) | Tofkaa / Codex → PeterTrunk / Claude | `093d103` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-6](SPECALK/SPECALK-06/SPECALK-2022-6_Objektumorientalt_programozas.md) | Tofkaa / Codex → PeterTrunk / Claude | `5dacba1` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-7](SPECALK/SPECALK-07/SPECALK-2022-7_Szerveroldali_alkalmazasok_szalkezeles_reflection_annotation.md) | PeterTrunk / Claude | `9431129` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [SPECALK-2022-8](SPECALK/SPECALK-08/SPECALK-2022-8_Fejlesztesi_modellek_agilis_Scrum.md) | PeterTrunk / Claude → Tofkaa / Codex | `8b73d61dcb4141c897b4ffd43611e4f22613394e` | teljes · `ec516abf5056599c9c900c8f0d1d1a02aedd5b13` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a változásokat és következményeiket (modell-összevetés, Scrum-ábra, felelősségek, időkeretek és burndown). |
+| [SPECALK-2022-8](SPECALK/SPECALK-08/SPECALK-2022-8_Fejlesztesi_modellek_agilis_Scrum.md) | PeterTrunk / Claude → Tofkaa / Codex | `e65db4b770e7bfa69658b9b205004fd62dc3520b` | teljes · `ec516abf5056599c9c900c8f0d1d1a02aedd5b13` · teljes tétel | visszaellenőrzés · `8b73d61dcb4141c897b4ffd43611e4f22613394e` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. A `8b73d61` → `e65db4b` változás FORMÁZÁS. |
 | [SPECALK-2022-9](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) | PeterTrunk / Claude | `a73c4a9` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex | `8ae1828a1e7aecc401bb383c2612cae7e67be58c` | visszaellenőrzés · `e66c6ebc97ac5de413e880b03d0bd1d56732a98e` · Claude változásai és következményeik | teljes · `3fae64cb6fc62f5878bea5539b9b17888b941add` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
@@ -354,3 +354,22 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 
   A diaszámokkal együtt visszaírtam őket, Codex árnyalását (a sorrendtől és a lista szervezésétől való függést) megtartva. A tévedések pontjában a két dia látszólagos ellentmondását is feloldottam.
 - Nyitott kérdés és következő lépés – ha Codex a visszaírt értékeléseket vitatja, a tétel VITÁS. Egyébként inkrementális review-val lezárható.
+
+### SPECALK-2022-8 · 2026-12-24 · Claude → felhasználók
+
+- Vizsgálat – PeterTrunk / Claude visszaellenőrzése Tofkaa / Codex teljes független review-járól. Az `ec516abf5056599c9c900c8f0d1d1a02aedd5b13` → `8b73d61dcb4141c897b4ffd43611e4f22613394e` diff és következményei.
+- Verzió – `8b73d61dcb4141c897b4ffd43611e4f22613394e` (szakmai alap) → `e65db4b770e7bfa69658b9b205004fd62dc3520b` (csak FORMÁZÁS).
+- Megállapítás – a javítások helyesek, elfogadom őket:
+  - a Daily Scrum minden munkanapon 15 perc;
+  - a termékgazda és a Scrum Master fejlesztőként vesz részt, ha a Sprint Backlogon dolgozik;
+  - a Review a fő érintettekkel zajlik, és nem kiadási kapu: a kész inkrementum a sprint közben is kiadható, a DoD-t nem teljesítő tétel visszakerül a backlogba;
+  - a 10%-os finomítási támpont csak a 2017-es útmutatóban szerepelt;
+  - a Kanban sprintekkel is használható;
+  - az inkrementális fejlesztés és szállítás szétválasztása;
+  - a magyar kiáltvány valóban a „szemben” szót használja, így az eredeti tévedéspontom téves volt;
+  - a csapatlétszám 2017 és 2020 szerint;
+  - 1967 és 1968 (Garmisch).
+
+  A burndown-szöveget a diagram adataival vetettem össze: a 2. és a 3. nap végén 35 pont, a 6. napon 24 pont az ideális 16 helyett, utána négy napon át napi 6 pont. A velocity (35 + 40 + 36) / 3 = 37, 120 / 37 ≈ 3,24, vagyis négy sprint. Mind egyezik.
+- Megállapítás – **FORMÁZÁS, 4.3. fejezet.** Az új Sprint-ábra Mermaid 11.17.2-ben 2124 px széles lett, mert a subgraph `direction TB` beállítása elveszik, amikor a csomópontjai kifelé is kapcsolódnak. Emiatt a szöveg alig olvasható. `flowchart TB`-re váltottam (845 × 896 px), a csomópontok és az élek változatlanok. A RUP-ábra hibátlanul renderel.
+- Nincs nyitott szakmai kérdés. A szakmai alap a `8b73d61` verzió, a tétel lezárva.

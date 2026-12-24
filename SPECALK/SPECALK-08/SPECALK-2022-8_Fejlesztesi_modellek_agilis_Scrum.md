@@ -295,10 +295,9 @@ A **külső érintettek** (*stakeholders*: megrendelő, felhasználók, menedzsm
 Minden esemény **időkeretes** (*time-boxed*), vagyis van maximális hossza. A sprint az összes többi eseményt magában foglalja. Minden esemény formális alkalom a **vizsgálatra és az alkalmazkodásra**.
 
 ```mermaid
-flowchart LR
+flowchart TB
     PB["Product Backlog"] --> SP
     subgraph S["Sprint · legfeljebb egy hónap"]
-        direction TB
         SP["Sprint Planning"] --> SB["Sprint Backlog"]
         SB --> W["Fejlesztés és ellenőrzés"]
         W --> DS["Daily Scrum minden munkanapon"]
