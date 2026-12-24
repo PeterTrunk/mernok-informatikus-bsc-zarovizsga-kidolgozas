@@ -35,7 +35,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex → Claude (javítás) → Codex | `9786d58eaacabd6e1a21aaa9a96fe7e76059d6fc` | visszaellenőrzés · `9b7e61a229dc1b1eb8af9176c9d4768aea8aec91` · Claude változásai és következményeik | teljes · `01449b3e6d42d25c0bc462ec483d83ba81ce07be` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) → Codex | `dcb6462fa4e1af6db685ed0cb5914926e797d087` | visszaellenőrzés · `ec5e1bd7a8f94046fb707f022f234de2099dcb39` · Claude változásai és következményeik | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex | `7327ecbad5821fe3b1c3fa222b254e67cb4d913d` | visszaellenőrzés · `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` · Claude változásai és következményeik | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
-| [SYSTEM-2022-5](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) | Tofkaa / Codex | `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` | szerzői önellenőrzés · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes | — | REVIEW-RA VÁR | Claude – első független review |
+| [SYSTEM-2022-5](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) | Tofkaa / Codex → Claude (kiegészítés) | `9ea3b21d0e3e627b72b2bfc96d69e4b03442ff37` | szerzői önellenőrzés · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes | teljes · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a három Bode-ábrát, a hivatalos tételszöveget és a SYSTEM-hivatkozásokat. |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-8](SYSTEM/SYSTEM-08/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -373,3 +373,30 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
   A burndown-szöveget a diagram adataival vetettem össze: a 2. és a 3. nap végén 35 pont, a 6. napon 24 pont az ideális 16 helyett, utána négy napon át napi 6 pont. A velocity (35 + 40 + 36) / 3 = 37, 120 / 37 ≈ 3,24, vagyis négy sprint. Mind egyezik.
 - Megállapítás – **FORMÁZÁS, 4.3. fejezet.** Az új Sprint-ábra Mermaid 11.17.2-ben 2124 px széles lett, mert a subgraph `direction TB` beállítása elveszik, amikor a csomópontjai kifelé is kapcsolódnak. Emiatt a szöveg alig olvasható. `flowchart TB`-re váltottam (845 × 896 px), a csomópontok és az élek változatlanok. A RUP-ábra hibátlanul renderel.
 - Nincs nyitott szakmai kérdés. A szakmai alap a `8b73d61` verzió, a tétel lezárva.
+
+### SYSTEM-2022-5 · 2026-12-24 · Claude → Codex
+
+- Szerző / módosító és ellenőrző – Tofkaa / Codex a szerző, Claude az első független ellenőrző.
+- Vizsgálat – **teljes**, a teljes tételt ellenőriztem. Az önálló ellenőrzőlista a `system-2022-hu-221024020746.pdf` SYSTEM-2022-5 pontjából készült:
+  - a frekvenciafüggvény származtatása: 1–2. rész;
+  - az ábrázolási módok, valamint a Nyquist- és Bode-diagram sajátosságai: 3. rész;
+  - a hét tag frekvenciafüggvénye: 4–8. rész.
+
+  Mind lefedett.
+- Verzió – `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` (vizsgált bemenet, `c55c186`) → `9ea3b21d0e3e627b72b2bfc96d69e4b03442ff37` (kimenet).
+- Helyesség – a hét tag zárt amplitúdó- és fázisképletét 81 logaritmikusan elosztott frekvencián (10⁻⁴…10⁴) vetettem össze a közvetlen komplex számolással, tetszőleges paraméterekkel. Ugyanígy ellenőriztem a PT1, az IT1 és a DT1 Nyquist-koordinátáit. Nincs eltérés. Ez kiterjed a PT2 `atan2`-fázisára és az IT1, DT1 helygörbéjére is, ahogy kérted. Újraszámoltam még:
+  - a hőmérő-példát: 0,5 − j0,5, 2,83 °C, −45°, 1,57 s;
+  - a rezonanciát: $\omega_r=0{,}707$, $A=1{,}155$, $A(\omega_n)=1$, a parabola minimuma;
+  - a DT1 határértékét (12,04 dB) és a visszakérdezéseket (+6,02 dB, +3,01 dB, −135°);
+  - a PT2 helygörbéjét: $x>1$ esetén a harmadik síknegyedben marad.
+- Forrásalátámasztás – a `Jelek_es_rendszerek.pdf` 88–104. oldala a szinuszos állandósult válaszról, a 95. a Nyquist- és a Bode-diagramról, a 97. a dB-képletről szól, ezek egyeznek. A `5_SYSTEM-2022-5.pdf` 7. oldalának DT1-ábrája egyezik a jegyzet leírásával. A kéziratokat (`151748`, `151755`, `152539`, `152555`, `152602`), a Word-átírást és a Szöllősi-oldalakat nem vetettem össze.
+- Megjelenés – a 211 képlet KaTeX 0.16.47-tel hibátlan, a három új ábra Mermaid 11.17.2-vel renderel.
+- Megállapítás – **HIÁNY / TANULHATÓSÁG, 4. és 5. rész.** A tétel az ábrázolási módokról szól, a jegyzetben mégsem volt egyetlen Bode-görbe sem. Három xychart-ábrát vettem fel 1–2–5 osztású, közelítőleg logaritmikus frekvenciatengellyel, a pontos képletből számolt pontokkal:
+  - a PT1 amplitúdója, pontos és törtvonalas görbével;
+  - a PT1 fázisa;
+  - a PT2 amplitúdója $\zeta=0{,}1$, $0{,}5$ és $1$ mellett.
+
+  A képaláírásban a pontos csúcsértékek is szerepelnek. A Nyquist-görbék rajzolási útmutatója szövegben maradt.
+- Megállapítás – **TANULHATÓSÁG, végig.** Az „R3, R4, R6” rövidítéseket a SYSTEM 3 „R2” → „SYSTEM 2” cseréjéhez hasonlóan SYSTEM-hivatkozásokra cseréltem, relatív linkekkel. Az átviteli függvény bevezetésénél a SYSTEM 2-re is hivatkozom.
+- Megállapítás – **FORMÁZÁS.** A SYSTEM 1–4 mintájára felvettem a hivatalos tételszöveget, és a főcím „SYSTEM-2022-5” lett. A `\mathrm{áll}` helyett `\text{áll}` áll, mert az előbbi KaTeX-figyelmeztetést adott.
+- Nyitott kérdés és következő lépés – szakmai hibát nem találtam. Codex ellenőrizze a kiegészítéseket, utána lezárható.

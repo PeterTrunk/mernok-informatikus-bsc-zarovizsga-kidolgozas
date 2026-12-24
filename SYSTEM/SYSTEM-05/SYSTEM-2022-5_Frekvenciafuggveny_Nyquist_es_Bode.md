@@ -1,4 +1,7 @@
-# SYSTEM 5 – Rendszervizsgálat frekvenciatartományban
+# SYSTEM-2022-5 – Rendszervizsgálat frekvenciatartományban
+
+> **Hivatalos tétel**
+> Rendszervizsgálat frekvenciatartományban. Frekvenciafüggvény (átviteli karakterisztika) származtatása és ábrázolási módjai. A Nyquist- és Bode-diagram sajátosságai. Tipikus dinamikus tagok (Nullad-, első- és másodrendű tag, tiszta integráló és egytárolós integráló tag, tiszta deriváló és közelítő deriváló tag) frekvenciafüggvényei.
 
 > **Mit kérdezünk a rendszertől?** Ha egyre gyorsabban változtatjuk a bemenetet, mekkora lesz a kimenet kilengése, és mennyivel jár előrébb vagy hátrébb a bemenethez képest?
 
@@ -12,14 +15,14 @@ Folytonos idejű, lineáris, időinvariáns, egybemenetű és egykimenetű rends
 
 $$
 u(t)=U\cos(\omega t+\alpha),\qquad
-y_{\mathrm{áll}}(t)=Y\cos(\omega t+\beta).
+y_{\text{áll}}(t)=Y\cos(\omega t+\beta).
 $$
 
 - $U>0$ és $Y$ a bemeneti és kimeneti amplitúdó. A hőmérőnél a középértéktől mért kilengést nézzük.
 - $f$ a másodpercenkénti periódusok száma Hz-ben, $\omega=2\pi f$ a körfrekvencia rad/s-ban. Az $\alpha$ és $\beta$ a két kezdőfázis.
 - A komplex csúcsérték egyetlen számban tárolja az amplitúdót és a kezdőfázist. A bemeneté $\hat U=Ue^{j\alpha}$, a kimeneté $\hat Y=Ye^{j\beta}$, ahol $j^2=-1$.
 
-A **frekvenciafüggvény** vagy **átviteli karakterisztika** az állandósult kimenet és a bemenet komplex csúcsértékének hányadosa a körfrekvencia függvényében. A tankönyv $W$, itt az R4-hez igazodva $G$ betűvel jelöli.
+A **frekvenciafüggvény** vagy **átviteli karakterisztika** az állandósult kimenet és a bemenet komplex csúcsértékének hányadosa a körfrekvencia függvényében. A tankönyv $W$, itt a [SYSTEM 4](../SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) jelöléséhez igazodva $G$ betűvel jelöli.
 
 $$
 G(j\omega)=\frac{\hat Y}{\hat U}
@@ -33,7 +36,7 @@ Osztáskor a hosszakat osztjuk, a szögeket kivonjuk. Így $A=|G|=Y/U$ az amplit
 
 ## 2. Miért helyettesíthetünk az s helyére jω-t?
 
-Az R4-ben az átviteli függvényt zérus kezdeti feltételek mellett a kimenet és bemenet Laplace-transzformáltjának hányadosaként írtuk fel. Most azt keressük, hogyan hat a rendszer egyetlen harmonikus összetevőre.
+A [SYSTEM 2](../SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) és a [SYSTEM 4](../SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) az átviteli függvényt zérus kezdeti feltételek mellett a kimenet és bemenet Laplace-transzformáltjának hányadosaként írta fel. Most azt keressük, hogyan hat a rendszer egyetlen harmonikus összetevőre.
 
 ### A levezetés egy elsőrendű tagon
 
@@ -54,13 +57,13 @@ $$
 G(j\omega)=\frac{\hat Y}{\hat U}=\frac K{1+j\omega T}.
 $$
 
-3. **Összevetjük az R4-gyel.** Ott $G(s)=K/(1+Ts)$ szerepelt. Ugyanezt kaptuk az $s=j\omega$ helyettesítéssel. A komplex frekvencia $s=\sigma+j\omega$ valós része most nulla, mert a vizsgáló szinusz amplitúdója időben állandó.
+3. **Összevetjük a SYSTEM 4-gyel.** Ott $G(s)=K/(1+Ts)$ szerepelt. Ugyanezt kaptuk az $s=j\omega$ helyettesítéssel. A komplex frekvencia $s=\sigma+j\omega$ valós része most nulla, mert a vizsgáló szinusz amplitúdója időben állandó.
 
 Általánosan, ha $G(s)=B(s)/D(s)$, akkor a rendszeregyenlet deriváltjai helyére a megfelelő hatványok kerülnek. Például a második derivált szorzója $(j\omega)^2=-\omega^2$. Ezért $G(j\omega)=B(j\omega)/D(j\omega)$, ahol a nevező nem nulla.
 
 ### Mikor mérhető így az eredmény?
 
-Stabil, kauzális rendszer abszolút integrálható $g(t)$ súlyfüggvényénél a frekvenciafüggvény a súlyfüggvény Fourier-transzformáltja is. Az R3 Laplace-integráljából a csillapító tényező ekkor elhagyható.
+Stabil, kauzális rendszer abszolút integrálható $g(t)$ súlyfüggvényénél a frekvenciafüggvény a súlyfüggvény Fourier-transzformáltja is. A [SYSTEM 3](../SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) Laplace-integráljából a csillapító tényező ekkor elhagyható.
 
 $$
 G(j\omega)=\int_0^\infty g(t)e^{-j\omega t}\,dt.
@@ -98,7 +101,7 @@ $$
 | A pont az egységkör belsejében van, de nem az origóban | Az amplitúdószint negatív. |
 | A pont a negatív valós féltengelyen van | A fázis $-180^\circ$ teljes fordulat erejéig. |
 
-**Soros kapcsoláskor** az átviteli függvények szorzódnak. A logaritmus miatt a dB-értékek összeadódnak, ahogy a fázisok is. Ezért lehet az összetett Bode-görbét egyszerű tagokból felépíteni. A stabilitási kritériumok részletes tárgyalása az R6-hoz tartozik.
+**Soros kapcsoláskor** az átviteli függvények szorzódnak. A logaritmus miatt a dB-értékek összeadódnak, ahogy a fázisok is. Ezért lehet az összetett Bode-görbét egyszerű tagokból felépíteni. A stabilitási kritériumok részletes tárgyalása a SYSTEM 6-hoz tartozik.
 
 ## 4. Nullad- és elsőrendű tag – rajzoljuk fel együtt
 
@@ -159,6 +162,39 @@ A csúcs késése $\Delta t=-\varphi/\omega=(\pi/4)/0{,}5\approx1{,}57$ s. A ké
 
 > **Rajzoláskor** a vízszintes és a lejtő közelítő egyenest a töréspontnál kösd össze. A pontos amplitúdógörbét ott 3 dB-lel lejjebb vezesd. A fázis átmenetét közelítőleg $0{,}1/T$ és $10/T$ közé rajzolhatod.
 
+**Így néz ki a PT1 Bode-diagramja.** A vízszintes tengely az $x=\omega T$ értékeit 1–2–5 osztással mutatja, ez közelítőleg logaritmikus beosztás. A pontok a pontos képletből számolt értékek, köztük egyenes szakaszok.
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#1f6fb4, #9e9e9e"
+---
+xychart-beta
+    title "PT1, K = 1: amplitúdó (kék: pontos, szürke: törtvonalas)"
+    x-axis "x = ωT, dekádos beosztás" ["0,01", "0,02", "0,05", "0,1", "0,2", "0,5", "1", "2", "5", "10", "20", "50", "100"]
+    y-axis "L [dB]" -40 --> 5
+    line [0.0, 0.0, 0.0, 0.0, -0.2, -1.0, -3.0, -7.0, -14.1, -20.0, -26.0, -34.0, -40.0]
+    line [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -6.0, -14.0, -20.0, -26.0, -34.0, -40.0]
+```
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#c0392b"
+---
+xychart-beta
+    title "PT1: fázis"
+    x-axis "x = ωT, dekádos beosztás" ["0,01", "0,02", "0,05", "0,1", "0,2", "0,5", "1", "2", "5", "10", "20", "50", "100"]
+    y-axis "φ [fok]" -90 --> 0
+    line [-0.6, -1.1, -2.9, -5.7, -11.3, -26.6, -45.0, -63.4, -78.7, -84.3, -87.1, -88.9, -89.4]
+```
+
+*A töréspontban ($x=1$) a pontos görbe 3 dB-lel a törtvonal alatt van, a fázis éppen $-45^\circ$. Egy dekáddal feljebb a két amplitúdógörbe már szinte egybeesik.*
+
 ## 5. Másodrendű arányos tag (PT2)
 
 A zérus nélküli alapalakban $\omega_n=1/T$ a csillapítatlan sajátkörfrekvencia, $\zeta>0$ a csillapítási tényező. Más jelöléssel ez $\xi$. Most $x=\omega/\omega_n=\omega T$.
@@ -188,7 +224,25 @@ $$
 0<\zeta<1/\sqrt2,\qquad \omega_r=\omega_n\sqrt{1-2\zeta^2}.
 $$
 
-Például $K=1$, $T=1$ s, $\zeta=0{,}5$ mellett a csúcs $0{,}707$ rad/s-nál van, $A\approx1{,}155$. Az $\omega_n=1$ rad/s pontban már csak $A=1$. Az R4 szerinti lengő ugrásválaszhoz elég $\zeta<1$ pozitív csillapítás mellett. Ezért $\zeta=0{,}8$ esetén lehet túllövés rezonanciacsúcs nélkül.
+Például $K=1$, $T=1$ s, $\zeta=0{,}5$ mellett a csúcs $0{,}707$ rad/s-nál van, $A\approx1{,}155$. Az $\omega_n=1$ rad/s pontban már csak $A=1$. A SYSTEM 4 szerinti lengő ugrásválaszhoz elég $\zeta<1$ pozitív csillapítás mellett. Ezért $\zeta=0{,}8$ esetén lehet túllövés rezonanciacsúcs nélkül.
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#c0392b, #1f6fb4, #1e8449"
+---
+xychart-beta
+    title "PT2, K = 1: amplitúdó (piros ζ = 0,1, kék ζ = 0,5, zöld ζ = 1)"
+    x-axis "x = ω/ωn, dekádos beosztás" ["0,01", "0,02", "0,05", "0,1", "0,2", "0,5", "1", "2", "5", "10", "20", "50", "100"]
+    y-axis "L [dB]" -80 --> 20
+    line [0.0, 0.0, 0.0, 0.1, 0.3, 2.4, 14.0, -9.6, -27.6, -39.9, -52.0, -68.0, -80.0]
+    line [0.0, 0.0, 0.0, 0.0, 0.2, 0.9, 0.0, -11.1, -27.8, -40.0, -52.0, -68.0, -80.0]
+    line [0.0, 0.0, 0.0, -0.1, -0.3, -1.9, -6.0, -14.0, -28.3, -40.1, -52.1, -68.0, -80.0]
+```
+
+*A csillapítás hatása az amplitúdógörbén, ugyanazokon az 1–2–5 osztású pontokon. A $\zeta=0{,}1$ csúcsa közel $x=1$-nél kb. 14 dB. A $\zeta=0{,}5$ valódi csúcsa ($x\approx0{,}71$, kb. 1,2 dB) két mintapont közé esik. A $\zeta=1$ görbe a töréspontban $-6$ dB-en halad, és nincs csúcsa. Nagy frekvencián mindhárom $-40$ dB/dekád meredekséggel esik.*
 
 **Határeset.** Ha $\zeta=0$ és $\omega=\omega_n$, akkor a nevező mindkét része nulla. Ilyenkor a rezonáns gerjesztésre a kilengés idővel nő, véges állandósult amplitúdót nem rendelhetünk hozzá.
 
@@ -319,4 +373,4 @@ A PT2 sor a két szélső meredekséget mutatja. Két különböző valós pólu
 
 > **A DT1 ábrájának olvasása.** A `5_SYSTEM-2022-5.pdf` 7. oldalán a felső görbe az amplitúdószintet mutatja. Ez emelkedik, majd közel vízszintes lesz. Az alsó görbén a fázissietés csökken 90°-ról 0° felé. A két görbe függőleges tengelyén más a mértékegység.
 
-**Kapcsolat a korábbi tételekkel.** Az R3-ból a Fourier- és Laplace-transzformáció kapcsolata, az R4-ből a hét $G(s)$ alapalak szükséges. A hőmérős számpélda és a visszakérdezések ezek gyakorlására szolgálnak.
+**Kapcsolat a korábbi tételekkel.** A [SYSTEM 3](../SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) tételből a Fourier- és Laplace-transzformáció kapcsolata, a [SYSTEM 4](../SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) tételből a hét $G(s)$ alapalak szükséges. A hőmérős számpélda és a visszakérdezések ezek gyakorlására szolgálnak.
