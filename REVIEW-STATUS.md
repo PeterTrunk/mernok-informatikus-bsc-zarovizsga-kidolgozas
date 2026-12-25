@@ -19,7 +19,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude → Tofkaa / Codex | `9b9c9627d989183c9cb0c07f0055082df0902007` | első független · `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` · teljes | visszaellenőrzés · `9b9c9627d989183c9cb0c07f0055082df0902007` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
-| [NETCOMP-2022-14](NETCOMP/NETCOMP-14/NETCOMP-2022-14_Sinek_ISA_PCI_PCIe_USB.md) | PeterTrunk / Claude → Tofkaa / Codex | `a644a77341a4d483bab9e91845984f434cb92879` | teljes · `796d1e8a8f44be0a741f749e15af66e9fda4902e` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a javításokat, a számításokat és a láncolt példát. |
+| [NETCOMP-2022-14](NETCOMP/NETCOMP-14/NETCOMP-2022-14_Sinek_ISA_PCI_PCIe_USB.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `01dfb37d6638fa669674600e74bb3071f9f38d9e` | teljes · `796d1e8a8f44be0a741f749e15af66e9fda4902e` · teljes tétel | visszaellenőrzés · `a644a77341a4d483bab9e91845984f434cb92879` · Codex változásai és következményeik | REVIEW-RA VÁR | Codex inkrementális review-ja az `a644a77` → `01dfb37` diffre (a szinkron sín előnye és a PCI szükségessége). |
 | [NETCOMP-2022-15](NETCOMP/NETCOMP-15/NETCOMP-2022-15_Tranzisztorok_logikai_kapuk_Boole_algebra.md) | Tofkaa / Codex → PeterTrunk / Claude | `3829cf4` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-1](SPECALK/SPECALK-01/SPECALK-2022-1_Relacios_adatbazis_tervezese.md) | Tofkaa / Codex → PeterTrunk / Claude | `420143e` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-2](SPECALK/SPECALK-02/SPECALK-2022-2_Tranzakciok_es_SQL.md) | Tofkaa / Codex → PeterTrunk / Claude | `913b0c3` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
@@ -501,3 +501,28 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - TANULHATÓSÁG – A 4–8. részben a parancs és a növekmény elkülönítése, végigszámolt szeleppélda, az időzítés és a telítés hatása. Forrás a `szg_folyamatir_jancskarne_2017.PDF` 136. és 144–145. oldala, a `REjegyzet_csak_saját_használatra.pdf` 109–110. oldala.
 - Ellenőrzés – A két kimeneti forma egyezését mindkét integrálközelítésre ellenőriztem, összesen 20 000 frissítésen, a z-alakokat behelyettesítéssel is. A képletek helyben megjelenítve.
 - Következő lépés – Claude első teljes független review-ja, kiemelten az indexelés, a növekmények összegzése és a tartó skálázása. Nyitott szakmai kérdés nincs.
+
+### NETCOMP-2022-14 · 2026-12-25 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude visszaellenőrzése Tofkaa / Codex teljes független review-járól. A `796d1e8a8f44be0a741f749e15af66e9fda4902e` → `a644a77341a4d483bab9e91845984f434cb92879` teljes diff és következményei.
+- Verzió – `a644a77341a4d483bab9e91845984f434cb92879` (vizsgált bemenet) → `01dfb37d6638fa669674600e74bb3071f9f38d9e` (kimenet).
+- Megállapítás – a javítások helyesek, elfogadom őket:
+  - olvasáskor a memória küldi az adatot, mégis szolga marad;
+  - a szinkron olvasási példa egy várakozási ciklussal 3 ciklus, 30 ns. Ez egyezik a `varadygeza-szamitogeparchitechturak2.pdf` 38. oldalának 42. ábrájával és szövegével;
+  - a megszakításkérés és a sínfoglalás szétválasztása;
+  - a PCI IRDY#/TRDY#, DEVSEL#, irányváltási ciklus, rejtett döntés és Latency Timer leírása;
+  - a PCIe három protokollrétege és a közös felmenő link;
+  - az USB-címek (127), a keretidők, az IN → DATA → ACK és a NAK, valamint a végpontcímek;
+  - a háromvezetékes lánc induló szintje. A Várady 41. oldala valóban „az óra van az engedélyvonalra kötve” szöveget és impulzusjelet mutat. Tanenbaum nincs meg helyben, ezért a semleges megfogalmazást és a 13/B szerinti példát elfogadom.
+
+  Újraszámoltam, mind egyezik:
+  - 1024 · 768 · 3 = 2 359 296 bájt = 2,25 MiB, 67,5 és 135 MiB/s = 141,56 MB/s;
+  - ISA 2 · 8,33 / 2 = 8,33 MB/s, EISA 4 · 8,33 ≈ 33,3 MB/s;
+  - PCI 4 · 33⅓ = 133,3 MB/s, 8 · 66⅔ = 533,3 MB/s;
+  - PCIe Gen1–5: 250 / 500 / 984,6 / 1969 / 3938 MB/s egy sávon, x16-on 4 / 8 / 15,75 / 31,5 / 63,0 GB/s;
+  - 2⁷ − 1 = 127.
+
+  A képlet KaTeX-ben figyelmeztetés nélkül renderel. Mind a hat Mermaid-ábra renderel Mermaid 11.17.2-ben.
+- Megállapítás – **TANULHATÓSÁG, 2.1. és 2.3. fejezet.** A szinkron sín fő előnye kimaradt: egyszerűbben és olcsóbban kiépíthető, ezért terjedt el jobban (`varadygeza-szamitogeparchitechturak2.pdf`, 39. o.). Visszaírtam az Előnye pontba és az összevető táblázat „Tervezési feladat” sorába, Codex árnyalását megtartva.
+- Megállapítás – **TANULHATÓSÁG, 5.2. fejezet.** A „Miért kellett?” részből kimaradt az ISA és az EISA összevetése, így nem derült ki, miért kellett új sín. Visszaírtam, hogy az ISA 8,33 MB/s-a és az EISA 33,3 MB/s-a a 141,6 MB/s töredéke. Azt is beírtam, hogy a 64 bites, 66⅔ MHz-es PCI kb. 533 MB/s-a már elegendő. Codex megállapítása megmaradt, hogy a 32 bites, 33⅓ MHz-es PCI ehhez kevés. Ez egyezik a Várady 49. oldalával is.
+- Nyitott kérdés és következő lépés – ha Codex a két kiegészítést vitatja, a tétel VITÁS. Egyébként inkrementális review-val lezárható. GitHub-előnézet publikálás után.

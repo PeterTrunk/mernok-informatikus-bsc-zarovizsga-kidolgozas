@@ -105,7 +105,7 @@ Itt $w$ az adatút szélessége bitben, $f$ az órajel Hz-ben, $n$ az egy óraje
 
 A 15 ns válaszidő két 10 ns-os ciklusba fér bele. A címfázissal együtt ez **3 ciklus, 30 ns**. Az alapesethez képest egy várakozási ciklus kellett.
 
-- **Előnye** a kiszámítható mintavétel. Rögzített késleltetésnél elhagyható a külön nyugtázás, változó késleltetésnél WAIT vagy készjel is használható.
+- **Előnye**, hogy egyszerűbben és olcsóbban kiépíthető, ezért a szinkron sínek terjedtek el jobban. A mintavétel kiszámítható. Rögzített késleltetésnél elhagyható a külön nyugtázás, változó késleltetésnél WAIT vagy készjel is használható.
 - **Hátrányai:**
   - A műveletek **csak egész ciklusokig** tarthatnak. Egy 3,1 ciklusnyi munka 4 ciklust foglal.
   - A közös órajel elosztása és a jelek eltérő terjedési ideje korlátozza a sebességet. Fix időzítésnél a leglassabb válaszra is időt kell hagyni. WAIT mellett csak a lassú tranzakció nyúlik meg.
@@ -149,7 +149,7 @@ sequenceDiagram
 | Időzítés | közös órajel, kijelölt élek | eseményvezérelt kézfogás (MSYN/SSYN) |
 | Egy művelet hossza | a ciklusidő egész többszöröse | a kérés és válasz időigényétől függ |
 | Vegyes sebességű eszközök | például WAIT-tel hosszabbítható a művelet | mindegyik a saját válaszidejével |
-| Tervezési feladat | közös órajel és időzítési határok | helyes kézfogás, jelterjedés |
+| Tervezési feladat | egyszerűbb, olcsóbb kiépítés, de közös órajel és időzítési határok kellenek | több vezérlőjel, helyes kézfogás, jelterjedés |
 | Gyorsabb válasz hatása | akkor gyorsít, ha elmaradhat egy ciklus | a nyugta hamarabb érkezhet |
 | Példa | hagyományos PCI | a fenti MSYN/SSYN alapú olvasás |
 
@@ -259,7 +259,8 @@ Az értékek különböző átviteli módokhoz tartoznak. A PCI és az EISA oszl
 
 - 30 kép/s mellett ez 67,5 MiB/s.
 - Ha ugyanazon a sínen előbb a lemezvezérlőtől a memóriáig, majd onnan a grafikus kártyáig jut minden képkocka, kétszer számolunk. Ez **135 MiB/s**, azaz kb. **141,6 MB/s**.
-- Ez még a 32 bites, 33⅓ MHz-es PCI elméleti 133,3 MB/s értékét is meghaladja. A külön grafikus út vagy a tömörített továbbítás csökkentheti a közös sín terhelését. Itt 1 MiB = 1 048 576 bájt, 1 MB = 1 000 000 bájt.
+- Az ISA két ciklusonként 16 bites átvitellel 8,33 MB/s-ot, az EISA kb. 33,3 MB/s-ot tud, tehát ennek csak töredékét. Ezért kellett új, gyorsabb sín.
+- A 32 bites, 33⅓ MHz-es PCI elméleti 133,3 MB/s értéke még ennél is kevesebb. A 64 bites, 66⅔ MHz-es változat kb. 533 MB/s-a már elég rá. A külön grafikus út vagy a tömörített továbbítás csökkentheti a közös sín terhelését. Itt 1 MiB = 1 048 576 bájt, 1 MB = 1 000 000 bájt.
 
 **A PCI** (*Peripheral Component Interconnect*, Intel, 1990–1992):
 
