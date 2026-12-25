@@ -8,7 +8,7 @@
 
 A szoba még 2 °C-kal hidegebb a kívántnál. Ha öt perce ugyanekkora a hiba, érdemes több hőt bevinni. Ha viszont a hiba két másodperc alatt esett 5 °C-ról 2 °C-ra, már célszerű lehet visszavenni a fűtést. Azonos pillanatnyi hibára más parancsot indokol a múltbeli eltérés és a változás sebessége.
 
-**Az R7-ben a teljes kört vizsgáltuk.** Itt először magát a szabályozót jellemezzük. Bemenete az $e(t)$ hibajel, kimenete az $u(t)$ végrehajtójel. A szakasz $P(s)$, a szabályozó $C(s)$. Nulla kezdeti feltételekkel, egységnyi negatív visszacsatolásnál
+**A [SYSTEM 7](../SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) tételben a teljes kört vizsgáltuk.** Itt először magát a szabályozót jellemezzük. Bemenete az $e(t)$ hibajel, kimenete az $u(t)$ végrehajtójel. A szakasz $P(s)$, a szabályozó $C(s)$. Nulla kezdeti feltételekkel, egységnyi negatív visszacsatolásnál
 
 $$
 C(s)=\frac{U(s)}{E(s)},\qquad G_0(s)=C(s)P(s),\qquad
@@ -96,6 +96,7 @@ $$
 
 - Ha $\omega T_I\ll1$, az integrátor dominál. Az amplitúdó közel $K_P/(\omega T_I)$, a meredekség −20 dB/dekád, a fázis közel $-90^\circ$.
 - Ha $\omega T_I\gg1$, a P-ág dominál. Az amplitúdó $K_P$-hez, a fázis nullához tart.
+- A negatív fázis a hurokban a fázistartalékot csökkenti ([SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md)). Ezért az I-ág, bár megszünteti a maradó hibát, ronthatja a stabilitást.
 
 ### PD – a gyors változásokat emeli ki
 
@@ -107,8 +108,18 @@ $$
 
 - Ha $\omega T_D\ll1$, a P-ág dominál. Az amplitúdó közel $K_P$, a fázis közel nulla.
 - Ha $\omega T_D\gg1$, a D-ág dominál. Az amplitúdó közel $K_P\omega T_D$, a meredekség +20 dB/dekád, a fázis $+90^\circ$-hoz tart.
+- A pozitív fázis, a **fázissietés**, a hurokban növelheti a fázistartalékot. Ezért javíthatja a D-ág a csillapítást.
 
 > **Két biztos pont a rajzhoz.** A PI töréspontja $1/T_I$, a PD-é $1/T_D$. Ott a két ág azonos nagyságú és egymásra merőleges a komplex síkon. Az eredő mindkét esetben $K_P\sqrt2$, vagyis 3,01 dB-lel a P-szint felett van. A fázis rendre $-45^\circ$ és $+45^\circ$.
+
+**A Nyquist-diagramon** mind a négy szabályozó valós része $K_P$, csak a képzetes rész változik a frekvenciával.
+
+| Típus | Görbe a komplex síkon |
+|---|---|
+| P | Egyetlen pont a $K_P$ helyen |
+| PI | A $\mathrm{Re}=K_P$ függőleges félegyenes alsó fele. $\omega\to0$ esetén $-j\infty$ felől indul, és felfelé haladva a $K_P$ ponthoz tart. |
+| PD | Ugyanez a félegyenes a $K_P$ ponttól felfelé |
+| PID | A teljes $\mathrm{Re}=K_P$ egyenes alulról felfelé. A valós tengelyt $\omega_0=1/\sqrt{T_IT_D}$-nél metszi. |
 
 ## 4. PID – hol oltja ki egymást az I és a D?
 
@@ -168,6 +179,40 @@ $$
 - **Nagy frekvencián** a számlálóban és a nevezőben is $s$ dominál. A D-ág erősítése $K_D/T_f$-hez tart. Az egész szűrt PID-é $K_P+K_D/T_f$, mert az I-ág hozzájárulása eltűnik.
 - **Következmény.** A szűrés korlátozza az erősítést, de csökkenti a nagyfrekvenciás fázissietést is. A szűrővel együtt kell ellenőrizni a stabilitási tartalékokat.
 
+**Ábra a példára.** $K_P=2$, $T_I=10$ s, $T_D=0{,}1$ s, a szűrt változatnál $T_f=0{,}01$ s. A szomszédos frekvenciák aránya $\sqrt{10}\approx3{,}16$, vagyis két pont jut egy dekádra. Kék az ideális, szürke a szűrt PID.
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#1f6fb4, #9e9e9e"
+---
+xychart-beta
+    title "PID amplitúdóviszony"
+    x-axis "Körfrekvencia (rad/s)" ["0,01", "0,032", "0,1", "0,32", "1", "3,2", "10", "32", "100", "320", "1000"]
+    y-axis "Szint (dB)" 0 --> 50
+    line [26.1, 16.4, 9.0, 6.4, 6.0, 6.4, 9.0, 16.4, 26.1, 36.0, 46.0]
+    line [26.1, 16.4, 9.0, 6.4, 6.0, 6.4, 9.4, 16.8, 23.9, 26.4, 26.8]
+```
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#1f6fb4, #9e9e9e"
+---
+xychart-beta
+    title "PID fázis"
+    x-axis "Körfrekvencia (rad/s)" ["0,01", "0,032", "0,1", "0,32", "1", "3,2", "10", "32", "100", "320", "1000"]
+    y-axis "Fázis (fok)" -90 --> 90
+    line [-84.3, -72.4, -44.7, -15.9, 0.0, 15.9, 44.7, 72.4, 84.3, 88.2, 89.4]
+    line [-84.3, -72.4, -44.7, -15.9, 0.0, 15.7, 41.7, 56.4, 39.8, 15.9, 5.2]
+```
+
+Az ideális amplitúdógörbe az 1 rad/s-os minimum körül szimmetrikus. A szűrt görbe $1/T_f=100$ rad/s fölött a $20\log_{10}22\approx26{,}8$ dB-es szint felé tart. Fázisa kb. 30 rad/s körül éri el a legnagyobb sietést, utána visszatér nullához.
+
 ### Mi lesz az impulzusból?
 
 Egységugrásra a szűrt D-ág kimenetének transzformáltja $K_D/(1+T_fs)$. Visszatranszformálva, majd a P- és az I-ágat hozzáadva, $t\geq0$ esetén
@@ -209,7 +254,7 @@ Stabil körben az integrátor megfelelő feltételek mellett megszünteti az ál
 
 ## 7. Zárt köri Ziegler–Nichols-módszer
 
-A hangoláshoz itt a **stabilitás határát** használjuk. Azt keressük, milyen arányos erősítésnél alakul ki éppen állandó amplitúdójú lengés, és mennyi annak periódusideje. A módszer a mért körből indul ki, részletes szakaszmodell nélkül is alkalmazható.
+A hangoláshoz itt a **stabilitás határát** használjuk. Azt keressük, milyen arányos erősítésnél alakul ki éppen állandó amplitúdójú lengés, és mennyi annak periódusideje. A módszer a mért körből indul ki, részletes szakaszmodell nélkül is alkalmazható. A régi kidolgozások ezt **Ziegler–Nichols 2. módszerének** nevezik. A kritikus erősítés modellből, például gyökhelygörbéből is meghatározható.
 
 ### Mit mérünk?
 
@@ -226,7 +271,7 @@ A hangoláshoz itt a **stabilitás határát** használjuk. Azt keressük, milye
 
 ### A kézirat szakaszával kiszámolva
 
-Legyen $P(s)=0{,}8/(1+s)^3$. Az R6-ból ismert kritikus pontnál a felnyitott kör értéke $K_{\mathrm{krit}}P(j\omega_{\mathrm{krit}})=-1$. A három egyforma tényező egyenként $-60^\circ$ fázist ad, így összesen $-180^\circ$-ot kapunk.
+Legyen $P(s)=0{,}8/(1+s)^3$. A [SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) tételből ismert kritikus pontnál a felnyitott kör értéke $K_{\mathrm{krit}}P(j\omega_{\mathrm{krit}})=-1$. A három egyforma tényező egyenként $-60^\circ$ fázist ad, így összesen $-180^\circ$-ot kapunk.
 
 $$
 \arctan\omega_{\mathrm{krit}}=60^\circ,\quad
@@ -244,11 +289,11 @@ $$
 
 ## 8. Nyílt köri Ziegler–Nichols-módszer
 
-A szakasz bemenetén hozunk létre ugrást, és a kimenetét figyeljük. A mérés alatt a visszacsatolást felnyitjuk. A klasszikus módszer stabil, új egyensúlyi értékre beálló, közel S alakú válasz esetén használható.
+A szakasz bemenetén hozunk létre ugrást, és a kimenetét figyeljük. A mérés alatt a visszacsatolást felnyitjuk. A klasszikus módszer stabil, új egyensúlyi értékre beálló, aperiodikus, közel S alakú válasz esetén használható. A régi kidolgozásokban ez a **Ziegler–Nichols 1. módszere**.
 
 ### Hogyan lesz a mért görbéből három szám?
 
-Az eredeti szakaszt egytárolós, holtidős modellel közelítjük. Ennek gyakori rövidítése PT1H vagy FOPDT.
+Az eredeti szakaszt egytárolós, holtidős modellel közelítjük. Ennek gyakori rövidítése PT1H, PT1Th vagy FOPDT.
 
 $$
 P(s)\approx\frac{k}{1+T_1s}e^{-\tau s}.
@@ -291,7 +336,7 @@ A $\lambda>0$ a **kívánt zárt köri időállandó**. A célmodell a holtidő 
 
 **Honnan indulj a választással?** Az egyetemi jegyzet gyakori kiindulásként $T_1$ és $3T_1$ közötti $\lambda$-t említ. Jelentős holtidőnél ennél lassabb célmodell is indokolt lehet. Ez hangolási ajánlás, a zárt kör stabilitását külön ellenőrizni kell.
 
-### 1. Fejezzük ki a szabályozót az R7 képletéből
+### 1. Fejezzük ki a szabályozót a SYSTEM 7 képletéből
 
 $$
 G_R=\frac{CP}{1+CP}
@@ -335,7 +380,7 @@ A 8. rész $k=2$, $T_1=10$ s, $\tau=2$ s szakaszára $\lambda=10$ s mellett az e
 | Van modell és előírt követési sebesség | Lambda-hangolás | Szakaszparaméterek és kívánt $\lambda$ |
 | Van működő kezdőbeállítás | Kézi finomhangolás | Egy paraméter változtatása után azonos feltételek mellett újramért válasz |
 
-További lehetőség a frekvenciatartománybeli tervezés, amikor például az R6-ban megismert fázistartalékot írjuk elő. Optimalizáláskor egy kiválasztott hibamértéket csökkentünk. Az $\int_0^\infty e^2(t)\,dt$ például a nagy eltéréseket erősen bünteti, ha az integrál véges.
+További lehetőség a frekvenciatartománybeli tervezés, amikor például a [SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) tételben megismert fázistartalékot írjuk elő. Optimalizáláskor egy kiválasztott hibamértéket csökkentünk. Az $\int_0^\infty e^2(t)\,dt$ például a nagy eltéréseket erősen bünteti, ha az integrál véges.
 
 ### Feleletvázlat emlékezetből
 
@@ -352,5 +397,5 @@ További lehetőség a frekvenciatartománybeli tervezés, amikor például az R
 - [Hivatalos tételsor](../../README.md#system), `system-2022-hu-221024020746.pdf`, SYSTEM-2022-8. `Relm_temakorok_2024_vizsga_tetelek.pdf`, 2. o., 8–9. témakör.
 - `REjegyzet_csak_saját_használatra.pdf`, a PDF-néző szerinti 71–75., 105–110., 114–122. és 130–142. o. Kiemelten a 76–78. ábra, a 133. és 136. oldal két hangolási táblázata, valamint a 89. ábra és a 140. oldal PI-sora.
 - `Rendszerelmélet vizsga.docx`, 8. tétel. `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx`, PID a frekvenciatartományban. Kéziratok a görbékhez és a hangoláshoz, `20260605_151035.jpg`, `20260605_151045.jpg`, `20260605_151057.jpg`, `20260605_151104.jpg`.
-- `8_2022.docx`, `8_SYSTEM-2022-8.pdf`, 1–5. o. és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 60–72. o. A PID ugrásválaszában az I-ág rámpája is szerepel.
+- `8_2022.docx`, `8_SYSTEM-2022-8.pdf`, 1–5. o. (a PI tartalékcsökkentő hatása a 2., a két Ziegler–Nichols-módszer számozása a 4–5. oldalon) és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 60–72. o. A PID ugrásválaszában az I-ág rámpája is szerepel.
 - [MathWorks – standard PID és szűrés](https://www.mathworks.com/help/control/ref/pidstd.html), [APMonitor – a holtidős PI-közelítés](https://apmonitor.com/pdc/index.php/Main/ProportionalIntegralControl).

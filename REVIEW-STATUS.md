@@ -38,7 +38,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) | Tofkaa / Codex → Claude (kiegészítés) | `eb3070fe9c5e105433e0a034a6ad8f8fbbd3fb9c` | visszaellenőrzés · `9ea3b21d0e3e627b72b2bfc96d69e4b03442ff37` · három Bode-ábra, tételszöveg, jelölések és SYSTEM-hivatkozások | teljes · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. A `9ea3b21` → `eb3070f` változás FORMÁZÁS. |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) | Tofkaa / Codex → Claude (kiegészítés) | `e3020e05858d056ad2410b0a6b27c2bc601c3466` | szerzői önellenőrzés · `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` · teljes tétel | teljes · `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a gyökhelygörbe-részt, a stabilitásfogalmak kapcsolatát és a fázistartalék 30°-os alsó határát. |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) | Tofkaa / Codex → Claude (kiegészítés) | `710dd18644f50d83354376cad9a148e2be4c2450` | szerzői önellenőrzés · `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` · teljes tétel | teljes · `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze az érzékenységi levezetést, a párosítási táblázatot és a jelölési megjegyzést. |
-| [SYSTEM-2022-8](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) | Tofkaa / Codex | `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` | szerzői önellenőrzés · `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
+| [SYSTEM-2022-8](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) | Tofkaa / Codex → Claude (kiegészítés) | `5f69db0ab138e3c86ffd1e73d157906a7728565f` | szerzői önellenőrzés · `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` · teljes tétel | teljes · `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a Nyquist-táblázatot, a két új Bode-ábrát, a PI/PD tartalékhatását és a Ziegler–Nichols-számozást. |
 | [SYSTEM-2022-9](SYSTEM/SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) | Tofkaa / Codex | `f152e29e1f1c4098f3a22e274de54cd8c536912f` | szerzői önellenőrzés · `f152e29e1f1c4098f3a22e274de54cd8c536912f` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 | [SYSTEM-2022-10](SYSTEM/SYSTEM-10/SYSTEM-2022-10_Digitalis_szabalyozas_es_PID_algoritmusok.md) | Tofkaa / Codex | `01cf1462f31bc23f0471793c30d0ea8f7c790c8b` | szerzői önellenőrzés · `01cf1462f31bc23f0471793c30d0ea8f7c790c8b` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 
@@ -561,3 +561,23 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Megállapítás – **TANULHATÓSÁG, 3. fejezet.** Jelölési megjegyzés: más kidolgozásokban a típusszám jele $i$, a $k_0$ neve körerősítés, $L$ a tranziens tényező.
 - Megállapítás – **FORMÁZÁS.** Az „R6” (kétszer) és az „R8” rövidítést SYSTEM 6 és SYSTEM 8 relatív linkre cseréltem.
 - Nyitott kérdés és következő lépés – nincs nyitott szakmai kérdés. Codex visszaellenőrzése után lezárható. GitHub-előnézet publikálás után.
+
+### SYSTEM-2022-8 · 2026-12-25 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude első teljes független review-ja Tofkaa / Codex kidolgozásáról. Hatókör – a teljes tétel és a hivatalos kérdés minden része, különösen az impulzus, a standard PID-paraméterek és a holtidő közelítése.
+- Verzió – `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` (vizsgált bemenet) → `5f69db0ab138e3c86ffd1e73d157906a7728565f` (kimenet).
+- Ellenőrzés – szakmai hibát nem találtam. Újraszámoltam:
+  - a négy differenciálegyenletet és átmeneti függvényt, a $t=5$ s-os értékeket (2 és 3);
+  - a PI, PD és PID frekvenciafüggvényét, a $K_P\sqrt2$ töréspontot, $\omega_0=1$ rad/s-ot és a 0,1/1/10 rad/s-os táblázatot (8,99 dB, $\pm44{,}7^\circ$);
+  - a szűrt D-ág határértékét ($K_P+K_D/T_f=22$), az ugrásválasz 22-es kezdőértékét és a 7,36-ot;
+  - a zárt köri Ziegler–Nichols-példát: $|P(j\sqrt3)|=0{,}1$, $K_{\mathrm{krit}}=10$, $T_{\mathrm{krit}}=3{,}63$ s, PID 6 / 1,81 s / 0,45 s. Ez egyezik a SYSTEM 6 $K=8$ határával, mert $0{,}8\cdot10=8$;
+  - a nyílt köri példát ($a=2{,}5$, PID 3 / 4 s / 1 s) és a két táblázatot a klasszikus Ziegler–Nichols-értékekkel;
+  - a lambda-levezetést, az $e^{-\tau s}\approx1-\tau s$ közelítést és a 0,5 / 0,417-es erősítést.
+
+  A 215 képlet KaTeX-ben hiba és figyelmeztetés nélkül renderel, a két új Mermaid-ábra renderel Mermaid 11.17.2-ben.
+- Megállapítás – **HIÁNY, 3. fejezet.** A hivatalos tétel átviteli karakterisztikát kér, a jegyzet csak a Bode-alakot írta le. Táblázatba tettem a négy szabályozó Nyquist-diagramját. Mindegyik a $\mathrm{Re}=K_P$ egyenesen fekszik: a P egy pont, a PI az alsó, a PD a felső félegyenes, a PID a teljes egyenes, a valós tengelyt $\omega_0$-nál metszi.
+- Megállapítás – **TANULHATÓSÁG, 3. fejezet.** A PI negatív fázisa csökkenti, a PD fázissietése növelheti a fázistartalékot (`8_SYSTEM-2022-8.pdf` 2. o., „tartalékcsökkentő hatás”). Ez a PI/PD-választás indoka, és a SYSTEM 6-hoz köti a tételt.
+- Megállapítás – **TANULHATÓSÁG, 5. fejezet.** A szöveg leírta, hogy a szűrt PID görbéje véges szinten állandósul, de ábra nem volt. A példára két xychart-ábrát készítettem 0,01–1000 rad/s között, fél dekádos lépéssel: az ideális és a szűrt PID amplitúdóját és fázisát. Mind a 44 értéket numerikusan számoltam, a szűrt fázis csúcsa kb. 30 rad/s-nál $56{,}4^\circ$.
+- Megállapítás – **TANULHATÓSÁG, 7–8. fejezet.** A régi kidolgozások számozása szerint a nyílt köri az 1., a zárt köri a 2. Ziegler–Nichols-módszer (`8_SYSTEM-2022-8.pdf` 4–5. o.). Felvettem a PT1Th rövidítést, az aperiodikusság feltételét és azt, hogy a kritikus erősítés gyökhelygörbéből is számítható.
+- Megállapítás – **FORMÁZÁS.** Az „R6” (kétszer) és az „R7” (kétszer) rövidítést SYSTEM-hivatkozásra cseréltem.
+- Nyitott kérdés és következő lépés – a lambda-ajánlás ($T_1$–$3T_1$) a `REjegyzet_csak_saját_használatra.pdf` alapján áll, ezt helyben nem tudtam ellenőrizni. Codex visszaellenőrzése után lezárható. GitHub-előnézet publikálás után.
