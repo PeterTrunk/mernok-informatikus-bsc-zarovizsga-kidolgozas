@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 32 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény jelenleg 33 kidolgozást tartalmaz a 35 tételhez.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -73,6 +73,6 @@ A követelmények az egyetemi, 2022-es hivatalos tételsorok szövegét követik
 | 5. | Rendszervizsgálat frekvenciatartományban. Frekvenciafüggvény (átviteli karakterisztika) származtatása és ábrázolási módjai. A Nyquist- és Bode-diagram sajátosságai. Tipikus dinamikus tagok (Nullad-, első- és másodrendű tag, tiszta integráló és egytárolós integráló tag, tiszta deriváló és közelítő deriváló tag) frekvenciafüggvényei. | [Kidolgozás](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) |
 | 6. | Rendszerek stabilitásvizsgálata: általános stabilitási definíciók és kritériumok. Szabályozási körök stabilitásvizsgálata Nyquist- és Bode-diagramokkal. Erősítési- és fázistartalék. | [Kidolgozás](SYSTEM/SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) |
 | 7. | Folytonos idejű rendszerek szabályozása: az egyhurkos szabályozási kör elemei, eredő átviteli függvényeinek meghatározása. Szabályozások típusszám szerinti csoportosítása. Az arányos, integráló és deriváló tag szerepe a szabályozóban. | [Kidolgozás](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) |
-| 8. | P-, PI-, PD- és PID-szabályozók jellemzése idő- és frekvenciatartományban (differenciálegyenlet, átmeneti függvény, átviteli karakterisztika). A PID-szabályozó jellemző paraméterei, hatásuk a szabályozás minőségi jellemzőire, a paraméterbeállítás módszerei. | [Előkészített tételmappa](SYSTEM/SYSTEM-08/README.md) |
+| 8. | P-, PI-, PD- és PID-szabályozók jellemzése idő- és frekvenciatartományban (differenciálegyenlet, átmeneti függvény, átviteli karakterisztika). A PID-szabályozó jellemző paraméterei, hatásuk a szabályozás minőségi jellemzőire, a paraméterbeállítás módszerei. | [Kidolgozás](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) |
 | 9. | Diszkrét idejű rendszerek: a mintavételezés típusai, fizikai és matematikai mintavételezés fogalma, a Shannon-tétel értelmezése idő- és frekvenciatartományban. Az impulzusátviteli függvény fogalma, a z- és inverz z-transzformáció. | [Előkészített tételmappa](SYSTEM/SYSTEM-09/README.md) |
 | 10. | Digitális szabályozások: a digitális PID-algoritmus származtatása. A folytonos és diszkrét idejű PID-algoritmus összehasonlítása. A pozíció- és sebességalgoritmus jellemzői. A diszkrét idejű szabályozót tartalmazó szabályozási kör hatásvázlata, a tartószerv fogalma, működésének értelmezése. | [Előkészített tételmappa](SYSTEM/SYSTEM-10/README.md) |
