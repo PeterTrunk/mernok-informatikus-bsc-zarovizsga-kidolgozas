@@ -68,7 +68,17 @@ $$
 | Kimeneti zavar | $G_D=Y/D=1/(1+G_0)=S$ | Mennyit enged át a kör a zavarból? |
 | Mérési zaj | $G_N=Y/N_m=-G_0/(1+G_0)=-T$ | Felfelé téved a mérő, ezért a kör lefelé korrigál. |
 
-$S$ az **érzékenységi függvény**, $T$ a **komplementer érzékenységi függvény**. Összegük $S+T=1$. Tiszta alapjelkövetésnél ezért
+$S$ az **érzékenységi függvény**, $T$ a **komplementer érzékenységi függvény**. Összegük $S+T=1$.
+
+**Miért érzékenység?** Ha a szakasz modellje kicsit megváltozik, például elöregszik a szelep, a zárt kör relatív változása $S$-szerese a szakasz relatív változásának.
+
+$$
+\frac{dT/T}{dP/P}=\frac{dT}{dP}\cdot\frac{P}{T}=\frac{1}{1+CP}=S.
+$$
+
+Ahol a hurokerősítés nagy, ott $S$ kicsi, így a visszacsatolás a zavarokat és a paraméterváltozásokat is csökkenti. Ez a nyílt hatásláncú vezérléssel szemben a szabályozás fő előnye. Az ára, hogy a késleltetések miatt a kör instabillá válhat.
+
+Mivel $S+T=1$, tiszta alapjelkövetésnél
 
 $$
 \frac ER=\frac{R-Y}{R}=1-T=S,\qquad \frac UR=CS.
@@ -78,7 +88,7 @@ $$
 
 ## 3. Mitől függ a szabályozás típusszáma?
 
-A **maradó hiba** az előírt és a tényleges érték különbségének határértéke, ha létezik. Egységnyi, zajmentes visszacsatoláskor ez éppen a hibajel végértéke. Az R6-ban azt vizsgáltuk, lecsengenek-e a saját mozgások. Most feltesszük, hogy a zárt kör stabil, és azt kérdezzük, mennyire pontosan követi az alapjelet.
+A **maradó hiba** az előírt és a tényleges érték különbségének határértéke, ha létezik. Egységnyi, zajmentes visszacsatoláskor ez éppen a hibajel végértéke. A [SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) tételben azt vizsgáltuk, lecsengenek-e a saját mozgások. Most feltesszük, hogy a zárt kör stabil, és azt kérdezzük, mennyire pontosan követi az alapjelet.
 
 ### A felnyitott kört vizsgáld
 
@@ -93,6 +103,8 @@ $$
 - $k_0$ a kiemelt integrátorok utáni véges, nem nulla együttható. Csak $N=0$ esetén azonos a véges $G_0(0)$ értékkel.
 - $L(s)$ a többi, egységre normált tényező. A későbbi határértékben $L(0)=1$ miatt egyszerűsödik a számolás.
 
+Más kidolgozásokban a típusszám jele $i$, a $k_0$ neve **körerősítés** vagy hurokerősítés, $L(s)$ pedig a tranziens viselkedést befolyásoló tényező, amely az állandósult állapotra nincs hatással.
+
 | Hurokátvitel | Mit emelünk ki? | Típus és együttható |
 |---|---|---|
 | $6/[(s+2)(s+3)]$ | Nincs origóbeli pólus | $N=0$, $k_0=6/(2\cdot3)=1$ |
@@ -100,6 +112,15 @@ $$
 | $(5s+4)/[s^2(s+1)]$ | Két integrátor | $N=2$, $k_0=4$ |
 
 Az első két nevező másodfokú, mégis eltér a típusszám. Ugyanígy egy P-szabályozó integráló szakasszal adhat 1-es típust. Egy PID-szabályozó önmagában egy integrátort tartalmaz, ha az I-ág aktív. A D-ág nem ad hozzá még egyet.
+
+**Tipikus párosítások.** Ha a szakaszban nincs elég integrátor a kívánt pontossághoz, a hiányzót a szabályozóba kell beépíteni.
+
+| Szakasz | Szabályozó | Típusszám |
+|---|---|---|
+| Arányos, tárolós (PTn) | P vagy PD | 0 |
+| Arányos, tárolós (PTn) | I, PI vagy PID | 1 |
+| Integráló, tárolós (ITn) | P vagy PD | 1 |
+| Integráló, tárolós (ITn) | PI vagy PID | 2 |
 
 ### Miért éppen az origó számít?
 
@@ -208,7 +229,7 @@ Egy lehetséges védelem a feltételes integrálás. Amíg a beavatkozó telít�
 
 Az ideális deriváló erősítése $K_D\omega$, tehát a gyors mérési ingadozásokat is felerősíti. Gyakorlati közelítésként használható a $K_Ds/(1+T_f s)$ tag, ahol $T_f>0$. Nagy frekvencián az erősítés $K_D/T_f$ értékhez tart. Az alapjel ugrása ideális deriváláskor impulzust okozna. Ezt az alapjelből származó lökést elkerülhetjük, ha a D-ágban csak a mért jel változását vesszük figyelembe, negatív előjellel.
 
-> A részletes idő- és frekvenciamenetek, valamint a hangolási módszerek az R8-hoz tartoznak. Itt tudd indokolni, melyik tag miért változtatja meg a viselkedést.
+> A részletes idő- és frekvenciamenetek, valamint a hangolási módszerek a [SYSTEM 8](../SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) tételhez tartoznak. Itt tudd indokolni, melyik tag miért változtatja meg a viselkedést.
 
 ## 7. Végigszámolt példa – ugyanaz a szakasz P és PI mellett
 
@@ -274,7 +295,7 @@ Ha a mérő kétszeres értéket jelez, $H=2$, akkor a nulla hibajel azt jelenti
 
 ### Ha a hurokátvitelt polinomok hányadosaként adják meg
 
-Egységnyi negatív visszacsatolásnál $G_0=B/A$ esetén $T=B/(A+B)$ és $S=A/(A+B)$. Innen látszik, miért az $A+B=0$ karakterisztikus egyenlet gyökeit vizsgáltuk az R6-ban. A 7. rész PI-példájában $A=s(s+1)$ és $B=3s+4$, így a két gyök egyaránt $-2$.
+Egységnyi negatív visszacsatolásnál $G_0=B/A$ esetén $T=B/(A+B)$ és $S=A/(A+B)$. Innen látszik, miért az $A+B=0$ karakterisztikus egyenlet gyökeit vizsgáltuk a [SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) tételben. A 7. rész PI-példájában $A=s(s+1)$ és $B=3s+4$, így a két gyök egyaránt $-2$.
 
 > **Vizsgán rajzolás előtt** jelöld meg, melyik a tényleges kimenet, mit vonunk ki az alapjelből, és hol lép be a zavar. Ebből a számláló és az előjel is levezethető.
 
@@ -303,4 +324,4 @@ Egységnyi negatív visszacsatolásnál $G_0=B/A$ esetén $T=B/(A+B)$ és $S=A/(
 - `REjegyzet_csak_saját_használatra.pdf`, 53–55. o., 21. ábra és (15)–(20) egyenlet, 89–97. o., különösen a 9.8. fejezet, továbbá 109., 118–122. és 131. o. A 7–8. rész számpéldái saját szemléltetések.
 - `Relm_temakorok_2024_vizsga_tetelek.pdf`, 2. o., 7–8. témakör. Kéziratok a hurokhoz és a PID-hez, `20260605_152913.jpg`, `20260605_152920.jpg`, `20260605_151458.jpg`, `20260605_151505.jpg`, `20260605_151515.jpg`, `20260605_151522.jpg`.
 - `Rendszerelmélet vizsga.docx`, 7–8. tétel, és `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx`, PID és típusszám. A hibatáblázatot az egyetemi jegyzet 96. oldala alapján pontosítottuk.
-- `7_2022.docx`, `7_SYSTEM-2022-7.pdf`, 1–5. o. és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 50–59. o. Kiegészítés a típusszámhoz és a telítéshez az [Illinois ECE 486 előadása](https://courses.grainger.illinois.edu/ece486/sp2025/documentation/handbook/lec09.html).
+- `7_2022.docx`, `7_SYSTEM-2022-7.pdf`, 1–5. o. (a visszacsatolás előnye és hátránya a 2., a tipikus szakasz–szabályozó párosítások és a jelölések a 3–4. oldalon) és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 50–59. o. Kiegészítés a típusszámhoz és a telítéshez az [Illinois ECE 486 előadása](https://courses.grainger.illinois.edu/ece486/sp2025/documentation/handbook/lec09.html).
