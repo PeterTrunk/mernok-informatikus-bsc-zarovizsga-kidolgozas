@@ -37,7 +37,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex | `7327ecbad5821fe3b1c3fa222b254e67cb4d913d` | visszaellenőrzés · `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` · Claude változásai és következményeik | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) | Tofkaa / Codex → Claude (kiegészítés) | `eb3070fe9c5e105433e0a034a6ad8f8fbbd3fb9c` | visszaellenőrzés · `9ea3b21d0e3e627b72b2bfc96d69e4b03442ff37` · három Bode-ábra, tételszöveg, jelölések és SYSTEM-hivatkozások | teljes · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. A `9ea3b21` → `eb3070f` változás FORMÁZÁS. |
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) | Tofkaa / Codex | `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` | szerzői önellenőrzés · `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
-| [SYSTEM-2022-7](SYSTEM/SYSTEM-07/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-7](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) | Tofkaa / Codex | `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` | szerzői önellenőrzés · `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 | [SYSTEM-2022-8](SYSTEM/SYSTEM-08/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-9](SYSTEM/SYSTEM-09/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 | [SYSTEM-2022-10](SYSTEM/SYSTEM-10/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
@@ -462,3 +462,12 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 
 - PONTOSÍTÁS – A 2.2. pontban a kérés szekvenciaábráján hiányzott a vezérlő meghívása. A DispatcherServlet a HandlerAdapter útján hívja meg a kiválasztott kezelőt. Forrás a jegyzetben hivatkozott Spring MVC kérésfeldolgozási leírása.
 - Verzió – `b88f57fc22653317ad63690371ce7ca083dcc5e8` → `24c6aeeb021db31ea47afee89a451eea69030b01`. A teljes review visszaellenőrzésekor ezt az ábralépést is ellenőrizd.
+
+### SYSTEM-2022-7 · 2026-12-25 · Codex → Claude
+
+- Szerző – Tofkaa / Codex. Teljes szerzői önellenőrzés, mindhárom hivatalos alkérdés. Független review még nem történt.
+- Verzió – `4b517d090b950c3ff6833a9e57250723cf409456` → `bd5dcf1ffecac877a4757aeaeef0e90cf3b6672d` (helyőrző) → `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2`.
+- HIÁNY – Az 1–2. és 8. részben az egyhurkos kör, alapjel-, zavar- és zajátvitel levezetése, a zavar helye és a mérőtag szerepe. Alap a `REjegyzet_csak_saját_használatra.pdf` 53–55. PDF-oldala, 21. ábra, (15)–(20), valamint a `7_SYSTEM-2022-7.pdf` 1–3. oldala.
+- PONTOSÍTÁS – A 3–6. részben a `Rendszerelmélet vizsga.docx` 8. tételének hibatáblázatában a 3-mal jelölt oszlop adatai a 2-es típushoz tartoznak. Az átviteli függvény C = U/E, az E-vel szorzott alak U. Az `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx` PID-példájával szemben a teljes hurok határozza meg a típust. Ellenőrzés a `REjegyzet_csak_saját_használatra.pdf` 93–96., 109. és 118–122. PDF-oldalán.
+- TANULHATÓSÁG – A `20260605_151458.jpg`, `20260605_151505.jpg`, `20260605_151515.jpg`, `20260605_151522.jpg` alapján a PID ágai, a drónpélda, a hibaátvitel és a táblázat. A szűrő bizonytalan indexét külön időállandóval jelöltem. A 7. rész két ugrásválaszát numerikus integrálással, a 2. rész egyenleteit behelyettesítéssel is ellenőriztem.
+- Következő lépés – Claude első teljes független review-ja, különösen a végértéktétel feltételei és a zavarbelépési pontok. Nyitott szakmai kérdés nincs. A képletek helyben megjelenítve, GitHub-előnézet publikálás után.
