@@ -45,7 +45,7 @@ Ha a parancsok 1 s-onként 46%, 45%, majd 43%, akkor $t=1{,}7$ s-nál a tartó m
 
 ### Hogyan lesz ebből átviteli függvény?
 
-Az R9 egységnyi területű impulzusokkal dolgozó modelljét használjuk. Ha egyetlen egységnyi minta érkezik, és az utána következő minták nullák, a tartó egy $T_s$ széles, egységnyi magasságú téglalapot ad.
+A [SYSTEM 9](../SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) tétel egységnyi területű impulzusokkal dolgozó modelljét használjuk. Ha egyetlen egységnyi minta érkezik, és az utána következő minták nullák, a tartó egy $T_s$ széles, egységnyi magasságú téglalapot ad.
 
 1. Az $\varepsilon(t)$ egységugrás a nulladik pillanatban bekapcsolja a jelet.
 2. A $T_s$-sel eltolt egységugrás kivonása a következő mintavételkor kikapcsolja.
@@ -58,11 +58,11 @@ $$
 
 Minden minta egy ilyen téglalapot indít, a saját értékével megszorozva. Ezek egymás mellé kerülnek. Ha minden minta 1, az eredmény végig 1 marad.
 
-**Kapcsolat az R9-cel.** A tankönyv $\tau$ területű mintavevő impulzusaihoz a tartó képletében még $1/\tau$ szorzó tartozik. A két skálázás kiegyenlíti egymást. A ZOH az utolsó parancsot tartja, a sinc-interpoláció célja az eredeti sávkorlátozott jel pontos helyreállítása.
+**Kapcsolat a [SYSTEM 9](../SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) tétellel.** A tankönyv $\tau$ területű mintavevő impulzusaihoz a tartó képletében még $1/\tau$ szorzó tartozik. A két skálázás kiegyenlíti egymást. A ZOH az utolsó parancsot tartja, a sinc-interpoláció célja az eredeti sávkorlátozott jel pontos helyreállítása.
 
 ## 3. A folytonos PID átalakítása mintánkénti számítássá
 
-Az R8-ból ismert ideális PID-et használjuk. Legyen $u_b$ az állandó alapbeállítás, például a munkaponthoz tartozó 40%-os szelepnyitás. Ha a jeleket a munkaponttól vett eltérésként adjuk meg, akkor $u_b=0$.
+A [SYSTEM 8](../SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) tételből ismert ideális PID-et használjuk. Legyen $u_b$ az állandó alapbeállítás, például a munkaponthoz tartozó 40%-os szelepnyitás. Ha a jeleket a munkaponttól vett eltérésként adjuk meg, akkor $u_b=0$.
 
 $$
 u(t)=u_b+K_P\left(e(t)+\frac{1}{T_I}\int_0^t e(\xi)\,d\xi
@@ -174,6 +174,15 @@ $$
 - **Növekményt fogadó eszköznél** a vezérlő $\Delta u[k]$-t küld. A beavatkozó vagy a meghajtó végzi az összegzést, például az előírt számú lépést végrehajtó hajtás.
 - **Abszolút parancsot fogadó eszköznél** a program számolja ki az $u[k]=u[k-1]+\Delta u[k]$ értéket, és ezt küldi ki. Így rekurzív számítással is megvalósítható a pozícióalgoritmus.
 
+### A két algoritmus jellemzői
+
+| Szempont | Pozícióalgoritmus | Sebességalgoritmus |
+|---|---|---|
+| Kimenet | A beavatkozó teljes kívánt állása, $u[k]$ | Előjeles változás, $\Delta u[k]$ |
+| Ki összegez? | A program, az I-rész állapotként tárolódik | A beavatkozó szerv, például egy léptetőmotoros hajtás |
+| Végállás | A parancs kiadás előtt programmal korlátozható, így elkerülhető a felütközés | A program nem ismeri a tényleges állást, a beavatkozó a végállásnál felütközhet. Ezért az állást gyakran külön távadó méri vissza. |
+| Ha a számítógép kiesik | Megszűnik a parancs, a beavatkozó végállásba kerülhet | Az inkremens beavatkozó megtartja az utoljára beállított állást |
+
 > **Ellenőrzés állandó hibával.** Ha három egymást követő hibaminta azonos, a P- és a D-rész változása nulla. A parancs ettől még ütemenként $K_Pa\,e$ értékkel nő vagy csökken az integrátor miatt. A képletben is $q_0+q_1+q_2=K_Pa$.
 
 ## 6. Végigszámolt példa – két algoritmus, ugyanaz a szelep
@@ -207,7 +216,7 @@ Ebből $a=1/4$, $b=1/2$. A növekményes képlet szorzói $q_0=3$, $q_1=-3{,}5$,
 
 ## 7. A digitális PID impulzusátviteli függvénye
 
-Az R9 szerint a $z^{-1}$ szorzó egy mintányi késleltetést jelent. Most a munkaponttól vett eltéréseket vizsgáljuk nulla kezdeti állapottal. A növekményes képlet bal oldalán $u[k]-u[k-1]$ áll, aminek a képe $(1-z^{-1})U(z)$.
+A SYSTEM 9 szerint a $z^{-1}$ szorzó egy mintányi késleltetést jelent. Most a munkaponttól vett eltéréseket vizsgáljuk nulla kezdeti állapottal. A növekményes képlet bal oldalán $u[k]-u[k-1]$ áll, aminek a képe $(1-z^{-1})U(z)$.
 
 $$
 (1-z^{-1})U(z)=(q_0+q_1z^{-1}+q_2z^{-2})E(z).
@@ -253,9 +262,11 @@ A közös nevezőre hozás visszaadja az 5. rész három együtthatóját. Ha az
 
 ### Miért számít a mintavételi idő?
 
-**Túl ritka mintavételnél** a rendszer a két mérés között sokat változhat. Az új parancs későn érkezik, a tartás és a számítás késése csökkentheti a fázistartalékot. Az R9 mintavételi tétele a jel visszaállíthatóságáról szól. A zárt kör stabilitását ettől még külön vizsgálni kell.
+**Túl ritka mintavételnél** a rendszer a két mérés között sokat változhat. Az új parancs későn érkezik, a tartás és a számítás késése csökkentheti a fázistartalékot. A SYSTEM 9 mintavételi tétele a jel visszaállíthatóságáról szól. A zárt kör stabilitását ettől még külön vizsgálni kell.
 
 **Rövidebb mintaköznél** a folytonos közelítés finomabb lehet, de adott idő alatt több számítást kell elvégezni. Ha $T_s$ feleződik, az $a=T_s/T_I$ szorzó feleződik, a $b=T_D/T_s$ duplázódik. Állandó hiba esetén kétszer annyi feleakkora téglalapot adunk össze. Egy azonos méretű mérési ugrás viszont kétszer akkora D-jelet okoz.
+
+**Hangolás.** A folytonos szabályozókra kidolgozott beállítási módszerek, például a Ziegler–Nichols-táblázatok, akkor használhatók a digitális PID-re is, ha a mintaköz a szakasz jellemző időállandóihoz képest kicsi. Gyors számítógép egy mintaközben több szabályozási kört is kiszolgálhat.
 
 ### Három gyakorlati kérdés
 
@@ -286,7 +297,7 @@ A közös nevezőre hozás visszaadja az 5. rész három együtthatóját. Ha az
 ### Források és tájékozódási pontok
 
 - [Hivatalos tételsor](../../README.md#system), `system-2022-hu-221024020746.pdf`, SYSTEM-2022-10. Az alábbi lapszámok a PDF-néző szerinti oldalak.
-- Jancskárné Anweiler Ildikó, `szg_folyamatir_jancskarne_2017.PDF`, 135–136. o., 88–89. ábra, 140–145. o., különösen a kétféle téglalap-közelítés a 141. oldalon.
+- Jancskárné Anweiler Ildikó, `szg_folyamatir_jancskarne_2017.PDF`, 135–136. o., 88–89. ábra (a két algoritmus jellemzői a 136. oldalon), 140–145. o., különösen a kétféle téglalap-közelítés a 141. oldalon, a folytonos hangolási módszerek alkalmazhatósága a 145. oldalon.
 - Kuczmann Miklós, `Jelek_es_rendszerek.pdf`, 260–263. és 296–298. o., (10.13)–(10.16). `REjegyzet_csak_saját_használatra.pdf`, 73–74. és 109–110. o., PID és telítés.
 - `Rendszerelmélet vizsga.docx`, 8. témakör, valamint `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx`, a folytonos PID tagjai. `10_2022.docx`, `10_SYSTEM-2022-10.pdf`, 1–5. o. és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 94–99. o.
 - MathWorks, [diszkrét integrálási formulák](https://www.mathworks.com/help/control/ref/pid.html) és [nulladrendű tartás](https://www.mathworks.com/help/control/ug/continuous-discrete-conversion-methods.html). A szelepes számpélda saját szemléltetés.
