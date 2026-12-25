@@ -52,7 +52,7 @@ p_s(t)=\sum_{n=-\infty}^{\infty}\delta(t-nT_s),\qquad
 x_s(t)=x(t)p_s(t)=\sum_{n=-\infty}^{\infty}x(nT_s)\delta(t-nT_s).
 $$
 
-**Miért írható $x(t)$ helyére $x(nT_s)$?** Az $n$-edik impulzus csak az $nT_s$ időpontban veszi figyelembe a jelet. Az impulzust a minta értéke súlyozza. A rajzon a nyílhoz tartozó szám a súlyt, vagyis az előjeles területet jelenti.
+**Miért írható $x(t)$ helyére $x(nT_s)$?** Az $n$-edik impulzus csak az $nT_s$ időpontban veszi figyelembe a jelet. Az impulzust a minta értéke súlyozza. A rajzon a nyílhoz tartozó szám a súlyt, vagyis az előjeles területet jelenti. A mintavételezés így az egységimpulzus-sor **amplitúdómodulációjának** tekinthető: a vivő az impulzussor, a moduláló jel $x(t)$.
 
 | Jelölés | Mit jelent? |
 |---|---|
@@ -70,7 +70,7 @@ Legyen a jel **alapsávi és sávkorlátozott**, azaz $X(f)=0$, ha $\lvert f\rve
 
 ### Miért éppen a kétszerese?
 
-Az R3-ból ismert Fourier-tulajdonság szerint az időbeli szorzás a frekvenciatartományban konvolúció. Most Hz-ben számolunk, a Fourier-integrálban $e^{-j2\pi ft}$ szerepel. A mintavevő impulzussor spektruma is impulzussor, a fogak távolsága $f_s$.
+A [SYSTEM 3](../SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) tételből ismert Fourier-tulajdonság szerint az időbeli szorzás a frekvenciatartományban konvolúció. Most Hz-ben számolunk, a Fourier-integrálban $e^{-j2\pi ft}$ szerepel. A mintavevő impulzussor spektruma is impulzussor, a fogak távolsága $f_s$.
 
 $$
 P_s(f)=\frac{1}{T_s}\sum_{k=-\infty}^{\infty}\delta(f-kf_s),
@@ -194,6 +194,22 @@ A **konvergenciatartomány** azoknak a $z$ értékeknek a halmaza, ahol a sor ab
 
 > **Együtemes késleltetés.** Ha $x[-1]=0$, akkor $x[n-1]$ képe $z^{-1}X(z)$. A sor elejére nulla kerül, minden más együttható egy hellyel jobbra csúszik. Ha $x[-1]\ne0$, az egyoldali alakhoz hozzáadódik $x[-1]$.
 
+### A z-transzformáció tételei
+
+A számolásokhoz ezeket a szabályokat használjuk. A sorozatok belépők, $k\geq0$ egész.
+
+| Tétel | Időtartomány | z-tartomány |
+|---|---|---|
+| Linearitás | $a\,x[n]+b\,y[n]$ | $aX(z)+bY(z)$ |
+| Késleltetés | $x[n-k]$ | $z^{-k}X(z)$, ha az előzmények nullák |
+| Siettetés | $x[n+1]$ | $zX(z)-z\,x[0]$ |
+| Csillapítás | $a^n x[n]$ | $X(z/a)$ |
+| Konvolúció | $(x*h)[n]$ | $X(z)H(z)$ |
+| Kezdeti érték | $x[0]$ | $\lim_{z\to\infty}X(z)$ |
+| Végérték | $\lim_{n\to\infty}x[n]$ | $\lim_{z\to1}(z-1)X(z)$ |
+
+A végértéktétel csak akkor használható, ha $(z-1)X(z)$ minden pólusa az egységkörön belül van. Ez a folytonos végértéktétel diszkrét párja, ahol $s\to0$ helyett $z\to1$ áll. A csillapítás tétele $a=e^{-\alpha T_s}$ mellett a mintavételezett $e^{-\alpha t}$ szorzónak felel meg.
+
 ## 7. Inverz z-transzformáció – hogyan kapjuk vissza a mintákat?
 
 Az **inverz z-transzformáció** az $X(z)$ képfüggvényből az $x[n]$ sorozatot állítja vissza. A folytonos jel minták közötti értékeinek meghatározásához külön rekonstrukciós feltételek kellenek. Az 5. rész két koszinuszának a mintái és így a belépő mintasorozataik z-transzformáltjai is azonosak.
@@ -204,10 +220,12 @@ Az **inverz z-transzformáció** az $X(z)$ képfüggvényből az $x[n]$ sorozato
 |---|---|---|
 | $\delta[n]$ | $1$ | Csak a nulladik minta 1 |
 | $\delta[n-m]$, $m>0$ egész | $z^{-m}$ | Impulzus az $m$-edik mintánál |
-| $\varepsilon[n]$ | $1/(1-z^{-1})$ | Az előző oldali mértani sor $a=1$ mellett |
+| $\varepsilon[n]$ | $1/(1-z^{-1})$ | A 6. rész mértani sora $a=1$ mellett |
 | $a^n\varepsilon[n]$ | $1/(1-az^{-1})$ | A minták egymáshoz viszonyított aránya $a$ |
 
 Bonyolultabb törtet ismert tagok összegére bontunk, majd a linearitás miatt tagonként alakítunk vissza. Például $X(z)=2z/(z-1)-z/(z-0{,}5)$ esetén $x[n]=(2-0{,}5^n)\varepsilon[n]$. A teljes részlettörtes levezetést a 9. rész mutatja.
+
+**Előnye**, hogy zárt alakot ad, így bármelyik minta közvetlenül kiszámítható. **Hátránya**, hogy a felbontás magasabb fokszámnál nehéz lehet.
 
 ### 2. Sorfejtés vagy polinomosztás
 
@@ -219,6 +237,8 @@ $$
 $$
 
 A konstans tag hiányzik, ezért $x[0]=0$. A következő minták $1,\ 0{,}5,\ 0{,}25$. A számlálóban lévő $z^{-1}$ tehát egy ütemmel eltolta a 6. rész sorozatát.
+
+**Előnye**, hogy racionális törtnél egyszerű polinomosztással megkapható. **Hátránya**, hogy a keresett indexig minden mintát ki kell számolni, és zárt alakot nem ad.
 
 ### 3. Az általános inverziós képlet
 
@@ -261,7 +281,7 @@ Egységimpulzusra $X(z)=1$, így $Y(z)=H(z)$. Ez magyarázza, miért egyezik meg
 
 A diszkrét idejű Fourier-transzformációt (DTFT) a z-transzformáció egységkörön való kiértékelésével kapjuk, ha az egységkör a konvergenciatartomány része. Az $s=j\omega$ helyettesítésből $z=e^{j\omega T_s}=e^{j\vartheta}$, ahol $\vartheta=\omega T_s$ radián/minta. A $2\pi$-vel eltérő szögek ugyanazt a pontot adják.
 
-> **Hatókör.** Az impulzusátviteli függvény a bemeneti és kimeneti mintasorozat kapcsolatát írja le. A kimenet két mintavétel közötti alakulását önmagában nem adja meg. Folytonos szakasz esetén a diszkrét modell attól is függ, hogyan állítjuk elő a bemenőjelet két minta között. Ezt az R10 tartószerve konkretizálja.
+> **Hatókör.** Az impulzusátviteli függvény a bemeneti és kimeneti mintasorozat kapcsolatát írja le. A kimenet két mintavétel közötti alakulását önmagában nem adja meg. Folytonos szakasz esetén a diszkrét modell attól is függ, hogyan állítjuk elő a bemenőjelet két minta között. Ezt a [SYSTEM 10](../SYSTEM-10/SYSTEM-2022-10_Digitalis_szabalyozas_es_PID_algoritmusok.md) tétel tartószerve konkretizálja.
 
 ## 9. Végigszámolt példa – mit mutat a kijelző?
 
@@ -305,9 +325,9 @@ $$
 | Impulzusválasz $h[n]$ | 0 | 0,5 | 0,25 | 0,125 | 0,0625 |
 | Ugrásválasz $y[n]$ | 0 | 0,5 | 0,75 | 0,875 | 0,9375 |
 
-Például $y[2]=(0{,}5+1)/2=0{,}75$. Az ugrásválasz az impulzusválasz addigi mintáinak összege. A kijelző egyre közelebb kerül az 1-hez, ami a $H(1)=1$ egyenáramú erősítéssel is egyezik.
+Például $y[2]=(0{,}5+1)/2=0{,}75$. Az ugrásválasz az impulzusválasz addigi mintáinak összege. A kijelző egyre közelebb kerül az 1-hez, ami a $H(1)=1$ egyenáramú erősítéssel is egyezik. A végértéktétel ugyanezt adja: $Y(z)=0{,}5z/[(z-0{,}5)(z-1)]$, így $\lim_{z\to1}(z-1)Y(z)=0{,}5/0{,}5=1$. A kezdeti érték $\lim_{z\to\infty}Y(z)=0=y[0]$.
 
-**Kapcsolat az R6-tal.** A kauzális, racionális diszkrét LTI rendszer bemenet–kimenet stabil, ha az egyszerűsített $H(z)$ minden pólusa az egységkörön belül van. Itt $H(z)=0{,}5/(z-0{,}5)$ egyetlen pólusa 0,5, ezért a kezdeti impulzus hatása lecseng.
+**Kapcsolat a [SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) tétellel.** A kauzális, racionális diszkrét LTI rendszer bemenet–kimenet stabil, ha az egyszerűsített $H(z)$ minden pólusa az egységkörön belül van. Itt $H(z)=0{,}5/(z-0{,}5)$ egyetlen pólusa 0,5, ezért a kezdeti impulzus hatása lecseng.
 
 ## 10. Szóbeli felelet és önellenőrzés
 
@@ -333,5 +353,5 @@ Például $y[2]=(0{,}5+1)/2=0{,}75$. Az ugrásválasz az impulzusválasz addigi 
 - [Hivatalos tételsor](../../README.md#system), `system-2022-hu-221024020746.pdf`, SYSTEM-2022-9. `Relm_temakorok_2024_vizsga_tetelek.pdf`, 1. o., 4–5. témakör.
 - Kuczmann Miklós, `Jelek_es_rendszerek.pdf`, 259–269. és 277–285. PDF-oldal a z-transzformációhoz, 286–301. oldal a mintavételhez, különösen a (10.3), (10.8) és (10.20) képlet. `szg_folyamatir_jancskarne_2017.PDF`, 48–50. o., analóg bemenet és aliasing.
 - `Rendszerelmélet vizsga.docx`, 4. témakör. `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx`, 4–5. témakör. Kéziratok a mintavételezéshez és a transzformációkhoz, `20260605_150341.jpg`, `20260605_145925.jpg` és `20260605_145937.jpg`.
-- `9_2022.docx`, `9_SYSTEM-2022-9.pdf`, 1–4. o. és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 83–89. o. A számpéldák saját szemléltetések.
+- `9_2022.docx`, `9_SYSTEM-2022-9.pdf`, 1–4. o. (amplitúdómoduláció az 1., az inverziós módszerek előnyei és a z-transzformáció tételei a 3–4. oldalon) és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 83–89. o. A számpéldák saját szemléltetések.
 - [Julius O. Smith – mintavételi tétel](https://www.dsprelated.com/freebooks/mdft/Sampling_Theorem.html), [MIT OpenCourseWare – konvergenciatartomány és stabilitás, 5–6. oldal](https://ocw.mit.edu/courses/hst-582j-biomedical-signal-and-image-processing-spring-2007/5c07032b3046057b92a250712f5e7163_ch6_ztrans.pdf).

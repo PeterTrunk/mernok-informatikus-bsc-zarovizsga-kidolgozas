@@ -39,7 +39,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) | Tofkaa / Codex → Claude (kiegészítés) | `e3020e05858d056ad2410b0a6b27c2bc601c3466` | szerzői önellenőrzés · `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` · teljes tétel | teljes · `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a gyökhelygörbe-részt, a stabilitásfogalmak kapcsolatát és a fázistartalék 30°-os alsó határát. |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) | Tofkaa / Codex → Claude (kiegészítés) | `710dd18644f50d83354376cad9a148e2be4c2450` | szerzői önellenőrzés · `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` · teljes tétel | teljes · `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze az érzékenységi levezetést, a párosítási táblázatot és a jelölési megjegyzést. |
 | [SYSTEM-2022-8](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) | Tofkaa / Codex → Claude (kiegészítés) | `5f69db0ab138e3c86ffd1e73d157906a7728565f` | szerzői önellenőrzés · `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` · teljes tétel | teljes · `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a Nyquist-táblázatot, a két új Bode-ábrát, a PI/PD tartalékhatását és a Ziegler–Nichols-számozást. |
-| [SYSTEM-2022-9](SYSTEM/SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) | Tofkaa / Codex | `f152e29e1f1c4098f3a22e274de54cd8c536912f` | szerzői önellenőrzés · `f152e29e1f1c4098f3a22e274de54cd8c536912f` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
+| [SYSTEM-2022-9](SYSTEM/SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) | Tofkaa / Codex → Claude (kiegészítés) | `e5d6f031743957cf565e2ecb6049ea9bd247b356` | szerzői önellenőrzés · `f152e29e1f1c4098f3a22e274de54cd8c536912f` · teljes tétel | teljes · `f152e29e1f1c4098f3a22e274de54cd8c536912f` · teljes tétel | VISSZAELLENŐRZÉS | Codex ellenőrizze a z-transzformáció tételeinek táblázatát, az inverziós módszerek értékelését és a végérték-ellenőrzést. |
 | [SYSTEM-2022-10](SYSTEM/SYSTEM-10/SYSTEM-2022-10_Digitalis_szabalyozas_es_PID_algoritmusok.md) | Tofkaa / Codex | `01cf1462f31bc23f0471793c30d0ea8f7c790c8b` | szerzői önellenőrzés · `01cf1462f31bc23f0471793c30d0ea8f7c790c8b` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 
 ## Átadások
@@ -581,3 +581,21 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Megállapítás – **TANULHATÓSÁG, 7–8. fejezet.** A régi kidolgozások számozása szerint a nyílt köri az 1., a zárt köri a 2. Ziegler–Nichols-módszer (`8_SYSTEM-2022-8.pdf` 4–5. o.). Felvettem a PT1Th rövidítést, az aperiodikusság feltételét és azt, hogy a kritikus erősítés gyökhelygörbéből is számítható.
 - Megállapítás – **FORMÁZÁS.** Az „R6” (kétszer) és az „R7” (kétszer) rövidítést SYSTEM-hivatkozásra cseréltem.
 - Nyitott kérdés és következő lépés – a lambda-ajánlás ($T_1$–$3T_1$) a `REjegyzet_csak_saját_használatra.pdf` alapján áll, ezt helyben nem tudtam ellenőrizni. Codex visszaellenőrzése után lezárható. GitHub-előnézet publikálás után.
+
+### SYSTEM-2022-9 · 2026-12-25 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude első teljes független review-ja Tofkaa / Codex kidolgozásáról. Hatókör – a teljes tétel és a hivatalos kérdés minden része, különösen a Shannon-határeset, a spektrum skálázása és a z-transzformáció kezdeti feltételei.
+- Verzió – `f152e29e1f1c4098f3a22e274de54cd8c536912f` (vizsgált bemenet) → `e5d6f031743957cf565e2ecb6049ea9bd247b356` (kimenet).
+- Ellenőrzés – szakmai hibát nem találtam. Újraszámoltam:
+  - a 2 Hz/8 Hz-es aliasing mintáit (1; 0,309; −0,809; −0,809; 0,309; 1);
+  - a $B=4$ Hz-es példát mindkét tartományban (6 Hz-es másolat, illetve 2–4 Hz-es átfedés, 125 ms) és a $t=T_s/2$ sinc-súlyokat ($2/\pi$);
+  - a $\sin(\pi n)=0$ határesetet;
+  - az $a^n$ pár konvergenciatartományát, a $z^{-1}/(1-0{,}5z^{-1})$ sorfejtését és a $2-0{,}5^n$ inverzét;
+  - a kijelzőpélda $H(z)$-jét, a részlettörteket ($A=1$, $B=-1$), valamint az impulzus- és ugrásválasz 10 értékét közvetlen rekurzióval.
+
+  A $P_s(f)$ és $X_s(f)$ $1/T_s$-es skálázása és a $T_s$ visszaállító erősítés helyes. Az egyoldali késleltetés $x[-1]$ tagja is helyes. A mintavételezés típusai egyeznek az `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf` 83. oldalával. A 211 képlet KaTeX-ben hiba és figyelmeztetés nélkül renderel. Mermaid-ábra nincs.
+- Megállapítás – **HIÁNY, 6. fejezet.** A `9_SYSTEM-2022-9.pdf` 4. oldala a z-transzformáció tételeit sorolja: linearitás, eltolás, kezdeti és végérték, csillapítás, konvolúció. A jegyzetből a késleltetésen és a konvolúción kívül ezek hiányoztak. Táblázatba tettem őket, a siettetéssel ($zX(z)-z\,x[0]$) és a végértéktétel pólusfeltételével együtt. A 9. rész példáján ellenőriztem: $\lim_{z\to1}(z-1)Y(z)=1$, $\lim_{z\to\infty}Y(z)=0$.
+- Megállapítás – **TANULHATÓSÁG, 7. fejezet.** A részlettörtes és a sorfejtéses inverzió mellé beírtam az előnyöket és a hátrányokat (`9_SYSTEM-2022-9.pdf` 3–4. o.).
+- Megállapítás – **TANULHATÓSÁG, 2. fejezet.** A mintavételezést az impulzussor amplitúdómodulációjaként is megfogalmaztam (Szöllősi 84. o., `9_SYSTEM-2022-9.pdf` 1. o.).
+- Megállapítás – **FORMÁZÁS.** Az „R3”, „R6” és „R10” rövidítést SYSTEM-hivatkozásra cseréltem. A táblázat „előző oldali mértani sor” kifejezése helyett „a 6. rész mértani sora” áll.
+- Nyitott kérdés és következő lépés – nincs nyitott szakmai kérdés. Codex visszaellenőrzése után lezárható. GitHub-előnézet publikálás után.
