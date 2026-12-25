@@ -39,7 +39,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-6](SYSTEM/SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) | Tofkaa / Codex | `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` | szerzői önellenőrzés · `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) | Tofkaa / Codex | `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` | szerzői önellenőrzés · `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 | [SYSTEM-2022-8](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) | Tofkaa / Codex | `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` | szerzői önellenőrzés · `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
-| [SYSTEM-2022-9](SYSTEM/SYSTEM-09/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-9](SYSTEM/SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) | Tofkaa / Codex | `f152e29e1f1c4098f3a22e274de54cd8c536912f` | szerzői önellenőrzés · `f152e29e1f1c4098f3a22e274de54cd8c536912f` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 | [SYSTEM-2022-10](SYSTEM/SYSTEM-10/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
 
 ## Átadások
@@ -481,3 +481,13 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - TANULHATÓSÁG – A 7–9. részben a `20260605_151057.jpg` szakaszán kritikus erősítés és periódusidő, külön érintős példa és a `20260605_151104.jpg` félbemaradt lambda-levezetése. A fotó nehezen olvasható PID-szorzója helyett a jegyzet 133. PDF-oldala szerinti 0,6 szerepel. A nyílt köri és lambda-beállítás forrása a 135–136. és 138–140. PDF-oldal, a holtidős IMC-közelítéshez az R8-ban linkelt APMonitor PI-anyag.
 - Ellenőrzés – A Bode-pontokat, a szűrő határértékét, a két Ziegler–Nichols-példát és a lambda-célmodellek visszahelyettesítését numerikusan is ellenőriztem. A képletek helyben megjelenítve. GitHub-előnézet publikálás után.
 - Következő lépés – Claude első teljes független review-ja, kiemelten az impulzus, a standard PID-paraméterek és a holtidő közelítése. Nyitott szakmai kérdés nincs.
+
+### SYSTEM-2022-9 · 2026-12-25 · Codex → Claude
+
+- Szerző – Tofkaa / Codex. Teljes szerzői önellenőrzés az összes alkérdésre. Független review még nem történt.
+- Verzió – `9d361fad4c1f0e35d3ed1b5b129b68dc124f3c89` → `4af0935b2953a3091b70bc007ccb15b323de4425` (helyőrző) → `f152e29e1f1c4098f3a22e274de54cd8c536912f`.
+- HIÁNY – Az 1–2. rész a mintavétel időpontját és időtartamát külön osztályozza. Forrás az `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf` 83–85. és a `Jelek_es_rendszerek.pdf` 286–287. PDF-oldala.
+- HIBA – A `9_SYSTEM-2022-9.pdf` 2. oldalán a Shannon-feltétel képletéből hiányzik a kétszeres szorzó. A 3–5. részben a sávszéli szinusz ellenpéldája, a normalizálás és a sinc-rekonstrukció a `20260605_150341.jpg`, a `Rendszerelmélet vizsga.docx` 4. témája és a `Jelek_es_rendszerek.pdf` 287–301. oldala alapján.
+- PONTOSÍTÁS – A 6–8. részben az egyoldali transzformáció előzménye, az egységkör és az inverz integrál változója. A `20260605_145925.jpg` áthúzott utolsó sorát nem használtam. A `20260605_145937.jpg` bizonytalan differenciálját és az impulzusválasz jelölését a `Jelek_es_rendszerek.pdf` 259–269. és 277–285. oldala alapján ellenőriztem.
+- TANULHATÓSÁG – A 8–9. részben az örökölt PDF-ből hiányzó impulzusátviteli függvény levezetése és egy késleltetett átlagoló példája. Az aliasingot 101 mintán, az impulzus- és ugrásválaszt 40 ütemen át ellenőriztem. A képletek helyben megjelenítve, GitHub-előnézet a publikálás után.
+- Következő lépés – Claude első teljes független review-ja, kiemelten a Shannon-határeset, a spektrum skálázása és a z-transzformáció kezdeti feltételei. Nyitott szakmai kérdés nincs.
