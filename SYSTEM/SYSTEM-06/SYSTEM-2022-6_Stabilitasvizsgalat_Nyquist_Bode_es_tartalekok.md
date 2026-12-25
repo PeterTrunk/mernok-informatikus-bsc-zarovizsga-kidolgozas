@@ -5,7 +5,7 @@
 
 **Miért lenghet be egy fűtésszabályozás?** A szobában hideg van, ezért a szabályozó fűteni kezd. A radiátor, a szoba és a hőmérő is késve reagál. Mire a szabályozó visszaveszi a fűtést, a szoba már túl meleg. Ha a következő korrekció kisebb kilengést okoz, a hőmérséklet idővel beáll. Túl nagy erősítésnél a szabályozó minden fordulóban növelheti a hibát.
 
-Az R5-ben azt néztük, mennyit erősít egy tag és mennyit késik a kimenete. Itt ugyanezt mérjük a **felnyitott körön**, és ebből következtetünk a **visszacsatolt, zárt kör** viselkedésére.
+A [SYSTEM 5](../SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) tételben azt néztük, mennyit erősít egy tag és mennyit késik a kimenete. Itt ugyanezt mérjük a **felnyitott körön**, és ebből következtetünk a **visszacsatolt, zárt kör** viselkedésére.
 
 **Első olvasásra** kövesd az 1–2. rész magyarázatát, majd a 4–6. részben a diagramok leolvasását. Másodszor vezesd le a 3. részben is, miért éppen 8 a kritikus erősítés.
 
@@ -18,7 +18,7 @@ Két külön kísérletet érdemes elképzelni. Az egyikben meglökjük a rendsz
 Egy **egyensúlyi állapotból** a rendszer változatlan körülmények között magától nem mozdul el. A hőmérséklet példájában a kívánt állapottól vett eltérést vizsgáljuk, így az egyensúly a nulla eltérés.
 
 - **Ljapunov-stabil** az egyensúly, ha bármilyen előírt közelséghez választható olyan kicsi kezdeti eltérés, hogy a rendszer később végig az előírt közelségen belül marad.
-- **Aszimptotikusan stabil**, ha emellett az elég közelről indított állapot idővel vissza is tér az egyensúlyhoz. A szabályozásban rendszerint ezt várjuk el.
+- **Aszimptotikusan stabil**, ha emellett az elég közelről indított állapot idővel vissza is tér az egyensúlyhoz. A szabályozásban rendszerint ezt várjuk el. A tananyag ezt **nulla bemeneti stabilitásnak** is nevezi: nulla bemenetnél, tetszőleges kezdeti feltételből a kimenet korlátos marad, és nullához tart.
 - **Határeset** a csillapítatlan, állandó amplitúdójú szabad rezgés. A kis kitérés kicsi marad, de nem hal el.
 - **Instabil** az egyensúly, ha tetszőlegesen kis kezdeti eltérésből is ki lehet jutni egy rögzített környezetből.
 
@@ -33,6 +33,8 @@ $$
 A konvolúcióban a korábbi bemeneti értékeket az impulzusválasz súlyozza. Ha a bemenet abszolút értéke legfeljebb $M$, a kimeneté legfeljebb $M$-szer a fenti integrál. Egy véges közvetlen átvezetés még egy korlátos tagot ad hozzá.
 
 **Miért számít a különbség?** Az ideális integrátor magára hagyva megtartja kezdeti értékét. Egységugrásra azonban $y(t)=t$ adódik. A bemenet legfeljebb 1, a kimenet korlátlanul nő, tehát az integrátor nem BIBO-stabil.
+
+**A két fogalom kapcsolata.** LTI rendszernél az aszimptotikus stabilitásból következik a BIBO-stabilitás. Fordítva ez nem mindig igaz: egy pólus–zérus kieséssel eltűnő instabil belső módus a bemenet és a kimenet kapcsolatában nem látszik (2. rész).
 
 ## 2. Melyik pólust kell nézni?
 
@@ -55,7 +57,7 @@ A valós rész szabja meg a burkolót, a képzetes rész a rezgést. Ezért a st
 
 ### Hogyan lesz a felnyitott körből zárt kör?
 
-Egységnyi negatív visszacsatolásnál az alapjelből kivonjuk a kimenetet. A szabályozó $C(s)$, a szakasz $P(s)$, a hurokátvitel $G_0(s)=C(s)P(s)$. A Laplace-tartományban, nulla kezdeti feltételekkel
+Egységnyi negatív visszacsatolásnál az alapjelből kivonjuk a kimenetet. A szabályozó $C(s)$, a szakasz $P(s)$, a hurokátvitel $G_0(s)=C(s)P(s)$. Más jegyzetekben a felnyitott kör jele $G_f$ vagy $G_v$. A Laplace-tartományban, nulla kezdeti feltételekkel
 
 $$
 E=R-Y,\qquad Y=G_0 E=G_0(R-Y).
@@ -119,6 +121,18 @@ $$
 
 A lecsengő tag mellett megmaradhat egy $\sqrt3$ rad/s körfrekvenciájú rezgés. Ugyanezt a frekvenciát fogjuk megtalálni mindkét diagramon.
 
+### Gyökhelygörbe – hogyan vándorolnak a gyökök?
+
+Az algebrai és a frekvenciatartománybeli (4–5. rész) vizsgálat mellett a harmadik módszercsalád geometriai. A **gyökhelygörbe** a zárt kör pólusainak útja a komplex síkon, miközben egy paraméter, rendszerint az erősítés, nulláról a végtelenig nő. Annyi ága van, ahány pólusa a zárt körnek, és a valós tengelyre szimmetrikus.
+
+A példában a karakterisztikus egyenlet $(s+1)^3+K=0$, ezért a gyökök pontosan kiszámíthatók.
+
+$$
+(s+1)^3=-K\quad\Rightarrow\quad s_k=-1+\sqrt[3]{K}\,e^{j(2k+1)\pi/3},\qquad k=0,1,2.
+$$
+
+Nulla erősítésnél mindhárom gyök a felnyitott kör $-1$ pólusában van. Zérus nincs, így mindhárom ág a végtelenbe tart, egyenes vonalon, $60^\circ$, $180^\circ$ és $300^\circ$ irányban. A valós gyök balra halad, a komplex pár jobbra felfelé, illetve lefelé. $K=8$-nál $\sqrt[3]{8}=2$, így a pár $-1+2(\cos60^\circ\pm j\sin60^\circ)=\pm j\sqrt3$. Itt metszi a képzetes tengelyt, nagyobb erősítésnél a jobb félsíkra kerül.
+
 ## 4. Nyquist – miért éppen a −1 pont számít?
 
 A zárt kör nevezőjében $1+G_0(s)$ szerepel. Ha valamelyik frekvencián $G_0(j\omega)=-1$, akkor ez a kifejezés nulla. A körbejáró szinusz amplitúdója változatlan, a fázisa $-180^\circ$. Az összegző kivonása még egyszer előjelet vált, így a jel önmagát tartja fenn. Ez magyarázza a **kritikus pontot** a komplex síkon.
@@ -174,6 +188,8 @@ $$
 
 Ha a fázis $-135^\circ$, még $45^\circ$ késés kellene a kritikus értékhez. Nyquist-ábrán ez az egységkörön mért szög a metszéspont és a negatív valós tengely között.
 
+A magyar tananyagokban a fázistartalék jele gyakran $\varphi_t$. Gyakorlati követelményként általában legalább $30^\circ$, azaz $\pi/6$ fázistartalékot írnak elő. A 6. rész példájának $45^\circ$-a ezt teljesíti.
+
 ### Erősítési tartalék – hányszorosára növelhető az erősítés?
 
 1. **Alul** keresd meg a $-180^\circ$-os metszést. Ez a fázisvágási körfrekvencia, $\omega_{pc}$.
@@ -218,6 +234,12 @@ $$
 Az egymás melletti frekvenciák aránya állandó, közel 1,732. A két grafikon ugyanazt a kilenc mintát mutatja. Keresd az ötödik és a hatodik pontot. A mintákat összekötő szakaszok közelítik a folytonos görbéket.
 
 ```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#1f6fb4"
+---
 xychart-beta
     title "Amplitúdóviszony"
     x-axis "Körfrekvencia (rad/s)" ["0,111", "0,192", "0,333", "0,577", "1", "1,732", "3", "5,196", "9"]
@@ -226,6 +248,12 @@ xychart-beta
 ```
 
 ```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#1f6fb4"
+---
 xychart-beta
     title "Fáziseltolás"
     x-axis "Körfrekvencia (rad/s)" ["0,111", "0,192", "0,333", "0,577", "1", "1,732", "3", "5,196", "9"]
@@ -281,5 +309,5 @@ Ha nincs tengelybeli zárt köri gyök, stabilitáshoz $Z_+=0$, tehát $N=P_+$ k
 - `REjegyzet_csak_saját_használatra.pdf`, 47–48. és 57–61. o., különösen a 22–24. ábra és a (22)–(24) képlet. A 150. o. harmadrendű szakaszán itt egyszerű arányos szabályozóval számoltunk.
 - `Jelek_es_rendszerek.pdf`, 51., 54–55. és 174–175. o. Gerjesztés–válasz stabilitás, karakterisztikus gyökök és pólusok.
 - `Relm_temakorok_2024_vizsga_tetelek.pdf`, 2. o., 7. témakör. `20260605_152913.jpg` és `20260605_152920.jpg`, a hurok rajza és a tartalékok. `Átírás_patrik_atirasa_az_en_rendszer_teteleim_alapjan.docx`, a szabályozási követelmények része. A fotó Bode-vázlatát a jegyzet alapján egészítettük ki.
-- Örökölt segédletek, `6_2022.docx` (forrásmutatók), `6_SYSTEM-2022-6.pdf`, 1–5. o. és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 45–48. o. A Hurwitz-próba és az egyszerűsített diagramleolvasás feltételeit fent külön jeleztük.
+- Örökölt segédletek, `6_2022.docx` (forrásmutatók), `6_SYSTEM-2022-6.pdf`, 1–5. o. és `ilide.info-szollosi-15-pr_c9eb30fb800722deb7d10629dd24b5bd.pdf`, 45–48. o. (a nulla bemeneti és a BIBO-stabilitás kapcsolata a 46., a gyökhelygörbe a 48. oldalon). A fázistartalék $\pi/6$ alsó határa a `6_SYSTEM-2022-6.pdf` 4. oldalán szerepel. A Hurwitz-próba és az egyszerűsített diagramleolvasás feltételeit fent külön jeleztük.
 - [Illinois ECE 486 – Routh-tábla](https://courses.grainger.illinois.edu/ece486/sp2026/documentation/handbook/lec07.html), [University of Washington – Nyquist-kritérium és előjel](https://faculty.washington.edu/chx/teaching/fbintro/lec24-nyquist-criterion/), [MathWorks – több vágási frekvencia](https://www.mathworks.com/help/control/ref/dynamicsystem.margin.html).
