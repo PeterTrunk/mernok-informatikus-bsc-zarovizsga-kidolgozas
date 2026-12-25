@@ -45,9 +45,9 @@ flowchart LR
 
 **A tételben szereplő három módszer értelmezése** (Tanenbaum, 4.4: Tervezés a teljesítmény érdekében):
 
-- **„Ciklusszám növelés”:** a másodpercenkénti ciklusszám, azaz az **órajel-frekvencia** növelése. Ez a megvalósítás javítása, az architektúra változatlan, a régi programok gyorsabban futnak.
-- **„Ciklushossz csökkentés”:** egy ciklus rövidítése egyszerűbb, gyorsabb áramkörökkel (rövidebb kritikus út). Ide sorolható az utasítás végrehajtásához szükséges **ciklusok számának** (úthossz, CPI) csökkentése is, például egyszerűbb utasításokkal (RISC), külön címszámító egységgel vagy előolvasással.
-- **„Párhuzamosítás”:** több utasítás egyszerre (átlapolás). Ez a mai tervezés fő iránya.
+- **„Ciklusszám növelés”** alatt itt a másodpercenkénti ciklusok számának, azaz az órajel-frekvenciának (*f*) a növelését értjük. Azonos IC és CPI mellett a nagyobb frekvencia rövidebb futást jelent.
+- **„Ciklushossz csökkentés”** időben mérve ugyanez, hiszen $T_{ciklus}=1/f$. A kritikus jelút rövidítése gyorsabb órajelet enged. **Külön lehetőség a CPI csökkentése**, például a várakozási ciklusok megszüntetésével. A fenti program 4 GHz-en 2-es CPI-vel és 2 GHz-en 1-es CPI-vel is 0,5 s alatt végez. Az első esetben rövidebb egy ciklus, a másodikban kevesebb ciklus kell.
+- **„Párhuzamosítás”** esetén több művelet átfedésben halad. Egy magon csökkenhet az átlagos CPI, több magon pedig a feladat megosztható. Ugyanazt a nyereséget csak egyszer számoljuk el.
 
 ### 1.1 Nem strukturális és strukturális módszerek
 
@@ -161,8 +161,8 @@ gantt
 
 **Késleltetés kontra áteresztőképesség** (*latency* és *throughput*):
 
-- Ha az órajel *T* ns, és a csővezeték *n* fázisú, akkor egy utasítás **késleltetése** n·T, mert mind az *n* fázison végigmegy.
-- Ha a csővezeték megtelt, **minden ciklusban kilép egy kész utasítás**, így az áteresztőképesség 1/T utasítás/ns.
+- Ha az órajel periódusideje *T* ns, és a csővezeték *n* fázisú, akkor egy utasítás **késleltetése** n·T, mert mind az *n* fázison végigmegy.
+- Ideális, egyes kiadású, megakadásmentes csővezetékben a feltöltés után, **minden ciklusban kilép egy kész utasítás**, így az áteresztőképesség 1/T utasítás/ns.
 - Példa: T = 2 ns, n = 5 esetén a késleltetés 10 ns, az áteresztés 500 MIPS.
 - *k* utasítás ideje *n* fázison: (n + k − 1)·T, a soros n·k·T helyett. A gyorsulás:
 
@@ -198,10 +198,10 @@ Négy csővezeték még elképzelhető, de túl sok hardvert kell megkettőzni.
 
 **Szuperskaláris processzor:**
 
-- **egy** csővezeték, de a végrehajtó fázisban **több funkcionális egység**,
+- a beolvasás és dekódolás több végrehajtóegységet is kiszolgálhat, egy magon belül több csővezeték működhet,
 - a processzor **egy ciklusban több utasítást** ad ki (*issue*),
 - ősének a CDC 6600 tekinthető (1964): 100 ns-onként adott ki egy utasítást 10 funkcionális egység valamelyikének.
-- **Előfeltétele:** az S3 (kiadó) fázis **gyorsabban** készítse elő az utasításokat, mint ahogy egy funkcionális egység végez velük. Különben mindig csak egy dolgozna. Így is van: a memóriaműveletek és a lebegőpontos műveletek egy ciklusnál jóval tovább tartanak.
+- **Feltétel** a megfelelő kiadási szélesség, elegendő független, kész utasítás és szabad végrehajtóegység. Például két független összeadás két ALU-n azonos ciklusban indulhat. Ha a második az első eredményét használja, várnia kell. A kiadás szélessége különbözik egy művelet késleltetésétől.
 
 ```mermaid
 flowchart LR
@@ -230,8 +230,8 @@ flowchart LR
 - **Sorrenden kívüli végrehajtás** (*out-of-order*): az utasítás akkor fut, amikor az operandusai készen állnak, nem a programsorrendben. Egy átrendező puffer (ROB) gondoskodik róla, hogy az eredmények **programsorrendben** véglegesüljenek, és a megszakítások pontosak maradjanak.
 - **Regiszterátnevezés:** a WAR és WAW „ál-függőségeket” sok fizikai regiszterrel szünteti meg.
 - **Spekulatív végrehajtás:** a jósolt ágon előre dolgozik (lásd 4. fejezet).
-- **Szuperskalár szélesség:** ma 4–8 utasítás ciklusonként, több száz utasításnyi ablakkal.
-- **VLIW/EPIC** (Itanium): a párhuzamosságot nem a hardver keresi, hanem a **fordító** csomagolja hosszú utasításszavakba. A hardver egyszerűbb, de a fordító nem lát a futási időbe (például a gyorsítótár-hiányokba).
+- **Szuperskalár szélesség.** Egy négyes kiadású mag legfeljebb négy műveletet indít ciklusonként. Függőségek vagy erőforráshiány miatt az átlag ennél kisebb lehet.
+- **Összevetés másik megoldással – VLIW/EPIC** (Itanium): a párhuzamosságot nem a hardver keresi, hanem a **fordító** csomagolja hosszú utasításszavakba. A hardver egyszerűbb, de a fordító nem lát a futási időbe (például a gyorsítótár-hiányokba).
 - **Többszálú végrehajtás egy magon** (SMT, Hyper-Threading): ha az egyik szál vár (például memóriára), a másik szál utasításai töltik ki a funkcionális egységeket. Ez átmenet az utasítás- és a processzorszintű párhuzamosság között.
 
 ## 3. Processzorszintű párhuzamosság
@@ -282,7 +282,7 @@ flowchart TB
 | Kommunikáció | közös változókon (load/store), szinkronizációval | **üzenetküldéssel** (send/receive, MPI) |
 | Csatolás | **szorosan csatolt** | **lazán csatolt** |
 | Összeköttetés | egy közös sín, ami gyorsan szűk keresztmetszet lesz; ezért **saját gyorsítótár vagy lokális memória** processzoronként, illetve kapcsolóhálózat | rács (2D/3D), fa, gyűrű, tórusz, hiperkocka. **Mindenkit mindenkivel** összekötni nem érdemes. |
-| Méret | néhány, legfeljebb néhány száz CPU (a koherencia drága) | akár több tízezer csomópont |
+| Méret | a koherencia és a memória-sávszélesség korlátozza a skálázást | akár több tízezer csomópont |
 | Programozás | könnyebb (szálak, közös adat) | nehezebb (adatelosztás, üzenetek) |
 | Példa | többmagos PC, szerver (SMP, NUMA) | klaszterek, szuperszámítógépek, felhő |
 
@@ -347,7 +347,7 @@ Mély csővezetéknél és széles szuperskaláris kiadásnál tehát a jóslás
 | Módszer | Lényege |
 |---|---|
 | **Várakozás** (*stall*) | Megáll, amíg az elágazás eldől. Egyszerű, de minden ugrás büntet. |
-| **Késleltetett ugrás** (*delay slot*, MIPS, SPARC) | Az ugrás utáni utasítás **mindig lefut**. A fordító hasznos utasítást tesz oda. Mély csővezetéknél kevés. |
+| **Késleltetett ugrás** (*delay slot*, klasszikus MIPS, normál késleltetett ág) | Az ugrás utáni utasítás **mindig lefut**. A fordító hasznos utasítást tesz oda. Mély csővezetéknél kevés. |
 | **Jóslás + spekulatív végrehajtás** | A gép **megjósolja** az irányt, és a jósolt ágon dolgozik tovább. Ha téves volt, eldobja az eredményeket. |
 | **Predikáció** (feltételes végrehajtás) | Rövid elágazás helyett mindkét ág utasításai lefutnak, és csak az érvényes feltételűé véglegesül (ARM feltételes utasításai, x86 `CMOV`). Nincs mit tévesen jósolni. |
 
@@ -382,8 +382,8 @@ A CPU egy **elágazási előzménytáblát** (BHT, *branch history table*) tart 
 1. **Egybites jóslás:** „a legutóbb végrehajtódott-e?”. Mindig a legutóbbi eredményt jósolja.
    - **Gyenge pontja:** egy ciklus végén kétszer téved. A kilépéskor („most nem ugrik”) téved, és a következő ciklus első ugrásánál ismét.
 2. **Kétbites jóslás** (telítődő számláló):
-   - a jóslat csak **két egymás utáni téves jóslás után** fordul meg, így egy ciklus végi egyszeri kilépés nem rontja el;
-   - Tanenbaum megfogalmazásában az egyik bit a „várható”, a másik a „legutóbbi” viselkedés, a „várható” bitet csak két egymás utáni hiba írja át.
+   - a négy állapot száma 0–3. Ugráskor növeljük, elmaradó ugráskor csökkentjük a számlálót, a határokon megállunk. A 0 és 1 állapotban a jóslat „nem ugrik”, 2 és 3 esetén „ugrik”.
+   - **Erős állapotból** két ellenkező kimenetel kell az irányváltáshoz (3 → 2 → 1). **Gyenge állapotból** egy is elég (2 → 1). A felső bit a jósolt irány, az alsó bit önmagában nem a legutóbbi kimenetel.
 3. **Célcímtár** (BTB, *branch target buffer*):
    - a táblában a **legutóbbi ugrási célcím** is ott van,
    - így a beolvasó egység már a beolvasás ciklusában tudja, **hova** ugorjon, ha ugrást jósol,
@@ -395,7 +395,7 @@ A CPU egy **elágazási előzménytáblát** (BHT, *branch history table*) tart 
 5. **Mai jóslók:**
    - **versengő** (*tournament*) jóslók, amelyek több jósló közül a jobbat választják,
    - TAGE- és perceptronalapú jóslók, sok előzményhosszal,
-   - pontosságuk tipikusan **95–99%** feletti.
+   - a pontosság a programtól, az előzmény hosszától és a táblákban fellépő ütközésektől függ.
 
 ```mermaid
 flowchart LR
@@ -415,18 +415,20 @@ flowchart LR
 
 *Kétbites telítődő számláló. A zöld állapotokban „ugrik”, a pirosakban „nem ugrik” a jóslat. Egyetlen kivétel az erős állapotból csak a gyengébe visz, a jóslat nem fordul meg.*
 
-**Szimulációval ellenőrizve:**
+**Számpélda.** Az egybites jósló kezdő értéke „nem ugrik”, a kétbites számlálóé 3. Minden jóslást a tényleges eredménnyel frissítünk. Az első három jóslási módszer egyetlen elágazást vizsgál, a váltakozó mintát ugrással kezdjük. Az utolsó oszlop a betanult, ütközésmentes előzménytábla viselkedését mutatja.
 
 | Elágazásminta | Statikus „ugrik” | 1 bit | 2 bit | Kétszintű előzményregiszterrel |
 |---|---|---|---|---|
-| 10 iterációs ciklus, 100-szor (9 ugrás, 1 kilépés) | 90% | **80%** (kétszer téved) | **90%** (egyszer téved) | 90% rövid előzménnyel, **≈ 100%** legalább 9 bites előzménnyel |
-| Váltakozó: ugrik, nem, ugrik, nem… | 50% | **≈ 0%** (mindig téved) | 50% | **≈ 100%** (2 bites előzmény is elég) |
+| 10 iterációs ciklus, 100-szor (9 ugrás, 1 kilépés) | 90% | **80%** (kétszer téved) | **90%** (egyszer téved) | 90% például egybites előzménnyel és betanult, kétbites számlálókkal, **≈ 100%** legalább 9 bites előzménnyel |
+| Váltakozó: ugrik, nem, ugrik, nem… | 50% | **0%** (mindig téved) | 50% | **≈ 100%** (már az előző kimenetel is elég) |
+
+**Miért számít a kezdőállapot?** A váltakozó mintán az 1-ről induló számláló az 1 → 2 → 1 utat ismétli, és mindig téved. A 3-ról induló a 3 → 3 → 2 → 3 állapotokon át végig ugrást jósol, ezért minden második tippje helyes.
 
 ## 5. Gyakori tévedések
 
 Ezek az örökölt jegyzetekben is előfordulnak.
 
-- **„Ha a jóslat bejött, minden rendben; ha nem, akkor sincs baj.”** Helyességi baj valóban nincs, mert a spekulatív eredmények eldobódnak. **Teljesítménybaj viszont van:** a csővezetéket ki kell üríteni, és a büntetés mély csővezetéknél 15–20 ciklus. Ezért kell 95% fölötti pontosság.
+- **„Ha a jóslat bejött, minden rendben; ha nem, akkor sincs baj.”** Helyességi baj valóban nincs, mert a spekulatív eredmények eldobódnak. **Teljesítménybaj viszont van:** a rossz ághoz tartozó fiatalabb utasításokat el kell vetni. A büntetés gépfüggő, a fenti CPI-példában 3 és 20 ciklussal számoltunk.
 - **„Nagy rendszerekben célszerű minden számítógépet minden másikkal összekötni.”** (kapott PDF) Fordítva: *n* gépnél ez n(n−1)/2 kapcsolat lenne, **nem** célszerű. Ezért használnak rácsot, fát, gyűrűt és tóruszt.
 - **„A multiszámítógép üzenetei néhány milliszekundum alatt érnek célba.”** Hálózaton keresztül lehet, de a szuperszámítógépek összeköttetésein (InfiniBand és társai) **mikroszekundumos** a késleltetés. A lényeg: nagyságrendekkel lassabb, mint egy közös memóriabeli írás, ezért kell lazán csatolt programozás.
 - **„A CISC mikroprogramozott, a RISC huzalozott.”** Történetileg igaz, de a mai x86 a gyakori utasításokat **huzalozott dekódolóval** µop-okra bontja, és csak a ritka, bonyolult utasításokhoz használ mikrokódot.
@@ -454,11 +456,6 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás (helyi forrás) · Kapott PDF – 1–6. oldal (helyi forrás)
-- Hálózati és számítógépes ismeretek – régebbi (2018-as tételsorhoz készült) kidolgozás, párhuzamosítás és elágazásjövendölés fejezet (helyi forrás)
-- Várady Géza: Számítógép-architektúrák 1. (PTE, TÁMOP jegyzet), 3.5–3.6: RISC és CISC, utasításszintű párhuzamosság (helyi forrás)
-- Várady Géza: Számítógép-architektúrák – Mikroarchitektúra szintje (előadásdiák) (helyi forrás)
-- A. S. Tanenbaum, T. Austin: *Számítógép-architektúrák*, 2.1.5–2.1.6 (utasítás- és processzorszintű párhuzamosság), 4.4–4.5 (tervezés a teljesítmény érdekében, elágazásjövendölés, sorrenden kívüli és spekulatív végrehajtás)
-- J. L. Hennessy, D. A. Patterson: *Computer Architecture: A Quantitative Approach* (teljesítményegyenlet, Amdahl-törvény, ILP-korlátok, dinamikus elágazásjóslás)
-- G. M. Amdahl: *Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities*, AFIPS, 1967
-- M. J. Flynn: *Some Computer Organizations and Their Effectiveness*, IEEE Transactions on Computers, 1972
+- [Hivatalos tételsor](../../README.md#netcomp), `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-11. Összevetéshez `11_2022.docx` és `11_NETCOMP-2022-11.pdf`, 1–6. o.
+- `varadygeza-szamitogeparchitechturak1.pdf`, 34–38. o. (RISC, CISC, párhuzamosság). `07_Szam_Arch_Mikroarchitektúra3.pdf`, 29–39. o. (ciklusidő, csővezeték, elágazás).
+- `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 115–119. o. (9/B). [Cornell ECE 4750 – kétbites számláló, 3. ábra](https://www.csl.cornell.edu/courses/ece4750/handouts/ece4750-T10-ap-branchpred-problems.pdf#page=6).

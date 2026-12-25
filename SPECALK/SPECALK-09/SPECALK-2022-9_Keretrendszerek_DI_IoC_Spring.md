@@ -70,7 +70,7 @@ A **Hollywood-elv** így szól: *„Don't call us, we'll call you”*. Ne mi hí
 | **Életciklus-callback** | A konténer hívja meg a létrehozás után és a leállítás előtt (`@PostConstruct`, `@PreDestroy`). |
 | **Reflexió** | Futásidőben vizsgálja és hívja az osztályokat: konstruktort, mezőt, metódust, annotációt (SPECALK-07, 5. fejezet). |
 | **Annotáció** | Metaadat a kódban, ezt a keretrendszer futásidőben (reflexióval) vagy fordításkor (annotációfeldolgozóval) értelmezi. |
-| **Proxy** | Helyettesítő objektum, amely a valódi bean elé kerül, és extra viselkedést ad hozzá: tranzakciót, biztonságot, lusta betöltést, scope-váltást. Interfész esetén JDK dinamikus proxy, egyébként CGLIB-alosztály. |
+| **Proxy** | Helyettesítő objektum, amely a valódi bean elé kerül, és extra viselkedést ad hozzá: tranzakciót, biztonságot, lusta betöltést, scope-váltást. A Spring AOP használhat JDK dinamikus proxyt interfészhez, illetve CGLIB-alosztályt. Az utóbbi interfész mellett is kérhető, `final` metódust viszont nem tud felüldefiniálni. |
 | **Bővítési pont** | Ilyen a sablonmetódus, a visszahívás, a `BeanPostProcessor`, a Boot starter és az auto-konfiguráció. |
 | **Profil, környezet** | Környezetfüggő beállítás és bean-készlet (`@Profile("dev")`, `application-prod.properties`). |
 
@@ -93,7 +93,7 @@ A kifejezést Martin Fowler vezette be 2004-ben, az *Inversion of Control Contai
 class RendelesSzolgaltatas {
     private final KonyvTar tar = new JdbcKonyvTar("jdbc:oracle:thin:@db:1521/XE");
     private final Ertesito ertesito = new EmailErtesito();
-    // tesztben nem cserélhető, a konfiguráció a kódba égett, és minden példány új kapcsolatot nyit
+    // tesztben nem cserélhető, a konfiguráció a kódba égett, a kapcsolatkezelés a konkrét tárolótól függ
 }
 
 // JÓ: a függőségeket kívülről kapja (konstruktor-injektálás)
@@ -146,24 +146,24 @@ classDiagram
 **Hátrányok:**
 - közvetettebb kód, nehezebb követni, „ki hozta létre”,
 - futásidejű hibák (hiányzó vagy kétértelmű bean) induláskor,
-- a sok függőséget kérő konstruktor tervezési hibát jelez (SRP-sértés).
+- a sok függőséget kérő konstruktor tervezési hibára utalhat (SRP-sértés).
 
 ### 2.2. Az injektálás módjai
 
 | Mód | Spring-példa | Mikor? | Előny | Hátrány |
 |---|---|---|---|---|
 | **Konstruktor** | `RendelesSzolgaltatas(KonyvTar tar)` (egyetlen konstruktornál a Spring 4.3 óta `@Autowired` sem kell) | **kötelező** függőség, ez az ajánlott | `final` mező, megváltoztathatatlan objektum; a hiány már induláskor kiderül; konténer nélkül is tesztelhető | sok függőségnél hosszú konstruktor; körfüggőséget nem tud feloldani |
-| **Setter (metódus)** | `@Autowired void setNaplo(Naplo n)` | **opcionális** vagy utólag cserélhető függőség | futás közben újra beállítható; körfüggőség feloldható | az objektum egy ideig hiányosan létezik; nem lehet `final` |
-| **Mező** | `@Autowired private Naplo naplo;` | régi kód, tesztosztályok | tömör | csak reflexióval tölthető ki; konténer nélkül nem tesztelhető; elrejti a függőségeket |
+| **Setter (metódus)** | `@Autowired(required = false) void setNaplo(Naplo n)` | **opcionális** vagy utólag cserélhető függőség | hiányzó jelöltnél a hívás elmaradhat, ezért kell működő alapállapot | az objektum egy ideig hiányosan létezik; nem lehet `final` |
+| **Mező** | `@Autowired private Naplo naplo;` | régi kód, tesztosztályok | tömör | csak reflexióval tölthető ki; kézi egységtesztben nehezebb behelyettesíteni; elrejti a függőségeket |
 
 A régi irodalomban szerepel egy negyedik forma is, az **interfész-injektálás**. Ebben a kliens egy `setX` metódust előíró interfészt valósít meg. A Springben ennek a rokona az `ApplicationContextAware`-féle *Aware* interfész.
 
 ### 2.3. Kétértelműség feloldása: melyik beant kapom?
 
-A Spring először **típus szerint** keres jelöltet:
-- Ha **egy** jelölt van, azt adja.
-- Ha **több**, akkor a sorrend: `@Qualifier("sms")` → `@Primary` → a paraméter vagy mező **neve** egyezik a bean nevével.
-- Ha **egy sincs** egy kötelező függőséghez, vagy több jelölt marad, az alkalmazás el sem indul (`NoSuchBeanDefinitionException` vagy `NoUniqueBeanDefinitionException`).
+A Spring egyetlen kötelező függőségnél **típus szerint** választ. A gyakori esetek a következők.
+- A `@Qualifier` a típusnak megfelelő jelöltek körét szűkíti. Akkor is számít, ha csak egy ilyen típusú bean van. A minősítő lehet például `sms`, és a bean neve is megfelelhet ennek.
+- Egy megfelelő jelölt esetén azt kapjuk. Többnél egyetlen `@Primary` előnyben részesülhet. Más döntő feltétel híján a mező vagy paraméter neve segíthet. Java-paraméternél a Spring 6.1 óta ehhez `-parameters` fordítás kell.
+- Ha nincs megfelelő bean, vagy több között nem lehet dönteni, a függő objektum létrehozása hibát jelez (`NoSuchBeanDefinitionException`, illetve `NoUniqueBeanDefinitionException`, gyakran egy `UnsatisfiedDependencyException` okaként). Mohó létrehozásnál ez induláskor, lustánál akár az első használatkor derül ki.
 
 Egyéb lehetőségek:
 - `List<Ertesito>` vagy `Map<String, Ertesito>`: az összes megvalósítás.
@@ -177,7 +177,7 @@ Egyéb lehetőségek:
 @Service
 class RendelesSzolgaltatas {
     RendelesSzolgaltatas(Ertesito alap,                          // @Primary → EmailErtesito
-                         @Qualifier("sms") Ertesito sms,         // név szerint → SmsErtesito
+                         @Qualifier("sms") Ertesito sms,         // minősítő alapján → SmsErtesito
                          List<Ertesito> mind) { … }               // mindkettő
 }
 ```
@@ -197,10 +197,10 @@ A Spring konténere mindkét szerepet tudja. A `ctx.getBean(...)` kifejezetten S
 
 | Környezet | Eszköz | Megjegyzés |
 |---|---|---|
-| **Jakarta EE – CDI** | `@Inject`, `@Named`, `@Produces` | szabványos (JSR 330 `jakarta.inject`). A Spring is érti az `@Inject` annotációt. |
+| **Jakarta EE – CDI** | `@Inject`, `@Named`, `@Produces` | az `@Inject` és a `@Named` a Jakarta Inject, az `@Produces` a CDI része. A Spring is érti az `@Inject` annotációt. |
 | **Google Guice** | `@Inject`, `Module.configure()` | futásidejű, könnyűsúlyú |
-| **Dagger, Micronaut, Quarkus** | `@Inject` | **fordítási idejű** DI: reflexió nélkül, gyors indulás, natív image-hez jó |
-| **.NET** | `AddSingleton` / `AddScoped` / `AddTransient` | beépített konténer. A „scoped” itt kérésenkénti élettartamot jelent. |
+| **Dagger, Micronaut, Quarkus** | `@Inject` | az összeállítás egy részét fordítási vagy buildidőben végzik, eltérő mértékben |
+| **.NET** | `AddSingleton` / `AddScoped` / `AddTransient` | beépített konténer. A „scoped” egy létrehozott hatókörre vonatkozik, weben ez jellemzően egy kérés. |
 | **Angular** | `@Injectable({providedIn: 'root'})` | hierarchikus injektorok (Prog5 10) |
 
 ---
@@ -213,7 +213,7 @@ A **scope** megmondja, hogy a konténer mikor ad **új példányt** egy bean-def
 
 | Scope | Új példány … | Megadás | Tipikus használat |
 |---|---|---|---|
-| **singleton** (alapértelmezett) | konténerenként és bean-definíciónként **egy**. Induláskor (mohón) jön létre. | – vagy `@Scope("singleton")` | állapotmentes szolgáltatások, repository-k, kontrollerek |
+| **singleton** (alapértelmezett) | konténerenként és bean-definíciónként **egy**. Az ApplicationContext alapból induláskor hozza létre, kivéve például a lusta beaneket. | – vagy `@Scope("singleton")` | állapotmentes szolgáltatások, repository-k, kontrollerek |
 | **prototype** | minden **kikéréskor** (`getBean`) és minden **injektálási ponton** | `@Scope("prototype")` | állapotot hordozó munkapéldány, builder |
 | **request** | HTTP-kérésenként | `@RequestScope` | a kéréshez tartozó azonosító, auditadat |
 | **session** | HTTP-munkamenetenként | `@SessionScope` | felhasználói kosár, beállítások |
@@ -222,7 +222,7 @@ A **scope** megmondja, hogy a konténer mikor ad **új példányt** egy bean-def
 
 - Az utolsó négy csak **webes** (`WebApplicationContext`) környezetben érhető el. Az óra négyet tanított (singleton, prototype, request, session), a hivatalos dokumentáció hatot sorol fel.
 - **Saját scope** is regisztrálható: a `Scope` interfészt kell megvalósítani, és `CustomScopeConfigurer`-rel bejegyezni. Ilyen a beépített, de alapból be nem jegyzett `SimpleThreadScope` (szálanként egy példány).
-- Összevetésül a **CDI** (Jakarta EE) scope-jai: `@ApplicationScoped`, `@SessionScoped`, `@RequestScoped`, `@ConversationScoped`, valamint az alapértelmezett `@Dependent`. Ez utóbbi a prototype megfelelője: a befogadó bean életciklusát követi.
+- Összevetésül a **CDI** (Jakarta EE) scope-jai: `@ApplicationScoped`, `@SessionScoped`, `@RequestScoped`, `@ConversationScoped`, valamint az alapértelmezett `@Dependent`. Az utóbbi példánya a befogadó beanhez kötődhet, így megszüntetése eltér a Spring prototype kezelésétől.
 
 ```mermaid
 flowchart LR
@@ -248,11 +248,11 @@ flowchart LR
 
 ### 3.2. Két tipikus csapda
 
-**1. Állapot a singletonban.** A singletont minden kérés, vagyis minden szál egyszerre használja. Ha egy `aktualisKosar` mezőben tároljuk a felhasználó adatát, a felhasználók egymás adatait látják, és versenyhelyzet alakul ki (SPECALK-07, 4.1). Megoldás: állapotmentes singleton, a kéréshez kötött adat metódusparaméterként vagy request- és session-scope-ú beanben.
+**1. Állapot a singletonban.** Több kérés párhuzamosan használhatja ugyanazt a példányt. Ha egy `aktualisKosar` mezőben tároljuk a felhasználó adatát, a felhasználók egymás adatait látják, és versenyhelyzet alakul ki (SPECALK-07, 4.1). Megoldás: állapotmentes singleton, a kéréshez kötött adat metódusparaméterként vagy request- és session-scope-ú beanben.
 
 **2. Szűkebb scope-ú bean egy tágabb scope-úban.** A singleton **egyszer** jön létre, így a függőségeit is egyszer kapja meg:
 - **prototype a singletonban:** a singleton végig ugyanazt az egy prototype példányt tartja (a lenti futtatott példában a `#1` kosár). Ha minden használatkor új példány kell, a konténertől újra kell kérni: `ObjectProvider<Kosar>.getObject()`, `@Lookup` metódus vagy `Provider<Kosar>`.
-- **request vagy session a singletonban:** induláskor még nincs aktív kérés. Proxy nélkül ezért a kontextus el sem indul („Scope 'request' is not active for the current thread”). A megoldás a **scoped proxy**: a singleton egy proxyt kap, amely minden hívásnál az aktuális kérés vagy munkamenet példányához továbbít. A `@RequestScope` és a `@SessionScope` ezt alapból bekapcsolja (`proxyMode = TARGET_CLASS`). Sima `@Scope("request")` esetén kézzel kell kérni: `@Scope(value = "request", proxyMode = ScopedProxyMode.TARGET_CLASS)`.
+- **request vagy session a singletonban:** egy induláskor létrehozott singleton esetében még nincs aktív kérés. Proxy nélkül ezért a kontextus el sem indul („Scope 'request' is not active for the current thread”). A megoldás a **scoped proxy**: a singleton egy proxyt kap, amely minden hívásnál az aktuális kérés vagy munkamenet példányához továbbít. A `@RequestScope` és a `@SessionScope` ezt alapból bekapcsolja (`proxyMode = TARGET_CLASS`). Sima `@Scope("request")` esetén kézzel kell kérni: `@Scope(value = "request", proxyMode = ScopedProxyMode.TARGET_CLASS)`.
 
 ```mermaid
 sequenceDiagram
@@ -269,23 +269,30 @@ sequenceDiagram
     P->>R2: az aktuális kérés példánya
     R2-->>S: "c19e…"
 ```
+**Miért metódust hívunk?** A proxy az `azonosito()` hívást továbbítja az aktuális kérés objektumához. A közvetlen mezőolvasást nem tudja átirányítani. Az alábbi osztályok önálló példát alkotnak.
 
 ```java
 @Component @RequestScope                       // proxyMode = TARGET_CLASS alapból
-class KeresKontextus { final String azonosito = UUID.randomUUID().toString(); }
+class KeresKontextus {
+    private final String id = UUID.randomUUID().toString();
+    public String azonosito() { return id; }
+}
 
 @Component @Scope("prototype")
 class Kosar { final List<String> tetelek = new ArrayList<>(); }
 
 @Service
 class NaploSzolgaltatas {
+    private static final System.Logger log = System.getLogger(NaploSzolgaltatas.class.getName());
     private final KeresKontextus kontextus;    // valójában proxy
     private final ObjectProvider<Kosar> kosarak;
     NaploSzolgaltatas(KeresKontextus kontextus, ObjectProvider<Kosar> kosarak) {
         this.kontextus = kontextus;
         this.kosarak = kosarak;
     }
-    void naplo(String uzenet) { log.info("[{}] {}", kontextus.azonosito, uzenet); } // kérésenként más
+    void naplo(String uzenet) {
+        log.log(System.Logger.Level.INFO, "[{0}] {1}", kontextus.azonosito(), uzenet);
+    }
     Kosar ujKosar()           { return kosarak.getObject(); }                        // mindig új példány
 }
 ```
@@ -316,7 +323,7 @@ A Spring két konténer-interfésze:
 | | `BeanFactory` | `ApplicationContext` |
 |---|---|---|
 | Szerepe | az alap IoC-konténer: `getBean`, függőség-injektálás | a `BeanFactory` kiterjesztése, a **gyakorlatban ezt használjuk** |
-| Singletonok | lustán, az első kéréskor jönnek létre | a `refresh()` során **mohón**, induláskor jönnek létre, így a konfigurációs hiba azonnal kiderül |
+| Singletonok | külön előpéldányosítás nélkül az első kéréskor jönnek létre | a nem lusta singletonok a `refresh()` során **mohón**, induláskor jönnek létre, így a konfigurációs hiba azonnal kiderül |
 | Többlet | – | események (`ApplicationEvent`), i18n (`MessageSource`), erőforrás-betöltés, `Environment` és profilok, automatikus `BeanPostProcessor`-regisztráció (AOP, `@Transactional`) |
 | Megvalósítások | `DefaultListableBeanFactory` | `AnnotationConfigApplicationContext`, `ClassPathXmlApplicationContext`; webes Boot-alkalmazásban `AnnotationConfigServletWebServerApplicationContext` |
 
@@ -338,7 +345,7 @@ flowchart TD
    - Boot alatt az auto-konfigurációs osztályok.
 2. **Bean-definíciók.** Még **nem objektumok**, hanem receptek: melyik osztály, milyen scope, milyen függőségek, lusta-e, melyik az init- és a destroy-metódus.
 3. **BeanFactoryPostProcessor.** Az objektumok létrehozása előtt módosíthatja a definíciókat, például feloldja a `${spring.datasource.url}` helyőrzőket.
-4. **Példányosítás a függőségi gráf szerint.** A konténer előbb a függőségeket hozza létre, aztán a függő beant. A singletonokat gyorsítótárban tartja, a prototype-okat nem jegyzi meg.
+4. **Példányosítás a függőségi gráf szerint.** A konstruktor meghívásához előbb annak paramétereit oldja fel. Mezőt és settert a példányosítás után tölt ki. A singletonokat gyorsítótárban tartja, a prototype-okat nem jegyzi meg.
    - **Körfüggőség** konstruktor-injektálással nem oldható fel: `BeanCurrentlyInCreationException`.
    - Setter- vagy mezőinjektálásnál a Spring „félkész” korai referenciával fel tudná oldani. A Spring Boot 2.6 óta azonban ez is alapból tiltott (`spring.main.allow-circular-references=false`). A körfüggőség tervezési hiba.
 5. **Használat.** A beanek injektálva, készen állnak. A kontextus eseményeket is közvetít (`ContextRefreshedEvent`, saját események).
@@ -359,7 +366,7 @@ flowchart TD
 
 - A **`BeanPostProcessor`** a konténer legfontosabb bővítési pontja. Ezen keresztül működik az `@Autowired` és a `@PostConstruct` feldolgozása, és itt cseréli le a konténer a beant **proxyra** `@Transactional`, `@Async` vagy `@Cacheable` esetén. Ezért a kontextusban (és így az injektált referenciában is) a proxy van, nem az eredeti objektum.
 - A **prototype** bean életciklusát a konténer csak a kiadásig kezeli: az init-callback lefut, a destroy-callback nem, a felszabadítás a kérő dolga (Prog5 00).
-- A `@Configuration` osztályt a Spring CGLIB-bel alosztályozza. Így ha egy `@Bean` metódus egy másikat hív, a hívás a konténer singletonját kapja vissza, nem egy új példányt.
+- Teljes `@Configuration` módban (`proxyBeanMethods = true`) egy másik `@Bean` metódus közvetlen hívása a konténeren át, a cél scope-ja szerint történik. `proxyBeanMethods = false` esetén ez közönséges Java-hívás. A függőség metódusparaméterként való átadása mindkét módban működik.
 
 ### 4.4. Futtatott példa: egy mini IoC-konténer 100 sorban
 
@@ -370,7 +377,7 @@ A konténer működési elve úgy mutatható be a legjobban, ha megírjuk a magj
 - Konstruktor- és mezőinjektálást végez, init-callbacket hív, és felismeri a körfüggőséget.
 - JDK 17-tel lefordítva és lefuttatva (a kimenet lent látható).
 
-A mini keretrendszer az SPECALK-07-ben az útvonalkezelésre és a proxyra koncentrált. Ez a változat a **konténerre**: scope-okra, feloldásra és hibákra.
+A mini konténer csak a példához szükséges részhalmazt kezeli. Egyszálú, osztályonként egy konstruktort és egyedi beannevet vár, a minősítő itt pontosan a névvel egyezik. A Spring ennél többféle feloldási szabályt ismer.
 
 ```java
 import java.lang.annotation.*;
@@ -399,6 +406,8 @@ final class MiniKontener {
             if (k == null) continue;
             String nev = k.value().isEmpty() ? kisbetus(c.getSimpleName()) : k.value();
             Hatokor h = c.getAnnotation(Hatokor.class);
+            if (definiciok.stream().anyMatch(d -> d.nev().equals(nev)))
+                throw new IllegalStateException("ismétlődő beannév: " + nev);
             definiciok.add(new Definicio(nev, c, h != null && h.value().equals("prototype"),
                                          c.isAnnotationPresent(Elsodleges.class)));
         }
@@ -426,7 +435,10 @@ final class MiniKontener {
         if (!keszulo.add(d.nev()))
             throw new IllegalStateException("körkörös függőség: " + String.join(" → ", keszulo) + " → " + d.nev());
         try {
-            Constructor<?> k = d.osztaly().getDeclaredConstructors()[0];
+            Constructor<?>[] konstruktorok = d.osztaly().getDeclaredConstructors();
+            if (konstruktorok.length != 1)
+                throw new IllegalStateException("egy konstruktor szükséges: " + d.nev());
+            Constructor<?> k = konstruktorok[0];
             Parameter[] ps = k.getParameters();
             Object[] args = new Object[ps.length];
             for (int i = 0; i < ps.length; i++) {                      // (d) konstruktor-injektálás
@@ -587,7 +599,7 @@ Az integráció kiterjed a kapcsolatpoolra, a tranzakciókra, a biztonságra, az
 | 2009 | Spring 3.0: Java-konfiguráció (`@Configuration`, `@Bean`), SpEL, REST-támogatás |
 | 2014 | **Spring Boot 1.0** |
 | 2017 | Spring 5: reaktív WebFlux, Kotlin-támogatás |
-| 2022 | Spring 6 és Boot 3: Java 17 alapkövetelmény, `javax.*` → `jakarta.*`, AOT és GraalVM natív image |
+| 2022 | Spring 6 és Boot 3: Java 17 alapkövetelmény, a Java EE API-knál áttérés a `jakarta.*` névtérre (a Java SE `javax.sql` például marad), AOT és GraalVM natív image |
 | 2025 | Spring 7 és Boot 4 |
 
 ### 5.2. A Spring Framework moduljai
@@ -626,7 +638,7 @@ A szóbelin gyakran ezekre gondolnak „modulokként”. Pontosan ezek **külön
 
 | Projekt | Mire való? | Kapcsolódó tétel |
 |---|---|---|
-| **Spring Boot** | Önállóan futtatható alkalmazás: auto-konfiguráció, **starterek**, beágyazott Tomcat, Jetty vagy Undertow, `application.properties`/YAML, profilok, Actuator (health, metrikák) | Prog5 02 |
+| **Spring Boot** | Önállóan futtatható alkalmazás: auto-konfiguráció, **starterek**, beágyazott Tomcat vagy Jetty, `application.properties`/YAML, profilok, Actuator (health, metrikák) | Prog5 02 |
 | **Spring Data** (JPA, JDBC, MongoDB, Redis…) | Repository-interfészekből generált adatelérés (`findByCim(...)`) | Prog5 07–08 |
 | **Spring Security** | Hitelesítés és jogosultságkezelés, szűrőlánc, OAuth2 és JWT | SPECALK-10, Prog5 03 |
 | **Spring Cloud** | Mikroszerviz-infrastruktúra: konfigurációs szerver, service discovery, gateway, circuit breaker | SPECALK-05 |
@@ -653,11 +665,11 @@ Az auto-konfiguráció **feltételes** bean-definíciókat tartalmaz:
 - `@ConditionalOnMissingBean`: nincs-e már saját bean,
 - `@ConditionalOnProperty`: be van-e kapcsolva az adott tulajdonság.
 
-Ezért a saját bean mindig felülírja az alapértelmezettet.
+Ha a Boot egy adott bean hiányához köti az alapértelmezést, akkor a megfelelő saját bean miatt ez a feltétel nem teljesül. Ez nem általános felülírás. Két saját, azonos típusú bean például továbbra is okozhat kétértelműséget.
 
 ### 5.4. Háromféle konfiguráció ugyanarra
 
-A konténer ugyanazokat a bean-definíciókat építi fel, bármelyik formából olvassa.
+Három alternatíva ugyanarra a feladatra. A példákban válassz egyet, így nem regisztrálod kétszer ugyanazt a komponenst.
 
 ```xml
 <!-- 1. XML (Spring 1.0 óta) -->
@@ -705,19 +717,21 @@ Vizsgacsapda a **self-invocation**: a `this.masikMetodus()` belső hívás nem m
 
 **Spring MVC.** Front controller minta.
 - A `DispatcherServlet` fogadja a kérést, a `HandlerMapping` megkeresi a `@Controller` vagy `@RestController` metódust.
-- A metódus modellt és nézetnevet ad vissza, a `ViewResolver` (Thymeleaf, JSP) pedig előállítja a HTML-t. REST esetén a visszatérési érték JSON-ná alakul.
+- A megfelelő `HandlerAdapter` meghívja a kezelőt. HTML-válasznál a `ViewResolver` a névhez nézetet keres, a `View` a modellből előállítja a választ. `@ResponseBody` esetén egy `HttpMessageConverter` írja a választ, például JSON-ként.
 - Klasszikus webalkalmazásban a `DispatcherServlet` a `web.xml`-ben szerepel, Servlet 3.0 óta `WebApplicationInitializer`-rel is regisztrálható. Spring Bootban az auto-konfiguráció regisztrálja.
 - Részletesen: SPECALK-07 (2.2) és Prog5 01.
 
 ### 5.6. Tesztelés Springgel
 
+Az egységteszt a 4.4. rész négyparaméteres `RendelesSzolgaltatas` osztályát használja. Az integrációs vázlat külön Spring-alkalmazást feltételez, egyetlen `Ertesito` beannel.
+
 ```java
 // Egységteszt: NINCS konténer, a konstruktor-injektálás miatt kézzel összerakható
 @Test
-void rendeles_az_elsodleges_ertesitovel() {
+void rendeles_az_atadott_ertesitovel() {
     Ertesito mock = Mockito.mock(Ertesito.class);
     when(mock.kuld(anyString())).thenReturn("ok");
-    var szolg = new RendelesSzolgaltatas(isbn -> "Egri csillagok", mock);
+    var szolg = new RendelesSzolgaltatas(isbn -> "Egri csillagok", mock, mock, new Kosar());
     assertEquals("ok", szolg.rendel("963"));
 }
 
@@ -740,17 +754,17 @@ class RendelesIT {
 4. **„Prototype: minden hívásra új példány.”** Nem metódushívásra, hanem minden **konténerbeli kikérésre**, illetve injektálási pontra. A singletonba egyszer injektált prototype végig ugyanaz (a futtatott példában `#1`).
 5. **„Az IoC és a DI ugyanaz.”** Az IoC az általános elv, a DI annak egy formája. IoC a sablonmetódus, a callback és az eseménykezelő is.
 6. **„A Spring singleton a GoF Singleton.”** A Spring singleton konténerenként és definíciónként egy példány, az osztály közönséges marad (3.1).
-7. **„A mezőinjektálás a legjobb, mert a legrövidebb.”** Az ajánlott a konstruktor-injektálás: `final` mezőt enged, a hiány induláskor kiderül, és konténer nélkül is tesztelhető.
+7. **„A mezőinjektálás a legjobb, mert a legrövidebb.”** Az ajánlott a konstruktor-injektálás: `final` mezőt enged, a hiány példányosításkor kiderülhet, és konténer nélkül is tesztelhető.
 8. **„Egyetlen konstruktornál kötelező az `@Autowired`.”** A Spring 4.3 óta nem kell.
-9. **„Ha `new`-val hozom létre, attól még bean.”** Nem az: a konténer nem tud róla, nem injektál bele (`NullPointerException`), és proxy sincs körülötte, így a `@Transactional` sem működik.
+9. **„A `new` dönti el, hogy bean-e.”** Az objektumot a konténer regisztrációja és kezelése teszi beanné. Egy `@Bean` metódusban `new`-val gyártott objektum is lehet bean, a kliensben külön létrehozott példányt a Spring magától nem kezeli.
 10. **„A singleton állapotot is tárolhat a felhasználónak.”** Minden szál közösen használja, ezért versenyhelyzet és adatszivárgás lesz belőle. A felhasználói adat paraméterbe vagy session-scope-ú beanbe való.
-11. **„Request-scope-ú beant egyszerűen beinjektálok a singletonba.”** Scoped proxy nélkül a kontextus el sem indul. A `@RequestScope` ezt alapból megoldja, a sima `@Scope("request")` nem.
+11. **„A singletonnak mindig jó a közvetlen request-függőség.”** Aktív kérés híján a feloldás hibát adhat. Használj `@RequestScope` proxyt vagy kérés közben lekért `ObjectProvider`-t.
 12. **„A prototype bean `@PreDestroy` metódusát is meghívja a konténer.”** Nem hívja meg, a felszabadítás a kérő dolga.
 13. **„A `BeanFactory` és az `ApplicationContext` ugyanaz.”** Az `ApplicationContext` a bővebb: mohó singleton-létrehozás, események, i18n, profilok, automatikus postprocesszorok.
 14. **„A Spring és a Spring Boot ugyanaz.”** A Boot a Frameworkre épülő automatikus konfiguráció és futtatási réteg. Önmagában nem helyettesíti a Springet.
 15. **„A DispatcherServlet-et a web.xml-ben kell beállítani.”** (örökölt anyag) Klasszikus WAR-alkalmazásban igen, Servlet 3.0 óta Java-kóddal is regisztrálható, Spring Bootban pedig automatikus.
 16. **„A Spring Security, Data, Boot a Spring Framework moduljai.”** Ezek külön projektek. A Framework moduljai a `spring-core`, `spring-beans`, `spring-context`, `spring-aop`, `spring-jdbc`, `spring-tx`, `spring-orm`, `spring-web`, `spring-webmvc`, `spring-webflux`, `spring-test` stb.
-17. **„A körfüggőséget a Spring mindig feloldja.”** Konstruktor-injektálásnál soha. Mezőinjektálásnál a Boot 2.6 óta alapból szintén hibát ad.
+17. **„A körfüggőséget a Spring mindig feloldja.”** Két, egymást közvetlenül konstruktorban igénylő bean nem hozható létre így. Mezőinjektálásnál a Boot 2.6 óta alapból szintén hibát ad.
 
 ---
 
@@ -758,8 +772,8 @@ class RendelesIT {
 
 - **Mi a különbség egy könyvtár és egy keretrendszer között?** A könyvtárat mi hívjuk, a keretrendszer hív minket (IoC, Hollywood-elv). A keret szerkezetet és életciklust ír elő, és bővítési pontokat ad.
 - **Mit jelent a DI, és mi a három módja?** Az objektum kívülről kapja a függőségeit, nem maga hozza létre őket. Konstruktoron (kötelező függőség, ajánlott), setteren (opcionális) vagy mezőn (tömör, de rejtett és nehezen tesztelhető) át.
-- **Két `Ertesito` megvalósítás van. Melyiket kapom?** Ha van `@Qualifier`, azt. Különben a `@Primary`-t, végül a paraméternévvel egyező nevűt. Ha egyik sem dönt, az alkalmazás nem indul el (`NoUniqueBeanDefinitionException`).
-- **Sorolja fel a scope-okat!** Singleton (alapértelmezett, konténerenként egy), prototype (kikérésenként új), request, session, application, websocket. Az utóbbiak csak webes környezetben vannak.
+- **Két `Ertesito` megvalósítás van. Melyiket kapom?** A `@Qualifier` szűkíti a jelölteket. Ha több marad, az egyetlen `@Primary`, egyébként például a névegyezés dönthet. Ha az egyértékű függőség továbbra sem egyértelmű, a bean létrehozása meghiúsul (`NoUniqueBeanDefinitionException`).
+- **Sorolja fel a scope-okat!** Singleton (alapértelmezett, bean-definíciónként és konténerenként egy), prototype (kikérésenként új), request, session, application, websocket. Az utóbbiak csak webes környezetben vannak.
 - **Mi történik, ha prototype-ot injektálok singletonba?** Egyszer kap egy példányt, és az nem cserélődik. Új példányhoz `ObjectProvider`, `@Lookup` vagy `Provider` kell.
 - **Mi az IoC-konténer, és hogyan működik?** Metaadatból bean-definíciókat épít, majd a függőségi gráf szerint létrehozza, injektálja és inicializálja a beaneket (singletont mohón). A `BeanPostProcessor`-ok proxyt tehetnek köréjük, leállításkor pedig destroy-callbacket hív.
 - **Mi a különbség a `BeanFactory` és az `ApplicationContext` között?** Az utóbbi a bővebb: mohó inicializálás, események, i18n, `Environment` és profilok, automatikus AOP és tranzakció.
@@ -772,10 +786,7 @@ class RendelesIT {
 
 ## Források
 
-- Programozás 5 (Spring) előadás és saját kidolgozás: `Anyagok/Prog5Elm/00_spring.md` (IoC, DI, AOP, MVC), `02_spring_boot.md` (scope-ok, profilok, Boot), `Eloadas_anyagok/00_spring.pdf`, `02_spring_boot.pdf` (helyi forrás)
-- Programozás 4 előadás: `Anyagok/Prog4Elm/03_mavengit2.pdf` (alkalmazásszerver mint keretrendszer, Java EE csomagok), `13_összefoglaló.pdf` (helyi forrás)
-- Örökölt kidolgozás: `Anyagok/ZAROVIZSGA_GYUJTO/SPECALK/SPECALK-09/SPECALK_9.pdf` (helyi forrás; a hibáit a 6. fejezet javítja)
-- Spring Framework Reference Documentation – The IoC Container (bean scopes, lifecycle callbacks, `BeanPostProcessor`, `ApplicationContext`): https://docs.spring.io/spring-framework/reference/core/beans.html
-- Spring Boot Reference Documentation – Auto-configuration: https://docs.spring.io/spring-boot/reference/using/auto-configuration.html
-- Martin Fowler: *Inversion of Control Containers and the Dependency Injection pattern* (2004): https://martinfowler.com/articles/injection.html
-- Kapcsolódó tételek: SPECALK-04 (rétegek), SPECALK-06 (SOLID, DIP), SPECALK-07 (reflexió, annotáció, proxy, saját mini keretrendszer), SPECALK-10 (Spring Security)
+- [Hivatalos tételsor](../../README.md#specalk), `spec-alk-2022-hu-221024020330.pdf`, SPECALK-2022-9. Összevetéshez `SPECALK_9.pdf`, 1–6. o.
+- `00_spring.pdf`, 9–13., 18–23. dia (IoC, konfiguráció, MVC), `02_spring_boot.pdf`, 4–8. dia (scope, Boot).
+- [Spring – hatókörök és proxyk](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html), [minősítők](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html), [életciklus](https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html), [konfigurációs módok](https://docs.spring.io/spring-framework/reference/core/beans/java/basic-concepts.html), [proxyzás](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html).
+- [DispatcherServlet](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html), [Spring Boot – automatikus konfiguráció](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html).

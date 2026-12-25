@@ -53,11 +53,13 @@ Az **x86 hibrid**. Megvannak a régi I/O-portok, a videomemória és a PCIe eszk
 
 A módszerek történetileg egymásra épülnek. Mindegyik újabb lépés **egyre több munkát vesz le a CPU-ról**.
 
+**Két külön döntést érdemes megkülönböztetni.** Az adatot a CPU vagy DMA viszi át. A kész állapotot lekérdezéssel vagy megszakítással észlelhetjük. A táblázat tipikus párosításokat mutat. DMA mellett is lehet lekérdezés, és egyetlen megszakítás több átvitelt is jelezhet.
+
 | Módszer | Ki mozgatja az adatot? | Honnan tudja a CPU, hogy kész? | CPU-terhelés |
 |---|---|---|---|
 | **Programozott I/O** (lekérdezéses, *polling*) | a CPU, szavanként | folyamatosan olvassa az állapotbitet (**tevékeny várakozás**) | a legnagyobb |
-| **Megszakításvezérelt I/O** | a CPU, szavanként | az eszköz **megszakítást** kér | közepes: nincs várakozás, de minden szónál megszakítás |
-| **DMA** | a **DMA-vezérlő** | egyetlen megszakítás a **blokk végén** | kicsi: csak az elején (beállítás) és a végén |
+| **Megszakításvezérelt I/O** | a CPU, szavanként | az eszköz **megszakítást** kér | közepes: nincs várakozás, de a megszakításkezelésnek ára van |
+| **DMA** | a **DMA-vezérlő** | a példában egy megszakítás a **blokk végén** | kicsi: csak az elején (beállítás) és a végén |
 | **I/O-csatorna, I/O-processzor** | önálló processzor | megszakítás egy egész parancssorozat végén | a legkisebb |
 
 ### 2.1 Programozott I/O és megszakításvezérelt I/O
@@ -67,7 +69,7 @@ A módszerek történetileg egymásra épülnek. Mindegyik újabb lépés **egyr
 - Egyszerű, de a CPU közben **semmi mást nem csinál**. Egy lassú eszköznél ez akár másodpercek elvesztegetését jelenti.
 - Ott jó, ahol a várakozás nagyon rövid, vagy a CPU-nak úgysincs más dolga (egyszerű beágyazott rendszer).
 
-**Megszakításvezérelt I/O:** a CPU kiadja a parancsot, a folyamat **blokkolódik**, és közben más folyamat fut. Amikor az eszköz kész, **megszakítást** (IRQ) kér. Ekkor:
+**Megszakításvezérelt I/O:** a CPU kiadja a parancsot, a példában a szinkron olvasást kérő folyamat **blokkolódik**, és közben más folyamat fut. Amikor az eszköz kész, **megszakítást** (IRQ) kér. Ekkor:
 
 1. a CPU elmenti a futó folyamat állapotát,
 2. a megszakításvektor alapján elindítja az eszköz **megszakításkezelőjét**,
@@ -77,8 +79,8 @@ A módszerek történetileg egymásra épülnek. Mindegyik újabb lépés **egyr
 
 Ha több eszköz osztozik egy megszakításvonalon, a kezelőnek végig kell kérdeznie, melyiküké a kérés.
 
-- Nincs tevékeny várakozás. **Az adatot viszont még mindig a CPU mozgatja**, és **minden egyes szó** egy megszakítással jár.
-- Egy 4 KiB-os blokk bájtonként **4096 megszakítás**, 32 bites szavanként 1024. Mindegyiknél le kell futnia az állapotmentésnek és a kezelőnek. Ezt a terhet szünteti meg a DMA.
+- A példában a CPU mozgatja az adatot. Egyszavas eszközregiszternél minden szó kiválthat egy megszakítást. FIFO-puffer esetén egyetlen megszakításkor több szó is átvehető.
+- Ha minden átviteli egység külön megszakítást okoz, egy 4 KiB-os blokk bájtonként **4096 megszakítás**, 32 bites szavanként 1024. Mindegyiknél le kell futnia az állapotmentésnek és a kezelőnek. Ezt a terhet szünteti meg a DMA.
 
 ```mermaid
 flowchart TB
@@ -165,7 +167,7 @@ A **közvetlen memória-hozzáférés** azt jelenti, hogy a perifériavezérlő 
 1. **az elején** beprogramozza a DMA-vezérlőt, és
 2. **a végén** kap egyetlen megszakítást.
 
-A DMA-vezérlő **nem processzor**, nem futtat programot. Egy egyszerű hardveres állapotgép néhány regiszterrel:
+A klasszikus példában a DMA-vezérlő egyszerű hardveres állapotgép. A következő regiszterekkel írjuk le a működését.
 
 | Regiszter | Tartalma |
 |---|---|
@@ -280,10 +282,10 @@ Ki írja a memóriába az adatot?
 - **Versengés a sínért:** a DMA-átvitel alatt a CPU memóriaelérései várhatnak. Több DMA-eszköz egymással is verseng.
 - **Gyorsítótár-koherencia:** a DMA a memóriát írja, a CPU cache-ében pedig régi adat lehet. Erre két megoldás van:
   - a hardver figyeli (*snooping*) és érvényteleníti a cache-sorokat,
-  - vagy a meghajtó az átvitel előtt kiírja, utána érvényteleníti a puffer cache-sorait.
-- **Fizikai címek és lapozás:** a DMA-vezérlő **fizikai** címekkel dolgozik. A puffer lapját az átvitel idejére **rögzíteni kell a memóriában** (*pinning*), különben a lapozás közben kiírhatná, és a DMA egy másik folyamat lapjára írna.
+  - nem koherens rendszeren a meghajtó a DMA-kezelő felületen át, az adatirány szerint szinkronizál. Írás előtt az eszköznek látnia kell a CPU adatait, beolvasás után a CPU-nak az eszköz eredményét.
+- **Melyik cím kerül a vezérlőbe?** A meghajtó a pufferhez az eszköz számára használható **DMA-címet** kér. Ez egyszerű gépen megegyezhet a fizikai címmel, IOMMU mellett eltérhet tőle. A CPU virtuális mutatóját nem lehet egyszerűen beírni. A leképezésnek és a mögötte lévő memóriának az átvitel végéig érvényesnek kell maradnia. Közvetlenül használt, lapozható felhasználói puffernél ehhez a lapok rögzítése (*pinning*) is szükséges lehet.
 - **Biztonság:** egy rosszindulatú DMA-képes eszköz bármit olvashatna a memóriából (DMA-támadás, például Thunderboltra dugott eszközzel). Ez ellen az **IOMMU** véd: az eszköz is csak a neki leképezett címeket érheti el.
-- **Kis átvitelnél nem éri meg:** a beállítás költsége nagyobb, mint a nyereség. Ezért a lassú, kevés adatot adó eszközök (billentyűzet) megszakításosak maradnak.
+- **Kis átvitel.** A beállítás költsége meghaladhatja a nyereséget. Ha például csak egy állapotregiszter értékére van szükség, egyszerűbb közvetlenül kiolvasni.
 
 ## 4. A merevlemez és az olvasás problémái
 
@@ -398,7 +400,7 @@ Egy lemezhez egyszerre sok kérés érkezhet. A meghajtó **várakozási sort** 
   - Hátránya: a középső cilinderek kétszer olyan gyakran kerülnek sorra, mint a szélsők. Egy éppen elhagyott szélső kérés majdnem két teljes utat vár.
 - **C-SCAN** (*Circular SCAN*): csak **egy irányban** szolgál ki. A végére érve a fej **visszaugrik a lemez elejére**, és a visszaút alatt nem szolgál ki. A lemezt körnek tekinti, ezért **egyenletesebb a várakozási idő**.
 - **LOOK** és **C-LOOK:** a SCAN és a C-SCAN gyakorlati változatai. A fej **csak az adott irány utolsó kéréséig** megy, nem a lemez széléig. A C-LOOK a legtávolabbi kéréshez ugrik vissza. Tanenbaum „lift” algoritmusa valójában ilyen.
-- **N-lépéses SCAN és FSCAN:** a sort N méretű adagokra bontják, és mindig csak a lezárt adagot pásztázzák. Az FSCAN-nél két sor van, és a pásztázás alatt érkező kérések a másikba kerülnek. Így az újonnan érkező kérések nem tudják a fejet „egy helyben tartani”.
+- **N-lépéses SCAN:** a sort N méretű adagokra bontják, és mindig csak a lezárt adagot pásztázzák. Az **FSCAN** esetén két sor van, és a pásztázás alatt érkező kérések a másikba kerülnek. Így az újonnan érkező kérések nem tudják a fejet „egy helyben tartani”.
 - **Határidős ütemezők** (például Linux *deadline*): alapvetően rendezett, pásztázó sorrend. Minden kérésnek azonban **határideje** is van, és a lejárt kérés előrébb kerül. Így korlátos a késés.
 
 ```mermaid
@@ -534,7 +536,7 @@ $$P = D_1 \oplus D_2 \oplus D_3 \quad\Rightarrow\quad D_2 = D_1 \oplus D_3 \oplu
   - **hardveres:** RAID-vezérlőkártya, saját processzorral és gyakran akkumulátoros írási gyorsítótárral,
   - **szoftveres:** az OS végzi, például Linux `mdadm`, Windows Storage Spaces, ZFS. Ez ma egyre gyakoribb, mert a CPU bőven elbírja a paritásszámítást.
 
-**A RAID nem mentés!** A RAID a lemez **meghibásodása** ellen véd. A véletlen törlés, a zsarolóvírus, a fájlrendszer-hiba vagy a tűz ellen nem: a törlés azonnal minden lemezre „tükröződik”.
+**A RAID nem mentés!** A redundáns szintek meghatározott számú lemez kiesését viselik el. A RAID 0 ezt sem biztosítja. A véletlen törlés, a zsarolóvírus, a fájlrendszer-hiba vagy a tűz ellen nem: a törlés azonnal minden lemezre „tükröződik”.
 
 ### 6.2 A RAID-szintek
 
@@ -571,7 +573,7 @@ A táblázatokban az oszlopok a lemezek, a sorok a csíkok. *A1, A2…* adatcsí
 
 **RAID 3 – bájtszintű csíkozás, külön paritáslemezzel**
 
-- Kis (bájtnyi) csíkok, egy dedikált paritáslemez. Minden kérés **minden lemezt** megmozgat, szinkron forgással.
+- Kis (bájtnyi) csíkok, egy dedikált paritáslemez. Az adatműveletben a szinkronban forgó **adatlemezek** együtt vesznek részt. Ép tömb normál olvasásához a paritásra nincs szükség.
 - Nagy, soros átvitelnél (például videó) gyors. Viszont **egyszerre csak egy kérést** tud kiszolgálni, mert minden kérés az összes lemezt lefoglalja.
 - Ma ritka.
 
@@ -596,7 +598,7 @@ A táblázatokban az oszlopok a lemezek, a sorok a csíkok. *A1, A2…* adatcsí
 
 - A RAID 4 javítása: a paritás **csíkonként más lemezre** kerül, így nincs kitüntetett paritáslemez, és a terhelés egyenletes.
 - **Legalább 3 lemez** kell. Kapacitás: **(n − 1) × C**. **Egy lemez** kiesését viseli el.
-- Olvasásban közel n-szeres. A **kis írás** viszont drága, mert a paritást is frissíteni kell (*read-modify-write*): egy logikai írás **4 fizikai I/O** (lásd az ábrát).
+- Sok független olvasás szétosztható a lemezek között. A **kis írás** viszont drága, mert a paritást is frissíteni kell (*read-modify-write*): egy logikai írás **4 fizikai I/O** (lásd az ábrát).
 - Sérült módban minden olvasás, amely a kiesett lemezt érintené, **az összes többi lemez** olvasásával jár.
 - Az újraépítés alatt egy **második hiba** (vagy egy olvashatatlan szektor a maradék lemezeken) **adatvesztést** okoz. Nagy lemezeknél az újraépítés órákig vagy napokig tart, ezért ez valós kockázat.
 - Áramszünetnél a csík és a paritás közötti eltérés („írási lyuk”, *write hole*) ellen akkumulátoros vezérlő-gyorsítótár vagy napló véd.
@@ -624,7 +626,7 @@ Számpélda az előző értékekkel: D1 = 1011 helyére D1' = 0011 kerül. Ekkor
 
 - Csíkonként **két független paritás**. A *P* a szokásos XOR, a *Q* egy másik kód, tipikusan Reed–Solomon (Galois-test fölötti súlyozott összeg). Két egyenletből két ismeretlen, vagyis **bármely két lemez** kiesése javítható.
 - **Legalább 4 lemez** kell. Kapacitás: **(n − 2) × C**. Egy kis írás **6 fizikai I/O**: 3 olvasás (adat, P, Q) és 3 írás.
-- **Nagy kapacitású lemezeknél ma ez az ajánlott** paritásos szint: a hosszú újraépítés alatt is marad egy lemeznyi védelem.
+- **Nagy kapacitású lemezeknél előnyös lehet**: a hosszú újraépítés alatt is marad egy lemeznyi védelem.
 
 **Egymásba ágyazott szintek: RAID 10 és RAID 01**
 
@@ -661,7 +663,7 @@ flowchart TB
     class D3,D4,E2 ok
 ```
 
-4 lemeznél, egy kiesés után a maradék 3 közül:
+Négy lemeznél tegyük fel, hogy az újraépítés előtt még egy lemez kiesik, és a három megmaradt lemez bármelyike azonos eséllyel hibásodik meg. Ekkor a második hibát így viseli el a tömb.
 
 - **RAID 10:** csak az 1 tükörtárs kiesése végzetes, a túlélés esélye **2/3**.
 - **RAID 01:** egy kiesés az egész A csíkot leállítja, így a B oldal mindkét lemeze kritikus. A túlélés esélye csak **1/3**.
@@ -673,13 +675,13 @@ A RAID 10 újraépítése is olcsóbb, mert csak egy lemezt kell másolni. **Ez�
 
 ### 6.3 Összehasonlítás
 
-*n* lemez, egyenként *C* kapacitással. Az utolsó oszlop 4 darab 4 TB-os lemezzel számol.
+*n* lemez, egyenként *C* kapacitással. Az olvasási szorzók sok független kérés elméleti felső becslései. Egyetlen blokk olvasása nem lesz ennyiszer gyorsabb. A kis írás költségét gyorsítótár nélküli, részleges csíkfrissítésre adjuk meg. Teljes csík írásakor az új adatokból közvetlenül képezhető a paritás. Az utolsó oszlop 4 darab 4 TB-os lemezzel számol.
 
 | Szint | Min. lemez | Hasznos kapacitás | Hibatűrés | Olvasás | Kis írás ára | Tipikus használat | 4 × 4 TB |
 |---|---|---|---|---|---|---|---|
 | **0** | 2 | n·C | **0** lemez | n× | 1 I/O | ideiglenes adat, gyorsítótár | 16 TB |
 | **1** | 2 | C (kétlemezes tükörnél n·C/2) | n − 1 | akár n× | n írás (egyidejűleg) | rendszerlemez, kis szerver | 4 TB (4-es tükör) |
-| **2** | ~7 | kb. 4/7·n·C | 1 | soros: gyors | — | elavult | — |
+| **2** | kódfüggő | k·C, ha k adatlemez van | egyszeres hibajavítás | soros: gyors | kódfüggő | pl. 4 adat + 3 ellenőrző lemez | — |
 | **3** | 3 | (n−1)·C | 1 | soros: gyors, egyszerre 1 kérés | minden lemez | elavult, régen videó | 12 TB |
 | **4** | 3 | (n−1)·C | 1 | (n−1)× | 4 I/O, paritáslemez-torlódás | ritka (NetApp WAFL) | 12 TB |
 | **5** | 3 | (n−1)·C | 1 | ≈ n× | **4 I/O** | fájlszerver, olvasásközpontú | 12 TB |
@@ -724,7 +726,7 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 - **„A leggyakrabban használt adatok legyenek a lemez közepén”** – a **középső cilindereken**, nem a tányér közepén. Onnan legkisebb az átlagos keresési távolság.
 - **„Disk cache: tároljuk a leggyakoribb adatokat többször.”** A gyorsítótár a blokkok másolata a **RAM-ban**, nem a lemezen tárolt többszörös példány.
 - **„RAID 0 = a lemezek egyszerű összefűzése.”** A RAID 0 **csíkozás** (ettől párhuzamos és gyors). Az egyszerű összefűzés a JBOD/spanning, ennek nincs sebességelőnye.
-- **„RAID 6: a paritást soronként és oszloponként számolják.”** A szabványos RAID 6 csíkonként **P (XOR) és Q (Reed–Solomon)** paritást tárol. A „sor–átló” paritás csak egy gyártói változat (RAID-DP). A „**nem terjedt el**” állítás is elavult: nagy lemezeknél ma éppen a RAID 6 az ajánlott.
+- **RAID 6** esetén a lényeg a két tetszőleges lemezkiesés elviselése. A P és Q paritás ennek gyakori megvalósítása, a konkrét kódolás változhat.
 - **A „RAID 7” nem szabványos szint**, hanem egy cég termékének neve.
 - **„A RAID véd az adatvesztés ellen.”** Csak a **lemezhiba** ellen. Törlés, vírus és fájlrendszer-hiba ellen **mentés** kell.
 - **„A fej kb. 1 nm-es légpárnán repül.”** Nagyságrendileg **néhány nm**. A lényeg, hogy egy porszem (µm-es) is fejütközést okoz.
@@ -748,11 +750,6 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás (helyi forrás) · Kapott PDF – 1–5. oldal (helyi forrás)
-- Hálózati és számítógépes ismeretek – régebbi (2018-as tételsorhoz készült) kidolgozás, I/O, lemezkezelés és RAID fejezet (helyi forrás)
-- Operációs rendszerek előadás, 8. I/O (PTE MIK, 2016/17 tavasz): I/O-technikák, DMA, I/O-szoftver rétegei, lemezfej-ütemezés, RAID, hibakezelés (helyi forrás)
-- Várady Géza: Számítógép-architektúrák – Mágneses háttértárak (CHS/LBA, NCQ/TCQ, UltraDMA) (helyi forrás)
-- A. S. Tanenbaum, H. Bos: *Modern operációs rendszerek*, 5. fejezet (Input/Output: DMA, megszakítások, lemezkar-ütemezés, hibakezelés, RAID)
-- A. Silberschatz, P. B. Galvin, G. Gagne: *Operating System Concepts*, Mass-Storage Structure fejezet (lemezütemezési példa, RAID)
-- W. Stallings: *Operating Systems: Internals and Design Principles*, I/O Management and Disk Scheduling fejezet (pufferelés, FSCAN, RAID)
-- D. A. Patterson, G. Gibson, R. H. Katz: *A Case for Redundant Arrays of Inexpensive Disks (RAID)*, ACM SIGMOD, 1988
+- [Hivatalos tételsor](../../README.md#netcomp), `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-6. Összevetéshez `6_2022.docx` és `6_NETCOMP-2022-6.pdf`, 1–5. o.
+- `OS_2016_17_tavasz_EA08_IO.pdf`, 26–40. o. (megszakítás és DMA, különösen 37–39.), 79–84. o. (ütemezés), 86–98. o. (RAID). `02_szam_arch_merevlemez.pdf`, 12. és 24. o. (NCQ, CHS és LBA).
+- [Linux – DMA-címek és koherencia](https://docs.kernel.org/core-api/dma-api-howto.html?highlight=dma_unmap_addr_set), [Linux – paritás és félbemaradt írás](https://docs.kernel.org/5.18/driver-api/md/raid5-ppl.html).

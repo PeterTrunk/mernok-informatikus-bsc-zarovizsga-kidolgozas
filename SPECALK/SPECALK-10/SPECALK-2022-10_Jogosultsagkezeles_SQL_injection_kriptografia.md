@@ -14,7 +14,7 @@
 2. **Rétegenként:** kliens → hálózat → web/API → üzleti logika → adatelérés → adatbázis → infrastruktúra, naplózás. Minden réteg önállóan is ellenőriz, mert a kliensben soha nem bízunk.
 3. **SQL injection.**
    - Lényege: az adat kódként értelmeződik.
-   - Típusai, futtatott példán.
+   - Típusok és a biztonságos lekérdezés bemutatása SQLite-ban.
    - Védekezés: **paraméterezett lekérdezés**, ORM/Criteria, fehérlista, legkisebb jogú DB-felhasználó, WAF, tesztelés.
 4. **Hálózati adatbiztonság.**
    - Kihívások: lehallgatás, módosítás, megszemélyesítés, visszajátszás, letagadás.
@@ -39,7 +39,7 @@
 | **Elszámoltathatóság** (*accounting/auditing*) | Ki, mikor, mit csinált? | auditnapló |
 
 - A fenti **AAA** mellett a **CIA-hármas** a védendő tulajdonságokat adja: bizalmasság (*confidentiality*), sértetlenség (*integrity*) és rendelkezésre állás (*availability*). Gyakran kiegészül a hitelességgel és a letagadhatatlansággal.
-- HTTP-ben a sikertelen **hitelesítés** válasza `401 Unauthorized` (a név félrevezető), a hiányzó **jogosultságé** `403 Forbidden`.
+- **HTTP API-ban** érvényes hitelesítési adat híján a szerver `401 Unauthorized` választ küld `WWW-Authenticate` fejléccel. Ha a hitelesített felhasználó joga kevés, tipikusan `403 Forbidden` a válasz. Űrlapos belépésnél a böngésző átirányítást is kaphat a belépőoldalra.
 - Az örökölt anyag szerint a jogosultság megszorításokhoz is köthető, például napszakhoz, helyhez vagy a párhuzamos bejelentkezések számához. Ez már az attribútumalapú (ABAC) szemlélet.
 
 ### 1.2. Biztonsági tervezési elvek
@@ -70,7 +70,7 @@ A klasszikus forrás Saltzer és Schroeder 1975-ös cikke, ezt egészítik ki a 
 | **ACL** | Erőforrásonkénti lista arról, hogy ki mit tehet vele. | fájlrendszer, Spring Security ACL |
 
 A Prog4 és Prog5 előadás **FUSZEMAT**-ja (funkció–szerepkör mátrix) RBAC:
-- **Sosem adunk jogot közvetlenül egy felhasználónak**, mert „egy user bármikor távozhat”.
+- A FUSZEMAT példájában a jogokat **szerepkörhöz** rendeljük. Munkakörváltáskor így a felhasználó szerepköreit kell módosítani.
 - A felhasználó szerepkört kap. A szerepkörhöz tartozó engedélyeket az **üzemeltető** állítja (paramétertábla), azt pedig, hogy melyik funkció milyen engedélyt kér, a **programkód** határozza meg.
 
 ```mermaid
@@ -115,7 +115,7 @@ flowchart LR
 |---|---|---|
 | **Kliens (böngésző, mobil)** | A kliens **nem megbízható**: a gomb elrejtése csak kényelem, nem védelem. A validáció itt csak a felhasználói élményt szolgálja. Titkos kulcs, jelszó vagy üzleti szabály nem kerülhet a kliensbe. | kimeneti kódolás XSS ellen, Content Security Policy, `HttpOnly`/`Secure`/`SameSite` süti, CSRF-token |
 | **Hálózat, szállítás** | Lehallgatás, módosítás, megszemélyesítés ellen (4. fejezet). Csak a szükséges portok legyenek nyitva. | TLS 1.2/1.3, HSTS, tanúsítványok, tűzfal, DMZ, VPN, WAF, rate limiting, mTLS a szolgáltatások között |
-| **Web/API (kontroller)** | Minden kérésnél hitelesítés. URL- és HTTP-metódus-szintű szabályok, alapból tiltás. Kliensoldali hívásnál CORS. | Spring Security szűrőlánc, munkamenet (`JSESSIONID`) vagy JWT, OAuth 2.0 / OpenID Connect, `web.xml` `<security-constraint>` |
+| **Web/API (kontroller)** | A védett végpontokon hitelesítés. URL- és HTTP-metódus-szintű szabályok, alapból tiltás. A CORS a más eredetű böngészős hozzáférést szabályozza, önmagában nem jogosultság-ellenőrzés. | Spring Security szűrőlánc, munkamenet (`JSESSIONID`) vagy JWT, OAuth 2.0 / OpenID Connect, `web.xml` `<security-constraint>` |
 | **Üzleti logika (service)** | **Metódusszintű** jogosultság, és ami a leggyakrabban kimarad: **objektumszintű** ellenőrzés. Nem elég, hogy olvasó vagy, a 42-es rendelésnek a tiéd kell lennie (IDOR/BOLA). Ide tartoznak az üzleti szabályok is (négy szem elve, limitek). | `@PreAuthorize`, `@PostAuthorize`, `@RolesAllowed`, saját ellenőrzés a tulajdonosra |
 | **Adatelérés (DAO, repository)** | Injection elleni védelem, és az alkalmazás **saját, legkisebb jogú DB-fiókkal** csatlakozik. A kapcsolódási adat nincs a kódba égetve. | `PreparedStatement`, JPA-paraméterek, Criteria API; JNDI `DataSource`, külső `.properties`, vault |
 | **Adatbázis** | Objektum- és rendszerjogok, szerepkörök, sorszintű szűrés, a tárolt adat titkosítása, audit. | Oracle `GRANT`/`REVOKE`, `CREATE ROLE`, nézetek, **VPD**, Label Security, TDE, `AUDIT` |
@@ -143,7 +143,7 @@ ALTER USER app_user DEFAULT ROLE konyvtar_iro;
 GRANT SELECT ON konyvtar.konyv TO riport_user WITH GRANT OPTION;
 REVOKE SELECT ON konyvtar.konyv FROM riport_user;                -- a továbbadott jogok is kaszkádolva elvesznek
 
--- Oszlopszintű elrejtés nézettel: a jelszólenyomatot senki nem olvassa közvetlenül
+-- Az olvasó csak a nézetre kap SELECT jogot. Az alaptáblához más szerepen át se férjen hozzá.
 CREATE VIEW konyvtar.felhasznalo_publikus AS SELECT nev, szerep FROM konyvtar.felhasznalo;
 GRANT SELECT ON konyvtar.felhasznalo_publikus TO konyvtar_olvaso;
 ```
@@ -167,86 +167,55 @@ Az **SQL injection** (SQL-befecskendezés) akkor történik, amikor az alkalmaz�
 
 Ez az **injection** hibacsalád legismertebb tagja. Ugyanez az elv érvényes a JPQL/HQL-, LDAP-, OS-parancs-, XPath- és NoSQL-injectionre is.
 
-A Prog4 10. diájának kérdése: `"SELECT * FROM table WHERE id = " + id + ";"` – mi a hiba? Az, hogy az `id` értéke a kód része lesz. A dia képén egy játék stáblistájában szerepel az `ALEX CARR'); DROP TABLE BACKERS;` „név”.
+A `10_db.pdf` 16. oldalán a hiba az, hogy a program a bemenetből építi az utasítás szövegét. A jelenséget aszerint is csoportosíthatjuk, hogyan válik láthatóvá a hatása. **Közvetlen** esetben az eredmény vagy hibaüzenet árul el adatot, **vak** esetben csak a válasz viselkedése változik. **Másodlagos** esetben egy korábban eltárolt értéket használnak fel később hibásan. Ez utóbbi az időpontra vonatkozik, így a másik két típussal együtt is előfordulhat.
 
-```mermaid
-flowchart LR
-    I["Bemenet:<br/>admin' --"] --> C["Összefűzés:<br/>WHERE nev = 'admin' --'<br/>AND jelszo_hash = '…'"]
-    C --> P["Az SQL-értelmező a --<br/>után mindent megjegyzésnek vesz"]
-    P --> R["A jelszóellenőrzés<br/>eltűnt: belépés adminként"]
-    I2["Ugyanez paraméterként:<br/>nev = ?"] --> P2["A meghajtó külön küldi az<br/>utasítást és az értéket"]
-    P2 --> R2["Olyan felhasználó nincs,<br/>akinek a neve admin' --"]
-```
+### 3.2. Miért működik az aposztrófos név is?
 
-### 3.2. Futtatott példa (Python + SQLite)
-
-Ugyanezt a JDBC is így csinálja, lásd lent. A program egy `felhasznalo` és egy `konyv` táblán mutatja a támadásokat.
+Az `O'Brien` érvényes szerzőnév. Az adatbázis a kötött paramétert egyetlen értékként kapja meg. A rendezési oszlop viszont a lekérdezés szerkezetéhez tartozik, ezért a program két saját, rögzített oszlopnév közül választ.
 
 ```python
 import sqlite3
+
 db = sqlite3.connect(":memory:")
-db.executescript("""
-CREATE TABLE felhasznalo (nev TEXT PRIMARY KEY, jelszo_hash TEXT, szerep TEXT);
-INSERT INTO felhasznalo VALUES ('admin', 'x9f…', 'ADMIN'), ('anna', 'a1c…', 'OLVASO');
-CREATE TABLE konyv (id INTEGER PRIMARY KEY, cim TEXT, ar INTEGER);
-INSERT INTO konyv VALUES (1, 'Egri csillagok', 3990), (2, 'Az ember tragédiája', 2490);
-""")
+db.execute("CREATE TABLE konyv (cim TEXT, szerzo TEXT)")
+db.execute("INSERT INTO konyv VALUES (?, ?)", ("Teszt", "O'Brien"))
 
-def belep_rossz(nev, hash_):          # ROSSZ: összefűzés
-    sql = f"SELECT nev, szerep FROM felhasznalo WHERE nev = '{nev}' AND jelszo_hash = '{hash_}'"
-    return db.execute(sql).fetchall()
+def keres(nev, rendezes):
+    oszlopok = {"cím": "cim", "szerző": "szerzo"}
+    if rendezes not in oszlopok:
+        raise ValueError("Ismeretlen rendezés")
+    sql = "SELECT cim FROM konyv WHERE szerzo = ? ORDER BY " + oszlopok[rendezes]
+    return db.execute(sql, (nev,)).fetchall()
 
-def belep_jo(nev, hash_):             # JÓ: paraméterezett lekérdezés
-    return db.execute("SELECT nev, szerep FROM felhasznalo WHERE nev = ? AND jelszo_hash = ?",
-                      (nev, hash_)).fetchall()
-
-def keres_rossz(szo):
-    return db.execute(f"SELECT cim, ar FROM konyv WHERE cim LIKE '%{szo}%'").fetchall()
-
-ENGEDETT = {"cim", "ar"}              # ORDER BY oszlopnév NEM paraméterezhető → fehérlista
-def rendez(oszlop):
-    if oszlop not in ENGEDETT:
-        raise ValueError(f"nem engedélyezett oszlop: {oszlop!r}")
-    return db.execute(f"SELECT cim FROM konyv ORDER BY {oszlop}").fetchall()
+assert keres("O'Brien", "cím") == [("Teszt",)]
+assert keres("Más", "szerző") == []
+try:
+    keres("O'Brien", "ár")
+except ValueError:
+    pass
+else:
+    raise AssertionError("A nem engedélyezett rendezést el kell utasítani")
+db.close()
 ```
 
-| Támadás | Bemenet | Keletkező SQL | Eredmény összefűzéssel | Paraméterezve |
-|---|---|---|---|---|
-| **Belépés megkerülése** (megjegyzés) | név: `admin' --` | `… WHERE nev = 'admin' --' AND jelszo_hash = 'akármi'` | `[('admin', 'ADMIN')]`: **adminként bent** | `[]` |
-| **Mindig igaz feltétel** | név és jelszó: `x' OR '1'='1` | `… WHERE nev = 'x' OR '1'='1' AND jelszo_hash = 'x' OR '1'='1'` | **mindkét felhasználó** visszajön | `[]` |
-| **UNION-alapú adatlopás** (keresőmező) | `' UNION SELECT nev, jelszo_hash FROM felhasznalo --` | `… WHERE cim LIKE '%' UNION SELECT nev, jelszo_hash FROM felhasznalo --%'` | a könyvek mellett `('admin', 'x9f…'), ('anna', 'a1c…')`: **a jelszólenyomatok kiszivárogtak** | `[]` |
-| **Oszlopnév-befecskendezés** | rendezés: `ar; DROP TABLE konyv` | – | – | fehérlista: `nem engedélyezett oszlop` |
-
-A futás valós kimenete a fenti táblázat eredményoszlopaiban szerepel.
-
-**Az SQL injection típusai:**
-- **In-band**, amikor az eredmény a válaszban látszik:
-  - **UNION-alapú**: más tábla sorai fűződnek a kimenethez,
-  - **hibaüzenet-alapú**: a DB-hibaüzenet árulja el a szerkezetet, ezért éles rendszer ne mutasson részletes hibát.
-- **Vak** (*blind*), amikor nincs látható kimenet:
-  - **logikai**: igaz vagy hamis feltételre más az oldal,
-  - **időalapú**: `SLEEP` vagy `DBMS_LOCK.SLEEP` késlelteti a választ.
-- **Out-of-band**: a DB maga küld adatot kifelé, például DNS- vagy HTTP-kérésben.
-- **Másodrendű** (*second-order*): az eltárolt adat egy későbbi, már összefűzött lekérdezésben „robban”.
-- **Halmozott utasítás** (`; DROP TABLE …`): csak ott működik, ahol a meghajtó egy hívásban több utasítást enged. A JDBC és az Oracle alapból nem engedi, de erre nem szabad építeni.
+**Mit bizonyít a próba?** A teljes név alapján megkapjuk a könyvet, más névvel üres az eredmény, az ismeretlen rendezési kulcs pedig már az adatbázis-hívás előtt hibát ad.
 
 ### 3.3. Védekezés
 
 | # | Módszer | Megjegyzés |
 |---|---|---|
-| 1 | **Paraméterezett lekérdezés** (prepared statement, kötött változó) | **Az elsődleges védelem.** Az utasítás és az adat külön utazik, a `?` helyére kerülő érték soha nem értelmeződik SQL-ként. Oracle-ben ráadásul gyorsabb is, mert a kötött változóval a végrehajtási terv újrahasznosul. |
+| 1 | **Paraméterezett lekérdezés** (prepared statement, kötött változó) | **Az elsődleges védelem.** A program rögzíti az SQL szerkezetét, a `?` helyére adatot köt. A végrehajtási terv esetleges újrafelhasználása külön teljesítménykérdés. |
 | 2 | **ORM, JPA paraméterekkel**, Criteria API, Spring Data-metódusnevek | Csak akkor véd, ha a JPQL-t sem fűzzük össze: `:nev` paraméter, nem `"… = '" + nev + "'"`. |
 | 3 | **Fehérlistás validáció** | Ahol nem lehet paraméter (oszlopnév, `ASC`/`DESC`, táblanév), ott csak előre engedélyezett értéket fogadunk el. Típusellenőrzés: az `id` legyen `long`. |
 | 4 | **Tárolt eljárás** | Csak akkor véd, ha az eljárás **belül sem** fűz össze dinamikus SQL-t. Az `EXECUTE IMMEDIATE 'SELECT … ' \|\| p_nev` ugyanúgy sebezhető. PL/SQL-ben az `EXECUTE IMMEDIATE … USING p_nev` a helyes forma. |
 | 5 | **Legkisebb jogú DB-fiók** | Az injection kárát korlátozza: az alkalmazás felhasználója ne lásson más sémát, és ne futtathasson DDL-t (`DROP`). |
 | 6 | **Escape-elés** | Csak végső esetben, a meghajtó vagy a DB saját függvényével (`DBMS_ASSERT` Oracle-ben). Saját „aposztrófcsere” hibás. |
-| 7 | **Feketelista, szűrés, WAF** | Csak kiegészítő, az **észlelésre** jó. Kódolással (`%27`, `CHAR(39)`) megkerülhető, ezért nem elsődleges védelem. |
+| 7 | **Feketelista, WAF** | Kiegészítő szűrés és észlelés. A tiltólista jogos neveket is kizárhat, és nem garantálja a lekérdezés szerkezetét. |
 | 8 | **Ellenőrzés** | Kódáttekintés, statikus elemzés (SAST), sérülékenységvizsgálat (`sqlmap`, Burp, Nessus), penetrációs teszt. |
 
 ```java
-// ROSSZ (Prog4 10. dia)
-String sql = "SELECT * FROM konyv WHERE id = " + id;
-ResultSet rs = conn.createStatement().executeQuery(sql);
+// Önálló részletek különböző adatelérési megoldásokhoz.
+// LIKE esetén a % és _ mintaelem marad. Pontos egyezéshez használjunk = operátort.
 
 // JÓ: JDBC PreparedStatement
 try (PreparedStatement ps = conn.prepareStatement("SELECT cim, ar FROM konyv WHERE cim LIKE ?")) {
@@ -283,7 +252,7 @@ List<Konyv> findByCimContaining(String cim);
 | **Módosítás útközben** | sértetlenség | MAC, AEAD, aláírás | HMAC-SHA-256, GCM-tag |
 | **Megszemélyesítés, közbeékelődés** (MITM) | hitelesség | tanúsítvány, digitális aláírás | **RSA**, ECDSA, X.509 PKI |
 | **Kulcselosztás**: honnan lesz közös titok? | – | kulcscsere | **(EC)DH** |
-| **Visszajátszás** (*replay*) | frissesség | nonce, időbélyeg, sorszám | TLS-rekordsorszám, JWT `exp` |
+| **Visszajátszás** (*replay*) | frissesség | sorszám, ellenőrzött egyszer használatos azonosító | A JWT `exp` csak a felhasználás idejét korlátozza. Lejárat előtt ugyanaz a bearer token újra felhasználható. |
 | **Letagadás** | letagadhatatlanság | digitális aláírás | RSA-PSS, ECDSA |
 | **Utólagos visszafejtés** (ellopott szerverkulccsal) | előre titkosság (*forward secrecy*) | **efemer** kulcscsere | ECDHE |
 | **Szolgáltatásmegtagadás** (DoS) | rendelkezésre állás | rate limit, CDN, tűzfal | – |
@@ -299,11 +268,11 @@ Az alkalmazásfejlesztő ebből a gyakorlatban a következőket teszi:
 | | **Szimmetrikus** (AES) | **Aszimmetrikus** (RSA, ECC) |
 |---|---|---|
 | Kulcs | egyetlen közös titkos kulcs | kulcspár: nyilvános és titkos |
-| Sebesség | gyors (hardveres AES-NI) | 100–1000-szer lassabb |
+| Sebesség | nagy adatmennyiséghez hatékony | általában költségesebb műveletenként |
 | Probléma | hogyan jut el a kulcs a másik félhez? | lassú, és a nyilvános kulcs hitelességét igazolni kell (PKI) |
 | Felhasználás | tömeges adat titkosítása | kulcscsere, kulcscsomagolás, **digitális aláírás** |
 
-Ezért a gyakorlatban **hibrid** rendszert használunk. Az aszimmetrikus rész (DH vagy RSA) egy szimmetrikus **munkamenetkulcsot** juttat el vagy hoz létre, a tömeges adatot pedig AES titkosítja. Így működik a TLS, a PGP és az S/MIME.
+A **hibrid** megoldásra példa a tanúsítványos TLS 1.3. A két fél (EC)DHE-vel közös titkot állít elő, ebből kulcsokat származtat. A szerver aláírással igazolja magát, a forgalmat például AES-GCM védi. Az RSA itt aláírásra szolgálhat, a TLS 1.3-ban nincs RSA-kulcsszállítás.
 
 ### 4.3. AES (Advanced Encryption Standard)
 
@@ -349,7 +318,7 @@ Ezért a gyakorlatban **hibrid** rendszert használunk. Az aszimmetrikus rész (
 **A „tankönyvi” RSA nem biztonságos.** Determinisztikus (ugyanaz az üzenet ugyanazt a rejtett szöveget adja), és manipulálható. A gyakorlatban **paddinggal** használjuk: titkosításhoz **OAEP**, aláíráshoz **PSS** vagy PKCS#1 v1.5. Mindig a **hash**-t írjuk alá, nem az egész üzenetet. Kulcsméret: legalább **2048 bit** (2030 után 3072 ajánlott).
 
 **Felhasználási példák:**
-- **tanúsítványok aláírása** (a CA aláírja a szerver nyilvános kulcsát),
+- **tanúsítványok aláírása** (a CA aláírása a nyilvános kulcsot, a nevet, az érvényességi időt és a többi tanúsított adatot együtt védi),
 - a TLS-kézfogás hitelesítése (`CertificateVerify`),
 - JWT aláírása (`RS256`),
 - kódaláírás, e-mail (S/MIME, PGP),
@@ -364,7 +333,7 @@ A TLS 1.3 az **RSA-kulcsszállítást** már nem engedi, mert nincs előre titko
   - Alice titka $x$, és elküldi $A = g^x \bmod p$-t.
   - Bob titka $y$, és elküldi $B = g^y \bmod p$-t.
   - Közös kulcs: $K = B^x = A^y = g^{xy} \bmod p$.
-- **Miért biztonságos?** A lehallgató ismeri $p$-t, $g$-t, $A$-t és $B$-t, de $x$ kiszámításához a **diszkrét logaritmus** problémát kellene megoldania.
+- **Hogyan lesz belőle használható kulcs?** A protokoll a közös titokból és a kézfogás adataiból származtatja az egyes irányok kulcsait. A TLS 1.3 ehhez HKDF-et használ.
 
 ```mermaid
 sequenceDiagram
@@ -383,7 +352,7 @@ Az örökölt anyag számai helyesek, futtatva ellenőrizve: $A = 28$, $B = 17$,
 - Ott azonban $g$-t nevezik „prímszámnak”, és $n$-et „relatív prímnek”. Valójában a **modulus kell prím legyen** (itt 47), a $g$ pedig generátor.
 - A $g = 3$ itt nem az egész csoportot, hanem egy **23 elemű részcsoportot** generál ($3^{23} \equiv 1 \pmod{47}$). A valódi paraméterek is gyakran prímrendű részcsoportot használnak.
 
-**Gyengeség: a sima DH nem hitelesít.** Egy közbeékelődő támadó (MITM) Alice-szal is és Bobbal is külön kulcsot egyeztethet. Ezért a DH-t **aláírással** (tanúsítvánnyal) kell kombinálni: így működik a TLS.
+**A DH önmagában nem azonosítja a másik felet.** Közbeékelődés ellen külön hitelesítés kell. A tanúsítványos TLS-ben a kulcscserét is tartalmazó kézfogást aláírással hitelesítik. Másik lehetőség az előre megosztott kulcs (PSK) használata.
 
 Ha minden kapcsolathoz új, eldobható DH-kulcs készül (**DHE / ECDHE**, efemer), akkor a szerver titkos kulcsának későbbi ellopása sem fejti vissza a régi forgalmat. Ez az **előre titkosság** (*forward secrecy*).
 
@@ -409,7 +378,7 @@ sequenceDiagram
     B->>B: 6. Ellenőrzés: CA-aláírás a megbízható gyökérig,<br/>név (SAN), érvényesség, visszavonás
 ```
 
-A futtatott `keytool` (JDK) parancsok egy Spring Boot szerverhez:
+Példa a JDK `keytool` használatára Spring Boot szervernél. A szerveroldali privát kulcs végig a védett tárolóban marad.
 
 ```bash
 # 1. kulcspár (RSA 2048) PKCS12 tárolóban
@@ -422,24 +391,25 @@ keytool -genkeypair -alias web -keyalg RSA -keysize 2048 \
 # 2. tanúsítványkérés (CSR) a CA-nak
 keytool -certreq -alias web -keystore web.p12 \
         -ext "SAN=dns:konyvtar.example.hu,dns:www.konyvtar.example.hu" -file web.csr
-# web.csr: -----BEGIN NEW CERTIFICATE REQUEST----- … (PEM, 753 bájtos DER)
+# A CA a web.csr-t kapja meg. A web.p12 fájlt ne küldjük el!
 
 # 3. a CA válaszát (aláírt tanúsítvány + lánc) visszaimportáljuk
 keytool -importcert -alias web -keystore web.p12 -file konyvtar.example.hu.crt
 ```
 
-Ugyanez OpenSSL-lel: `openssl req -new -newkey rsa:2048 -nodes -keyout web.key -out web.csr -subj "/CN=konyvtar.example.hu"`. Ingyenes, automatikus tanúsítványhoz Let's Encrypt (ACME-protokoll, például `certbot`).
+Importálás előtt ellenőrizzük a kibocsátó láncát és a bizalmi gyökeret. A kiadott tanúsítvány SAN mezője fedje le a használt gépnevet. A tárolót az alkalmazáscsomagon kívül, korlátozott fájljogokkal tartsuk. A `KEYSTORE_PATH` a telepítéskor beállított abszolút fájlútvonal.
 
 ```properties
 # Spring Boot: HTTPS bekapcsolása
 server.port=8443
-server.ssl.key-store=classpath:web.p12
+server.ssl.key-store=file:${KEYSTORE_PATH}
 server.ssl.key-store-type=PKCS12
-server.ssl.key-store-password=${KEYSTORE_PASSWORD}   # környezeti változóból, nem a kódból
+# A jelszó környezeti változóból érkezik.
+server.ssl.key-store-password=${KEYSTORE_PASSWORD}
 server.ssl.key-alias=web
 ```
 
-**A TLS 1.3 kézfogás** (RFC 8446, 2018): itt dolgozik együtt a három algoritmus.
+**A TLS 1.3 teljes kézfogása** az alábbi példában szervertanúsítványt, X25519 kulcsegyeztetést és AES-GCM adatvédelmet használ. A kliens itt nem küld tanúsítványt.
 
 ```mermaid
 sequenceDiagram
@@ -448,7 +418,8 @@ sequenceDiagram
     K->>S: ClientHello: támogatott titkosítócsomagok,<br/>key_share (X25519 nyilvános érték)
     S->>K: ServerHello: key_share (X25519)
     Note over K,S: (EC)DHE: mindkét fél kiszámolja a közös titkot,<br/>ebből kulcsszármaztatás (HKDF)
-    S->>K: {Certificate}: X.509 tanúsítvány (RSA vagy ECDSA kulcs)
+    S->>K: {EncryptedExtensions}
+    S->>K: {Certificate}: X.509 tanúsítvány és köztes lánc
     S->>K: {CertificateVerify}: a kézfogás aláírása a szerver titkos kulcsával
     S->>K: {Finished}
     K->>S: {Finished}
@@ -471,7 +442,7 @@ A titkosítócsomag neve például `TLS_AES_128_GCM_SHA256`. A TLS 1.2 nevében 
 A Prog4 előadás 16. diája szerint:
 - **soha nem tárolunk jelszót nyílt szövegként**,
 - **hasheljük és sózzuk**,
-- a mai jelszóhash-algoritmusok a sót maguk kezelik, nem kell külön mező.
+- a sót ellenőrzéskor is ismerni kell. Sok könyvtár a sót és a paramétereket egyetlen kódolt értékben tárolja a lenyomattal.
 
 A tétel „jelszó titkosítás” kifejezése tehát pontatlan: a jelszót nem visszafejthetően titkosítjuk, hanem **egyirányú** függvénnyel lenyomatoljuk.
 
@@ -480,7 +451,7 @@ A tétel „jelszó titkosítás” kifejezése tehát pontatlan: a jelszót nem
 | **Egyirányú** | Szivárgáskor se lehessen visszakapni a jelszót. | hash, nem AES |
 | **Sózott** (*salt*: véletlen, felhasználónként más) | Ugyanaz a jelszó ne adjon ugyanolyan lenyomatot, és ne működjön előre számolt (rainbow) tábla. | a só a lenyomat mellé tárolva, például `$2a$10$<só><hash>` |
 | **Lassú, hangolható** | Nyers erővel ne lehessen másodpercenként milliárdot próbálni. | munkafaktor: bcrypt `cost`, PBKDF2 iterációszám, Argon2 memória és idő |
-| **Nem** sima SHA-256 vagy MD5 | Ezek gyorsak: GPU-val másodpercenként milliárdos nagyságrendben törhetők. | **Argon2id** (OWASP első ajánlás), **bcrypt**, scrypt, PBKDF2 (FIPS-környezetben) |
+| **Jelszótárolásra tervezett függvény** | Az egyszerű SHA-256 túl gyors erre a célra. | Új alkalmazásban az OWASP első ajánlása az **Argon2id**. A bcrypt főleg meglévő rendszerekben gyakori. |
 
 Kiegészítők:
 - **„bors”** (*pepper*): közös titok, nem az adatbázisban tárolva;
@@ -490,7 +461,9 @@ Kiegészítők:
 
 Spring Securityben: `PasswordEncoderFactories.createDelegatingPasswordEncoder()`. Ez alapból bcryptet használ, és a lenyomat elé írja az algoritmust (`{bcrypt}$2a$10$…`), így később másik algoritmusra lehet migrálni.
 
-### 4.8. Futtatott Java-példa (JDK 17, csak beépített JCA/JCE)
+### 4.8. Szemléltető Java-példa (JDK 17, beépített JCA/JCE)
+
+A kis számok kizárólag a műveletek követését szolgálják. Éles adatkapcsolathoz a platform TLS-megvalósítását használjuk.
 
 ```java
 import java.math.BigInteger;
@@ -566,7 +539,7 @@ public class KriptoDemo {
         System.out.println("RSA-OAEP: 32 bájtos AES-kulcs -> " + csomagolt.length + " bájt, kicsomagolva egyezik: "
                 + Arrays.equals(kicsomagolt.getEncoded(), aesKulcs.getEncoded()));
 
-        // ---- 6. Digitális aláírás: SHA-256 + RSA
+        // 6. SHA256withRSA itt RSASSA-PKCS1-v1_5 aláírást használ.
         byte[] szerzodes = "Fizetek 500 Ft-ot. Alice".getBytes(StandardCharsets.UTF_8);
         Signature sig = Signature.getInstance("SHA256withRSA");
         sig.initSign(rsa.getPrivate());
@@ -627,7 +600,7 @@ PBKDF2 ugyanarra a jelszóra, két sóval: 289e27dd8d6a5124… vs fcc57a4f433257
 
 ### 5.1. A hitelesítés útja a Spring Securityben (Prog5 03)
 
-A Spring Security a servlet-konténer és a `DispatcherServlet` közé ékelődő **szűrőlánc** (`SecurityFilterChain`). Minden kérés átmegy rajta, mielőtt a kontrollerhez érne.
+Servlet-alkalmazásban a Spring Security `FilterChainProxy` az **első illeszkedő** `SecurityFilterChain` szűrőit futtatja a kontroller előtt. Ha egyik lánc sem illeszkedik, a kérést ezek a láncok nem védik. A kiválasztott láncon belül külön számít a hozzáférési szabályok sorrendje.
 
 ```mermaid
 sequenceDiagram
@@ -660,7 +633,7 @@ sequenceDiagram
 ```java
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity                                    // @PreAuthorize, @PostAuthorize, @Secured
+@EnableMethodSecurity  // @PreAuthorize és @PostAuthorize alapból aktív
 class BiztonsagiKonfig {
 
     @Bean
@@ -669,7 +642,7 @@ class BiztonsagiKonfig {
             .authorizeHttpRequests(auth -> auth           // 1. URL-szint – az első illeszkedő szabály nyer!
                 .requestMatchers("/css/**", "/login").permitAll()
                 .requestMatchers(HttpMethod.POST, "/books/*/edit").hasAuthority("Edit_book")
-                .requestMatchers("/books/**").hasAnyAuthority("Read_book", "Edit_book")
+                .requestMatchers(HttpMethod.GET, "/books/**").hasAnyAuthority("Read_book", "Edit_book")
                 .requestMatchers("/admin/**").hasRole("ADMIN")       // = ROLE_ADMIN authority
                 .anyRequest().denyAll())                             // alapból tiltás
             .formLogin(Customizer.withDefaults());
@@ -691,31 +664,36 @@ class BiztonsagiKonfig {
 
 @Service
 class KeziratSzolgaltatas {
-    @PreAuthorize("hasAuthority('Edit_book')")           // 2. metódusszint (AOP-proxy)
-    void szerkeszt(Long id, String szoveg) { … }
+    @PreAuthorize("hasAuthority('Edit_book') and @hozzaferes.szerkesztheti(authentication, #p0)")
+    public void szerkeszt(Long id, String szoveg) { … }
 
-    @PostAuthorize("returnObject.szerzo == authentication.name or hasRole('ADMIN')")
-    Kezirat betolt(Long id) { … }                         // 3. objektumszint: csak a saját kézirata
+    @PostAuthorize("returnObject != null and (returnObject.szerzo == authentication.name or hasRole('ADMIN'))")
+    public Kezirat betolt(Long id) { … }
 }
 ```
 
 | Szint | Mit véd? | Hiba, ha kimarad |
 |---|---|---|
-| **URL** (`authorizeHttpRequests`) | Útvonalakat és HTTP-metódusokat. | A szabályok sorrendje számít: ha a tágabb `/books/**` áll elöl, a lektor is szerkeszthet. |
+| **URL** (`authorizeHttpRequests`) | Útvonal és HTTP-metódus. | Ha az olvasási szabály minden HTTP-metódusra kiterjed, egy írási kérés is átjuthat ezen a rétegen. |
 | **Metódus** (`@PreAuthorize`) | Az üzleti műveletet, bárhonnan hívják (REST, ütemező, üzenetsor). | Más belépési ponton (például új API-n) védelem nélkül elérhető. Belső `this.` hívásnál nem hat (self-invocation, SPECALK-09). |
 | **Objektum** (tulajdonos-ellenőrzés, ACL) | A konkrét rekordot. | **IDOR**: a `/rendeles/42`-t átírva `/rendeles/43`-ra más adatát látja (OWASP A01). |
 
-**Állapotmentes API-nál** (SPA, mobil) a munkamenet helyett **JWT** hozzáférési tokent használunk. Az alkalmazás `oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))` beállítással ellenőrzi:
-- a token aláírását (RS256, a Keycloak vagy más identitásszolgáltató nyilvános kulcsával),
-- a lejáratot (`exp`),
-- a kibocsátót,
-- a szerepkör-claimeket.
+**Mi történik szerkesztéskor?** Az URL-szabály a művelethez szükséges jogot ellenőrzi. A szolgáltatás a hívás **előtt** a konkrét kéziratot is vizsgálja. A `#p0` az első argumentum, a kézirat azonosítója. A példában a külön megírandó `hozzaferes` nevű Spring bean az adatbázisból ellenőrzi, hogy a bejelentkezett felhasználó szerkesztheti-e ezt a rekordot. A kliens által beküldött tulajdonosnévre nem hagyatkozhatunk. Ha a tulajdonos időközben változhat, a módosítás feltételében is érvényesítsük a korlátozást, és ellenőrizzük az érintett sorok számát.
 
-A JWT csak **aláírt, nem titkosított**: bárki elolvashatja, ezért titok nem kerülhet bele.
+**Ellenpróba.** Saját kézirat szerkesztési joggal módosítható. Más kézirata ugyanazzal a joggal, illetve saját kézirat puszta olvasási joggal már a metódus törzse előtt elakad. Az olvasási példában a `@PostAuthorize` a visszatérő objektumot ellenőrzi. Egy már végrehajtott írást nem tesz semmissé.
+
+A `@Secured` használatához külön `securedEnabled = true`, a `@RolesAllowed` használatához `jsr250Enabled = true` kell az `@EnableMethodSecurity` annotáción.
+
+**Állapotmentes API** esetén az egyik lehetőség az aláírt JWT hozzáférési token. A Spring Resource Server JWT-támogatásához a szűrőláncban az `oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))` beállítást és megfelelően konfigurált `JwtDecoder`-t használunk.
+- A megbízható kibocsátóhoz tartozó kulccsal és engedélyezett algoritmussal ellenőrizzük az aláírást. Az `issuer-uri` alapú konfiguráció az `iss` értékét és az időkorlátokat (`exp`, `nbf`) is vizsgálja.
+- A célközönséget (`aud`) külön ellenőrizni kell, hogy a token ennek az API-nak szóljon.
+- A `scope` vagy `scp` értékeiből alapértelmezésben `SCOPE_` előtagú jogosultságok lesznek. Egyedi szerepkörökhöz és az itt használt `Edit_book` joghoz külön leképezés kell.
+
+Az ilyen, JWS formájú aláírt token tartalma olvasható. A titkosított változat neve JWE. Az aláírás önmagában nem rejti el az adatokat.
 
 ### 5.3. Összevetés: Java EE / Jakarta EE – JAAS és deklaratív biztonság (Prog4 11)
 
-A **JAAS** (*Java Authentication and Authorization Service*) a JRE része az 1.4 óta. Lényege, hogy a felhasználók tárolásának helye (fájl, adatbázis, LDAP, AD, Kerberos) **az alkalmazásszerveren konfigurálható**. Az üzemeltető állítja be, a fejlesztő csak egy login konfigurációra hivatkozik. Ha az ügyfél adatbázisról LDAP-ra vált, a kód nem változik.
+A **JAAS** (*Java Authentication and Authorization Service*) a Java része. A hitelesítést konfigurálható modulok végzik. Ha a szükséges modulok rendelkezésre állnak és az azonosítók, szerepek megfeleltetése változatlan, az adatforrás cseréje megoldható az üzleti kód módosítása nélkül. A Jakarta EE konténer szerepkörszabályai külön határozzák meg, ki hívhat egy végpontot vagy metódust.
 
 ```mermaid
 flowchart LR
@@ -776,7 +754,7 @@ public class KeziratBean {
 
 **SSO és OTP** (Prog4 19–20. dia):
 - **Single Sign-On:** egy bejelentkezés több alkalmazáshoz, például Google- vagy Facebook-fiókkal, vagy állami ügyfélkapuval (KAÜ). Protokolljai OpenID Connect, SAML és Kerberos.
-- **Egyszer használatos jelszó (OTP):** SMS, e-mail, hardveres token (RSA SecurID), mobilalkalmazás (TOTP, RFC 6238). A második faktort adja az MFA-hoz.
+- **Egyszer használatos jelszó (OTP):** SMS, e-mail, hardveres token (RSA SecurID), mobilalkalmazás (TOTP, RFC 6238). Csak akkor jelent második faktort, ha a másik hitelesítési tényezőtől független, eltérő típusú bizonyítékot ad.
 
 ---
 
@@ -784,15 +762,15 @@ public class KeziratBean {
 
 1. **„Az RSA-t 1976-ban fejlesztették ki.”** (örökölt anyag) 1977-ben alkották meg, 1978-ban jelent meg. 1976 a Diffie–Hellman éve.
 2. **„A DH-nál g prímszám, n pedig relatív prím hozzá.”** (örökölt anyag) A **modulus** ($p$) prím, a $g$ generátor. A számpélda (47, 3, 8, 10 → 28, 17, 4) ettől még helyes.
-3. **„DH-nál nincs szükség semmilyen előre megbeszélt információra, a lehallgató semmit sem tud kezdeni vele.”** A passzív lehallgató valóban nem. Az **aktív közbeékelődő** viszont igen, mert a sima DH nem hitelesít, ezért aláírás vagy tanúsítvány kell hozzá. A $p$ és $g$ paraméterekben is meg kell egyezni.
-4. **„A privát kulcs általában 1024 bit.”** Ma a DH- és RSA-modulus legalább 2048 bit, vagy elliptikus görbe (X25519, P-256).
+3. **„A DH azonosítja a másik felet.”** A kulcsegyeztetés mellé hitelesítés is kell, például a kézfogás aláírása ellenőrzött tanúsítvánnyal.
+4. **„A privát kulcs általában 1024 bit.”** A kulcsméretet az algoritmussal együtt kell megadni. A példában a 2048 bit az RSA-modulus mérete. Az X25519 kulcsegyeztetésnél más a kulcs formátuma és szerepe.
 5. **„Jelszó titkosítás.”** A jelszót nem titkosítjuk, mert ami titkosítva van, az kulccsal visszafejthető. Sózott, lassú hash kell: bcrypt, Argon2id, PBKDF2. Sima SHA-256 vagy MD5 nem elég.
-6. **„Aláírás = titkosítás a titkos kulccsal.”** Ez csak a tankönyvi RSA-ra igaz szemléltetésként (a Prog4 22. dia is így rajzolja). A gyakorlatban a hash-t írjuk alá paddinggal (PSS), és ECDSA-nál ez az analógia egyáltalán nem érvényes.
+6. **„Az aláírás titkosítás a titkos kulccsal.”** Az aláírás hitelességet és sértetlenséget igazol. Az RSA-PSS és a Java-példában szereplő `SHA256withRSA` különböző aláírási sémák.
 7. **„A tárolt eljárás megvéd az SQL injectiontől.”** Csak akkor, ha belül sem fűz össze dinamikus SQL-t (`EXECUTE IMMEDIATE … USING`).
 8. **„Elég kiszűrni a veszélyes karaktereket (feketelista).”** Megkerülhető kódolással, és jogos adatot is ront (O'Brien). Az elsődleges védelem a paraméterezett lekérdezés, a feketelista legfeljebb észlelésre jó.
 9. **„Az ORM automatikusan véd.”** Csak paraméterekkel. Az összefűzött JPQL vagy natív lekérdezés ugyanúgy sebezhető.
 10. **„Ha a gomb nem látszik, a művelet védett.”** A kliens nem megbízható: a szervernek minden kérésnél ellenőriznie kell (teljes ellenőrzés), objektumszinten is (IDOR).
-11. **„A 401 azt jelenti, hogy nincs jogod.”** A 401 hiányzó vagy hibás **hitelesítés**. A hitelesített, de jogosulatlan felhasználónak 403 jár.
+11. **„A 401 azt jelenti, hogy nincs jogod.”** A 401 érvényes hitelesítést kér. A jogosultság hiánya tipikusan 403-at eredményez.
 12. **„A HTTPS elég, minden más mellékes.”** A TLS csak a szállítást védi. Az injection, a hibás jogosultság és a gyenge jelszótárolás ellen nem véd.
 13. **„A JWT titkosítja a benne lévő adatokat.”** Az alapeset (JWS) csak aláírt, Base64URL-kódolt, bárki elolvassa.
 14. **„AES-ECB is AES, tehát biztonságos.”** Az ECB mintákat szivárogtat. AEAD módot (GCM) kell használni egyedi nonce-szal.
@@ -803,18 +781,18 @@ public class KeziratBean {
 
 ## Szóbeli próba
 
-- **Mi a különbség a hitelesítés és a jogosultság-ellenőrzés között?** A hitelesítés azt bizonyítja, ki vagy (jelszó, tanúsítvány, MFA). A jogosultság azt dönti el, mit tehetsz (szerepkör, engedély, tulajdonjog). HTTP-ben 401 és 403.
+- **Mi a különbség a hitelesítés és a jogosultság-ellenőrzés között?** A hitelesítés azt bizonyítja, ki vagy (jelszó, tanúsítvány, MFA). A jogosultság azt dönti el, mit tehetsz (szerepkör, engedély, tulajdonjog). HTTP API-nál jellemzően 401, illetve 403 jelzi a kétféle hibát.
 - **Sorolja fel rétegenként a védelmet!**
-  - kliens: csak kényelem, XSS és CSRF ellen;
+  - kliensoldalon a gombok megjelenítésével segítjük a használatot, a döntést a szerver hozza meg,
   - hálózat: TLS, tűzfal, WAF;
   - web/API: hitelesítés és URL-szabályok;
   - üzleti logika: metódus- és objektumszint;
   - adatelérés: paraméterezett SQL, legkisebb jogú fiók;
   - adatbázis: `GRANT`, szerepkör, VPD, titkosítás, audit;
   - mindenhol: naplózás.
-- **Mi a legkisebb jogosultság elve egy példán?** Az alkalmazás DB-fiókja csak `SELECT`/`INSERT`/`UPDATE` jogot kap a saját tábláira, DDL-t nem. Így egy injection sem tud `DROP TABLE`-t futtatni.
-- **Mi az SQL injection, és mi az elsődleges védelem?** A bemenet SQL-kódként értelmeződik, mert összefűzzük. Paraméterezett lekérdezés: az utasítás és az adat külön utazik. Ahol nem lehet paraméter (oszlopnév), ott fehérlista.
-- **Mutasson egy támadó bemenetet!** `admin' --` a felhasználónév-mezőben kikommentezi a jelszóellenőrzést. A `' UNION SELECT nev, jelszo_hash FROM felhasznalo --` a keresőben más tábla adatait listázza ki.
+- **Mi a legkisebb jogosultság elve egy példán?** A riportkészítő DB-fiók csak a szükséges nézetet olvashatja. Sem az alaptáblához, sem a sémamódosításhoz nem kap jogot.
+- **Mi az SQL injection, és mi az elsődleges védelem?** A bemenet SQL-kódként értelmeződik, mert összefűzzük. Paraméterezett lekérdezés: rögzített szerkezetű utasításhoz adatot kötünk. Ahol nem lehet paraméter (oszlopnév), ott fehérlista.
+- **Miért különbözik a név és a rendezési oszlop kezelése?** Az `O'Brien` név kötött adat. A rendezési oszlop SQL-azonosító, ezért előre megadott oszlopok közül választunk.
 - **Miért hibrid a TLS?** Az aszimmetrikus művelet lassú, de kulcscserére és hitelesítésre kell. A tömeges adatot gyors szimmetrikus AES-GCM titkosítja.
 - **Mire való a TLS-ben a DH, az RSA és az AES?** (EC)DHE: közös titok, előre titkossággal. RSA (vagy ECDSA): a szerver aláírja a kézfogást, a tanúsítványt a CA írta alá. AES-GCM: a forgalom titkosítása és sértetlensége.
 - **Hogyan kér tanúsítványt egy webszolgáltatás?** Kulcspárt generál, a nyilvános kulcsból és a domainnévből CSR-t készít, a CA ellenőrzi a domaint, majd aláírt X.509 tanúsítványt ad. Ezt a szerver a titkos kulcsával együtt használja, a böngésző pedig a láncot a gyökér-CA-ig ellenőrzi.
@@ -824,22 +802,15 @@ public class KeziratBean {
   - A szűrőlánc kiolvassa a hitelesítési adatot.
   - `AuthenticationManager` → `Provider` → `UserDetailsService` + `PasswordEncoder` → hitelesített `Authentication` a `SecurityContext`-ben.
   - A jogosultságot URL-szinten (`authorizeHttpRequests`), metódusszinten (`@PreAuthorize`) és objektumszinten (tulajdonos-ellenőrzés) vizsgálja.
-- **Mi a FUSZEMAT?** Funkció–szerepkör mátrix: a felhasználó szerepkört kap, a szerepkör engedélyeket, az engedély véd egy funkciót. Jogot sosem adunk közvetlenül felhasználónak.
-- **Mi a JAAS előnye?** A felhasználókezelés helye (DB, LDAP, Kerberos) az alkalmazásszerveren konfigurálható, a kód nem változik. A `LoginContext` → `LoginModule` → `Subject` működési modellje kétfázisú (`login`, majd `commit`/`abort`).
+- **Mi a FUSZEMAT?** Funkció–szerepkör mátrix: a felhasználó szerepkört kap, a szerepkör engedélyeket, az engedély véd egy funkciót. Ebben a modellben szerepkörön át kap jogot a felhasználó.
+- **Mi a JAAS előnye?** A hitelesítést a program konfigurálható modulokra bízhatja. A `LoginContext` a `LoginModule` modulokat két fázisban hívja meg (`login`, majd `commit` vagy `abort`). Siker esetén a `Subject` tartalmazza az azonosított személyhez tartozó azonosítókat.
 
 ---
 
 ## Források
 
-- Programozás 4 előadás (Pintér Tamás): `Anyagok/Prog4Elm/11_jaas.pdf` (FUSZEMAT, JAAS, jelszótárolás, HTTPS, SSO, OTP, RSA), `10_db.pdf` (SQL injection) (helyi forrás)
-- Programozás 5 saját kidolgozás: `Anyagok/Prog5Elm/03_spring_security.md` és `Eloadas_anyagok/03_spring_secu.pdf` (helyi forrás)
-- Adatbázisok 2 (Oracle), 3. óra: jogosultságkezelés, `GRANT`/`REVOKE`, szerepkörök, VPD: `Anyagok/DB2 Elm/03_oracle_adatbazis_3_ora.pdf` (helyi forrás)
-- Örökölt kidolgozás: `Anyagok/ZAROVIZSGA_GYUJTO/SPECALK/SPECALK-10/SPECALK_10.pdf` (helyi forrás; a hibáit a 6. fejezet javítja)
-- OWASP Top 10 (2021): https://owasp.org/Top10/
-- OWASP Cheat Sheet Series – SQL Injection Prevention, Password Storage, Authorization: https://cheatsheetseries.owasp.org/
-- Spring Security Reference – Architecture, Authorization: https://docs.spring.io/spring-security/reference/
-- NIST FIPS 197 (AES): https://csrc.nist.gov/pubs/fips/197/final
-- RFC 8017 (PKCS #1: RSA), RFC 8446 (TLS 1.3), RFC 7748 (X25519), RFC 2986 (PKCS #10 CSR)
-- W. Diffie, M. Hellman: *New Directions in Cryptography*, IEEE Trans. Inf. Theory, 1976
-- J. H. Saltzer, M. D. Schroeder: *The Protection of Information in Computer Systems*, 1975
-- Kapcsolódó tételek: SPECALK-02 (Oracle DCL, PL/SQL), SPECALK-04 (rétegek), SPECALK-05 (WS-Security, DMZ), SPECALK-09 (Spring, AOP-proxy)
+- [Hivatalos tételsor](../../README.md#specalk), `spec-alk-2022-hu-221024020330.pdf`, SPECALK-2022-10. Összevetéshez `SPECALK_10.pdf`, 1–5. o.
+- `11_jaas.pdf`, 3., 7–18. és 22. dia (szerepkörök, JAAS, jelszavak, aláírás), `10_db.pdf`, 16. o. (SQL injection), `03_oracle_adatbazis_3_ora.pdf`, 10–15. o. (jogok és szerepek), `03_spring_secu.pdf`, 2–3. és 10–13. o. (Spring Security).
+- [Spring Security – HTTP-szabályok](https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html), [metódusvédelem](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html), [JWT ellenőrzése és jogosultságok](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html).
+- [OWASP – paraméterezés és engedélyezett oszlopok](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [jelszótárolás](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+- [RFC 9110, 15.5.2 és 15.5.4 – HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.2), [RFC 8446, 2. és 4. fejezet – TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html#section-2), [JDK 17 – keytool](https://docs.oracle.com/en/java/javase/17/docs/specs/man/keytool.html).

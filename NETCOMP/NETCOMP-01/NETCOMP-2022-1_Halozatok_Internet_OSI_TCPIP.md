@@ -37,7 +37,7 @@ A határok nem élesek, az értékek tájékoztató jellegűek. A lényeg az, ho
 
 **A LAN három jellemzője** (ebben különbözik a többi hálózattól):
 
-1. **Kiterjedés.** A méret szigorúan korlátos, ezért a legrosszabb esetben vett átviteli idő is korlátos és előre ismert. Ez megkönnyíti a protokollok tervezését.
+1. **Kiterjedés.** A korlátozott távolság és az ismert közeg alapján megbecsülhető a jel legnagyobb terjedési ideje. A csomag teljes késleltetésére ebből még nincs garancia, hiszen például a switch kimenetén sorba is állhat.
 2. **Átviteli technológia.** Hagyományosan adatszóró közeg (lásd a 3. pontot), gyors (100 Mb/s – 10 Gb/s és felette) és alacsony hibaarányú.
 3. **Topológia.** Klasszikusan sín vagy gyűrű, ma szinte mindig csillag (switch-csel).
 
@@ -100,7 +100,7 @@ flowchart TB
 |---|---|---|---|---|
 | **Sín (bus)** | minden állomás egy közös kábelre csatlakozik, a két végén lezáró | olcsó, kevés kábel | a sín szakadása az egész hálózatot leállítja, ütközések, nehéz hibakeresés | régi koax Ethernet (10BASE2) |
 | **Csillag (star)** | minden állomás egy központi eszközhöz (hub, switch) kapcsolódik | egy kábel vagy gép hibája csak azt az egy gépet érinti, könnyű bővíteni | a központ kiesése mindent leállít (*single point of failure*), több kábel | mai switch-es Ethernet, Wi-Fi hozzáférési pont |
-| **Gyűrű (ring)** | zárt lánc, minden állomás két szomszédjához kapcsolódik, az adat állomásról állomásra halad | determinisztikus hozzáférés (vezérjel, *token*), nincs ütközés | egyszeres gyűrűben egy szakadás megszakítja a kört. A kettős gyűrű (FDDI) ellenkező irányban visszahurkol. | Token Ring, FDDI, szolgáltatói optikai gyűrűk |
+| **Gyűrű (ring)** | zárt lánc, minden állomás két szomszédjához kapcsolódik, az adat állomásról állomásra halad | vezérjeles (*token*) hozzáférésnél ütközésmentes, kiszámítható adási lehetőség | egyszeres gyűrűben egy szakadás megszakítja a kört. A kettős gyűrű (FDDI) ellenkező irányban visszahurkol. | Token Ring, FDDI, szolgáltatói optikai gyűrűk |
 | **Fa (tree)** | hierarchikusan egymásra épülő csillagok | jól strukturált, bővíthető | bármely két pont között pontosan egy út van, így egy belső elem kiesése egy egész alhálózatot levág | épületi hálózat (mag, elosztó, hozzáférési switch-ek) |
 | **Háló (mesh)** | **teljes:** mindenki mindenkivel, **részleges:** csak egyes kapcsolatok | nagy redundancia, több alternatív útvonal | a teljes háló drága: N csomóponthoz **N(N−1)/2** kapcsolat kell (N=6 → 15) | Internet-gerinc (részleges), kritikus hálózatok |
 | **Hibrid** | az előzők kombinációja | rugalmas, a részekhez a megfelelő topológia választható | bonyolultabb tervezés, üzemeltetés | gyakorlatilag minden nagy hálózat |
@@ -123,7 +123,7 @@ A gyűrű mindkettőben szerepel: az összeköttetései pont-pont jellegűek, de
 - **Csomagkapcsolók:** routerek és switchek, amelyek a csomagokat továbbítják.
 - **ISP-k (Internet Service Provider):** a hosztok internetszolgáltatókon keresztül csatlakoznak, az ISP-k pedig egymáshoz. Az Internet ezért **hálózatok hálózata**.
 - **Protokollok:** például IP, TCP, HTTP, 802.11. A protokoll határozza meg a hálózati entitások között küldött üzenetek **formátumát és sorrendjét**, valamint az üzenetek küldésekor, fogadásakor végrehajtott **lépéseket**.
-- **Szabványok:** az **RFC**-k (*Request for Comments*), amelyeket az **IETF** (*Internet Engineering Task Force*) gondoz.
+- **Szabványok.** Az IETF internetes szabványait RFC-ként teszik közzé. Az RFC-sorozatban tájékoztató és kísérleti dokumentumok is vannak.
 
 **A szolgáltatás felől:** az Internet olyan infrastruktúra, amely elosztott alkalmazásoknak (web, e-mail, VoIP, streaming, játék) nyújt szolgáltatást. Az alkalmazások egy **programozói felületen** (socket API) keresztül veszik igénybe, hasonlóan ahhoz, ahogy a postai szolgáltatást a feladási szabályok betartásával használjuk.
 
@@ -139,7 +139,7 @@ A gyűrű mindkettőben szerepel: az összeköttetései pont-pont jellegűek, de
 
 - **DSL:** a meglévő telefonvonalon, dedikált érpáron fut, a hang és az adat más frekvencián halad. A szolgáltatói oldalon a DSLAM fogadja.
 - **Kábel (HFC):** hibrid optikai–koax hálózat, frekvenciaosztásos csatornákkal. A háztartások a fejállomásig **osztoznak** a közegen, a szolgáltatói végpont a CMTS. Aszimmetrikus: a letöltés gyorsabb a feltöltésnél.
-- **FTTx:** optika a házig vagy a lakásig.
+- **FTTx:** az optika különböző pontokig érhet, például az utcai elosztóig (FTTC), az épületig (FTTB) vagy a lakásig (FTTH).
 - **Vállalati Ethernet és Wi-Fi.**
 - **Mobilhálózat:** 3G, 4G (LTE), 5G, akár több km-es cellákkal.
 
@@ -147,18 +147,22 @@ Otthon egyetlen dobozban (*home gateway*) gyakran együtt van a modem, a router,
 
 **A mag: csomagkapcsolás.** A hoszt az alkalmazás üzenetét **L bites csomagokra** bontja, és **R bit/s** sebességgel küldi. Egy csomag kiküldése **L/R** ideig tart (átviteli késleltetés). A routerek **tárol-és-továbbít** elven működnek. Ha a kimenetre gyorsabban érkezik adat, mint amennyit az elvisz, a csomagok **sorban állnak** (késleltetés), és ha a puffer megtelik, **eldobódnak** (csomagvesztés). Egy csomag teljes késleltetése egy csomópontban:
 
-$$d_{\text{csomóponti}} = d_{\text{feldolgozási}} + d_{\text{sorban állási}} + d_{\text{átviteli}} + d_{\text{terjedési}},\qquad d_{\text{átviteli}} = \frac{L}{R},\quad d_{\text{terjedési}} = \frac{d}{s}$$
+$$
+d_{\text{csomóponti}}=d_{\text{feldolgozási}}+d_{\text{sorban állási}}+d_{\text{átviteli}}+d_{\text{terjedési}}
+$$
+
+**Két külön időt mérünk.** Az átviteli idő $L/R$, ennyi idő alatt kerül az összes bit a vonalra. A terjedési idő $d/s$, ahol $d$ a távolság méterben, $s$ a jel sebessége m/s-ban. Például 1500 bájt kiküldése 100 Mb/s mellett 0,12 ms. A jel 20 km-t $2\cdot10^8$ m/s sebességgel 0,10 ms alatt tesz meg. Sorban állás és feldolgozás nélkül így 0,22 ms múlva ér oda az utolsó bit. A gyorsabb adatkapcsolat csak az első időt rövidíti.
 
 A két alapfunkció: a **forwarding** (továbbítás) helyi művelet, a csomagot a bemenetről a megfelelő kimenetre teszi. A **routing** (útválasztás) hálózatszintű, az útvonal meghatározása. Ezt részletesen a [NETCOMP-5](../NETCOMP-05/NETCOMP-2022-5_Routerek_es_forgalomiranyitas.md) tárgyalja.
 
-**Alternatíva: vonalkapcsolás** (például a klasszikus telefonhálózat). Itt a vég-vég erőforrás a „hívás” idejére le van foglalva. A teljesítmény garantált, de a vonal tétlen, ha éppen nincs adat. Példa: egy 1 Mb/s-os vonalon a felhasználók aktív állapotban 100 kb/s-ot használnak, és csak az idő 10%-ában aktívak. Vonalkapcsolással **10**, csomagkapcsolással kb. **35** felhasználó szolgálható ki, mert kicsi a valószínűsége (< 0,04%), hogy egyszerre 10-nél többen legyenek aktívak. A csomagkapcsolás ára a torlódás lehetősége. Ezt protokollok kezelik (megbízható átvitel, torlódásvezérlés), a garantált minőséghez pedig QoS-megoldások kellenek.
+**Alternatíva: vonalkapcsolás** (például a klasszikus telefonhálózat). Itt a vég-vég erőforrás a „hívás” idejére le van foglalva. A lefoglalt átviteli kapacitás rendelkezésre áll, de a vonal tétlen, ha éppen nincs adat. Példa: egy 1 Mb/s-os vonalon a felhasználók aktív állapotban 100 kb/s-ot használnak, és csak az idő 10%-ában aktívak, egymástól függetlenül. Vonalkapcsolással **10**, csomagkapcsolással kb. **35** felhasználó szolgálható ki, mert kicsi a valószínűsége (kb. 0,0424%, azaz 0,000424), hogy egyszerre 10-nél többen legyenek aktívak. Ez annak az esélye, hogy a pillanatnyi igény meghaladja a kapacitást. A puffer átmenetileg elnyelheti a többletet. A csomagkapcsolás ára a torlódás lehetősége. Ezt protokollok kezelik (megbízható átvitel, torlódásvezérlés), a garantált minőséghez pedig QoS-megoldások kellenek.
 
 ### 5.3 Hálózatok hálózata – hogyan kötjük össze az ISP-ket?
 
 Az előadás lépésenként vezeti le a mai szerkezetet.
 
 1. **Mindenki mindenkivel?** N ISP-hez O(N²) kapcsolat kellene, ez nem skálázható.
-2. **Egy globális tranzit ISP**, amelyhez mindenki csatlakozik. Kezdetben, egyszerűsítve, ez a helyzet állt fenn: az USA-ban az **NSFNET** volt a gerinc (1992-ben 45 Mb/s, T3).
+2. **Egy globális tranzitszolgáltató** összeköthetné a hozzáférési hálózatokat. Ez egy gondolatkísérlet a szerkezet megértéséhez.
 3. Ha ez jó üzlet, megjelennek a **versenytárs globális ISP-k**. Ezeket össze kell kötni: közvetlen **peering** kapcsolattal vagy **IXP-ken** (*Internet eXchange Point*) keresztül.
 4. **Regionális ISP-k** jönnek létre, amelyek a hozzáférési hálózatokat gyűjtik össze és kötik a nagyobb ISP-khez.
 5. **Tartalomszolgáltatói hálózatok** (Google, Microsoft, Akamai) saját hálózatot építenek, hogy közelebb kerüljenek a felhasználókhoz. Gyakran megkerülik a felsőbb szinteket.
@@ -196,10 +200,10 @@ flowchart TB
 |---|---|
 | 1961–64 | Kleinrock sorbanállás-elmélete és Baran munkája megalapozza a csomagkapcsolást |
 | 1969 | **ARPANET** (az USA védelmi minisztériumának ARPA kutatási ügynöksége), 4 csomópont. A csomópontok IMP-k (*Interface Message Processor*), a mai routerek elődei. |
-| 1972–73 | NCP protokoll, első e-mail program, az ARPANET nemzetközivé válik (Egyesült Királyság, Norvégia) |
+| 1971–73 | NCP protokoll, első e-mail program, az ARPANET nemzetközivé válik (Egyesült Királyság, Norvégia) |
 | 1974 | **Cerf és Kahn**: hálózatok összekapcsolásának architektúrája. Elvei: autonómia, best effort, állapot nélküli routerek, decentralizált irányítás. |
 | 1983. jan. 1. | Az ARPANET átáll **TCP/IP**-re, ezt tekintjük az Internet születésének. Ugyanebben az évben jelenik meg a DNS. |
-| 1986–1995 | **NSFNET** gerinchálózat. 1991-től engedélyezik a kereskedelmi használatot, 1995-ben a gerinc privatizálva van, az NSFNET megszűnik. |
+| 1986–1995 | Az amerikai NSFNET kutatási és oktatási gerinchálózatát a kereskedelmi hálózatok térnyerésével 1995-ben leállítják. |
 | 1990-es évek | **WWW** (Berners-Lee: HTML, HTTP), böngészők (Mosaic, Netscape), webes kereskedelem |
 | 2005– | milliárdnyi eszköz, mobil szélessáv, közösségi média, felhő, saját tartalomszolgáltatói hálózatok, IoT |
 
@@ -279,7 +283,7 @@ A TCP/IP a gyakorlatból született: **először voltak a protokollok**, a model
 |---|---|---|---|---|
 | 5 | **Alkalmazási** | hálózati alkalmazások és az őket támogató szolgáltatások. Az OSI viszony- és megjelenítési funkcióit, ha kellenek, az alkalmazás maga valósítja meg. | üzenet | HTTP, SMTP, FTP, DNS, DHCP, SSH |
 | 4 | **Szállítási** | folyamatok közötti adatátvitel (portok). A **TCP** összeköttetés-alapú és megbízható: sorrendhelyes, hibamentes bájtfolyamot ad, forgalomszabályozást és torlódásvezérlést végez. Az **UDP** összeköttetés nélküli, nem megbízható, de gyors és kis többletterhű (DNS, VoIP, streaming, játék). | szegmens (UDP: datagram) | TCP, UDP |
-| 3 | **Hálózati (Internet)** | a csomagok eljuttatása forrástól célig, akár több hálózaton át. **Best effort**: nincs garancia a kézbesítésre vagy a sorrendre. Az IP mellett az útválasztó protokollok és az ICMP is ide tartoznak. | datagram / csomag | IPv4, IPv6, ICMP, RIP, OSPF, BGP |
+| 3 | **Hálózati (Internet)** | a csomagok eljuttatása forrástól célig, akár több hálózaton át. **Best effort**: nincs garancia a kézbesítésre vagy a sorrendre. Az útvonalakat vezérlő protokollok ezt a réteget szolgálják, de eltérően utaznak. Az OSPF közvetlenül IP-ben, a RIP UDP-ben, a BGP TCP-ben halad. | datagram / csomag | IPv4, IPv6, ICMP, OSPF |
 | 2 | **Adatkapcsolati** | átvitel két **szomszédos** csomópont között, keretezés, MAC-címzés, hibajelzés, közeghozzáférés | keret | Ethernet, 802.11 (Wi-Fi), PPP |
 | 1 | **Fizikai** | bitek „a vezetéken” | bit | réz, optika, rádió |
 
@@ -324,7 +328,7 @@ flowchart LR
 | Szállítási réteg | elsősorban összeköttetés-alapú | mindkettő: TCP (összeköttetés-alapú) és UDP (összeköttetés nélküli) |
 | Szerep ma | referenciamodell, oktatás, szakmai szóhasználat (L2, L3, L7) | az Internet ténylegesen működő protokollkészlete |
 
-**Közös vonások:** mindkettő egymásra épülő, egymástól független protokollrétegekből áll. A szállítási és az alatta lévő rétegek mindkettőben hálózatfüggetlen, vég-vég szállítási szolgáltatást nyújtanak a felettük lévő, alkalmazásorientált rétegeknek.
+**Közös vonás.** Mindkét modellben a szállítási réteg nyújt végpontok közötti szolgáltatást az alkalmazásoknak. A hálózati réteg több összeköttetésen át juttatja el a csomagot a célhoz. Az adatkapcsolati és a fizikai réteg egy-egy szakaszon dolgozik.
 
 ## 7. Gyakori tévedések
 
@@ -333,9 +337,9 @@ Az alábbi hibák az örökölt jegyzetekben is előfordulnak, ezért érdemes k
 - A **TCP és az UDP a szállítási réteg** protokolljai, nem az Internet- (hálózati) rétegé.
 - Az **ötrétegű** modell nem „az előző kettő egyben”. Éppen a négyrétegű modell kapcsolati rétegét bontja ketté fizikai és adatkapcsolati rétegre.
 - A „statikus vagy dinamikus” az adatszóró csatorna **kiosztásának** módja. Az **átviteli technológia** az adatszóró vagy a pont-pont felosztás.
-- A szállítási réteg **szegmensekre** darabol. A **csomag** a hálózati réteg adategysége.
+- A TCP szegmenseket, az UDP datagramokat ad át az IP-nek. Egy alkalmazásüzenet határai TCP-ben nem feltétlenül esnek egybe a szegmenshatárokkal.
 - Az adatkapcsolati réteg nem mindig „hibamentes”. Az Ethernet például a CRC-vel csak **észleli** a hibás keretet és eldobja, az újraküldés a felsőbb rétegek (például a TCP) dolga.
-- A gyűrű csak az egyszeres gyűrűben egyirányú. A kettős gyűrű (FDDI) szakadáskor a másik irányba visszahurkolva tovább működik.
+- A gyűrű az összeköttetések alakját írja le. Az adás irányát és a hozzáférési szabályt a konkrét technológia határozza meg.
 
 ## Szóbeli próba
 
@@ -351,9 +355,6 @@ Az alábbi hibák az örökölt jegyzetekben is előfordulnak, ezért érdemes k
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás (helyi forrás) · Kapott PDF – 1–4. oldal (helyi forrás)
-- IP alapú rendszerek és alkalmazások, 1. előadás: Számítógép-hálózatok és az Internet (helyi forrás)
-- Hálózati és számítógépes ismeretek – régebbi (2018-as tételsorhoz készült) kidolgozás, hálózati típusok és OSI/TCP-IP fejezet (helyi forrás)
-- J. F. Kurose, K. W. Ross: *Computer Networking: A Top-Down Approach*, 1. fejezet (az előadás alapja)
-- A. S. Tanenbaum, D. J. Wetherall: *Számítógép-hálózatok*, 1. fejezet
-- [RFC 1122 – Requirements for Internet Hosts: Communication Layers](https://www.rfc-editor.org/rfc/rfc1122.html) (a négyrétegű TCP/IP modell)
+- [Hivatalos tételsor](../../README.md#netcomp), `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-1. Összevetéshez `1_2022.docx` és `1_NETCOMP-2022-1.pdf`, 1–4. o.
+- `IPA-TOPIC01-PREZI-INTERNET.pdf`, 5–16. o. (hozzáférés, ISP-k, késleltetés, rétegek). `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 1/A, 14–17. o. (topológiák és hálózati felépítés).
+- [RFC 1122, 1.1.3. – a négyrétegű modell](https://www.rfc-editor.org/rfc/rfc1122.html#section-1.1.3), [NSF – az NSFNET története](https://www.nsf.gov/impacts/internet).

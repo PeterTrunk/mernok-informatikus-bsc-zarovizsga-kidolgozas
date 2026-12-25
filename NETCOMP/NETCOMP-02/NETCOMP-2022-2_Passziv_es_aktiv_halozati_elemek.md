@@ -27,9 +27,9 @@ Két szigetelt rézvezetéket spirálisan összesodornak. A két ér által felv
 - **UTP** (*Unshielded Twisted Pair*): nincs árnyékolás. Olcsó, vékony, könnyen szerelhető, ezért ez a legelterjedtebb.
 - **FTP / ScTP** (*Foiled / Screened TP*): az egész érköteg körül van egy fólia- vagy hálóárnyékolás.
 - **STP** (*Shielded TP*): a párok egyenként is árnyékoltak, és gyakran az egész köteg is. Ez jobb zavarvédelmet ad, de drágább és nehezebb szerelni. Az árnyékolást földelni kell, különben antennaként működhet.
-- A mai szabványos jelölés (ISO/IEC 11801) két betűvel írja le a köteg és a párok árnyékolását: **U/UTP** (sehol nincs), **F/UTP** (csak a köteg körül fólia), **S/FTP** (a köteg körül háló, a párok körül fólia).
+- A mai szabványos jelölés (ISO/IEC 11801) két mezőben írja le a köteg és a párok árnyékolását: **U/UTP** (sehol nincs), **F/UTP** (csak a köteg körül fólia), **S/FTP** (a köteg körül háló, a párok körül fólia).
 
-**Kategóriák** (a nagyobb kategória nagyobb frekvenciát bír, ezért gyorsabb átvitelre alkalmas):
+**Kategóriák** (a követelmények a frekvenciasávra és az áthallásra is vonatkoznak):
 
 | Kategória | Sávszélesség | Tipikus Ethernet | Megjegyzés |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Két szigetelt rézvezetéket spirálisan összesodornak. A két ér által felv
 | Cat7 / Cat7A | 600 / 1000 MHz | 10 Gb/s | csak árnyékolt (S/FTP), ISO-szabvány |
 | Cat8 | 2000 MHz | 25 / 40 Gb/s | max. 30 m, adatközponti rövid kapcsolat |
 
-A rézalapú Ethernet csatornahossza legfeljebb **100 m**: 90 m fali (állandó) kábel és összesen 10 m patch kábel.
+**Hossz és sebesség együtt számít.** A szokásos 1000BASE-T csatorna Cat5e kábellel legfeljebb 100 m, ebből jellemzően 90 m az állandó szakasz és összesen 10 m a két oldali patch kábel. Más szabványoknál eltérhet a határ, lásd a Cat8 sort.
 
 **RJ45 csatlakozó és bekötés.** A 8 pólusú (8P8C) RJ45 dugóban az erek sorrendjét két szabvány adja meg. A **T568A** és a **T568B** csak abban tér el, hogy a narancs és a zöld pár helyet cserél.
 
@@ -53,16 +53,16 @@ A rézalapú Ethernet csatornahossza legfeljebb **100 m**: 90 m fali (állandó)
 
 **MDI és MDI-X.** 10/100 Mb/s-nál egy-egy érpár egy irányt visz. Az **MDI** port (PC, router) az 1-2 páron ad és a 3-6 páron vesz. Az **MDI-X** port (switch, hub) ezt fordítva, belül keresztezve kezeli. Ezért köthető össze egyenes kábellel a PC és a switch, két azonos portú eszköz között viszont keresztkötés kell.
 
-**Auto-MDI-X.** A port maga érzékeli, melyik érpáron érkezik a jel, és szükség esetén elektronikusan megcseréli az adó és a vevő párt. Így bármilyen eszközpárhoz jó az egyenes kábel is, és a keresztkötésű is. A gigabites (1000BASE-T) portoknál ez gyakorlatilag mindig megvan, mert ott mind a 4 érpár mindkét irányban dolgozik.
+**Auto-MDI-X.** A port maga érzékeli, melyik érpáron érkezik a jel, és szükség esetén elektronikusan megcseréli az adó és a vevő párt. Így bármilyen eszközpárhoz jó az egyenes kábel is, és a keresztkötésű is. A gigabites (1000BASE-T) portoknál ez gyakorlatilag mindig megvan, de ez külön funkció. A gigabites átvitel mind a négy párt kétirányúan használja.
 
-- **Egyenes kábel** (*straight-through*): mindkét végén ugyanaz a szabvány (A–A vagy B–B). Különböző típusú eszközöket köt össze, például PC-t a switch-csel.
-- **Keresztkötésű kábel** (*crossover*): az egyik végén T568A, a másikon T568B. Azonos típusú eszközöket köt össze (PC–PC, switch–switch), mert az egyik oldal adó érpárját (1-2) a másik oldal vevő érpárjára (3-6) kell vezetni. Auto-MDI-X-es eszközöknél ma ritkán van rá szükség.
+- **Egyenes kábel** (*straight-through*): mindkét végén ugyanaz a szabvány (A–A vagy B–B). Rögzített 10BASE-T vagy 100BASE-TX portoknál MDI-t köt össze MDI-X-szel, például PC-t a switch-csel.
+- **Keresztkötésű kábel** (*crossover*): a kétpáros 10/100-as bekötésnél az egyik végén T568A, a másikon T568B. Azonos bekötésű portokat köt össze (PC–PC, switch–switch), mert a kétpáros 10/100-as bekötésnél az egyik oldal adó érpárját (1-2) a másik oldal vevő érpárjára (3-6) kell vezetni. Auto-MDI-X-es eszközöknél ma ritkán van rá szükség.
 - **Rollover (konzol) kábel:** a pinek sorrendje teljesen megfordul (1↔8, 2↔7, …). Ezzel csatlakozunk egy router vagy switch **konzolportjára** a kezdeti konfiguráláshoz.
 - **Soros (serial) kábel:** régebbi WAN-kapcsolatoknál két eszköz soros portját köti össze. A **DCE** oldal (például a modem) adja az órajelet, a **DTE** oldal (például a router) ehhez igazodik. Laborban két router közül az egyiket kell DCE-nek beállítani.
 
 **Telepítés szerint:** a **fali (horizontális) kábel** tömör erű, mert fixen szerelik, és ez jobb az átvitelnek. A **patch (lengő) kábel** sodrott erű, hajlékony, és az eszközök bekötésére szolgál.
 
-**Power over Ethernet (PoE):** az UTP-n tápfeszültség is átvihető, így egy IP-kamera, IP-telefon vagy hozzáférési pont külön táp nélkül működhet. Szabványai: 802.3af (15,4 W), 802.3at (30 W), 802.3bt (60–90 W). A tápot egy aktív eszköz, a PoE-switch vagy injektor adja.
+**Power over Ethernet (PoE):** az UTP-n tápfeszültség is átvihető, így egy IP-kamera, IP-telefon vagy hozzáférési pont külön táp nélkül működhet. A tápláló port felső teljesítményhatárai a kábelveszteség előtt a következők. 802.3af (15,4 W), 802.3at (30 W), 802.3bt (60–90 W). A tápot egy aktív eszköz, a PoE-switch vagy injektor adja.
 
 ### 2.2 Koaxiális kábel
 
@@ -104,7 +104,7 @@ A rádióhullám **átviteli közeg**, nem eszköz. Hatással vannak rá a vissz
 
 - **Fali aljzat:** itt végződik a fali kábel a munkaállomásnál.
 - **Patch panel (rendezőpanel):** a rackben ide futnak be a fali kábelek. Rövid patch kábelekkel tetszőlegesen átköthetők a switch portjaira. Tesztelés és átrendezés így a fix kábelezés megbontása nélkül lehetséges.
-- **Rack szekrény:** szabványos, **19 hüvelyk** széles, zárható fém szekrény, álló vagy fali kivitelben. Az eszközök magassága **U** egységben adott, 1 U = 44,45 mm. Benne vannak a patch panelek, a switchek, a routerek, a szerverek és a szünetmentes táp.
+- **Rack szekrény:** szabványos, **19 hüvelykes** szerelési rendszerhez készült, zárható fémszekrény (a 19 hüvelyk az előlap névleges szélessége), álló vagy fali kivitelben. Az eszközök magassága **U** egységben adott, 1 U = 44,45 mm. Benne vannak a patch panelek, a switchek, a routerek, a szerverek és a szünetmentes táp.
 - **Optikai rendező:** a szálak végződtetésére és hegesztésére szolgál.
 - **Kábelcsatorna, kábeltálca, rendezők:** a kábelek vezetésére szolgálnak.
 
@@ -126,7 +126,7 @@ flowchart LR
 
 A **hálózati kártya** (*Network Interface Card*) a végberendezést a közeghez illeszti. Az 1. és 2. rétegben dolgozik: kódolja és dekódolja a jelet, keretet képez, kezeli a közeghozzáférést és a hibaellenőrzést (FCS/CRC). Ma általában az alaplapra integrált, vezetékes és vezeték nélküli változatban is létezik.
 
-Minden IEEE 802-es (Ethernet, Wi-Fi) interfésznek van egy **48 bites MAC-címe**, amelyet a gyártó ad, például `00:1A:2B:3C:4D:5E`. Az első 24 bit a gyártó azonosítója (**OUI**). A MAC-cím a helyi hálózaton azonosítja az interfészt, de szoftveresen módosítható, és csak az adott adatkapcsolati hálózaton belül van jelentősége. A routeren túlra nem jut el.
+Az Ethernet- és Wi-Fi-interfészek szokásos **MAC-címe 48 bites**. Gyárilag kiosztott, 24 bites OUI-ra épülő címnél az első három bájt a kiosztó szervezetet azonosítja. Helyileg beállított vagy véletlenszerűsített címnél ebből nem következtethetünk a gyártóra. A cím az adott adatkapcsolati hálózaton használatos, a router a következő Ethernet-szakaszon új keretet készít.
 
 ### 3.2 Repeater (jelismétlő) – 1. réteg
 
@@ -151,13 +151,13 @@ A **híd** két (néhány) LAN-szegmenst köt össze, és a keretek **cél-MAC-c
 
 1. **Tanulás:** minden beérkező keret **forrás-MAC-címét** felveszi a táblába azzal a porttal együtt, amelyen a keret érkezett. A bejegyzés egy idő után elévül.
 2. **Továbbítás és szűrés:** a **cél-MAC-címet** keresi a táblában. Ha megtalálja, csak arra az egy portra küldi a keretet. Ha a cél ugyanazon a porton van, ahonnan a keret jött, eldobja (szűrés).
-3. **Elárasztás (flooding):** ha a cél ismeretlen, vagy a keret broadcast (`FF:FF:FF:FF:FF:FF`), illetve multicast, minden portra kiküldi, kivéve a bejövőt. Multicastnál ez IGMP-snooping nélkül igaz.
+3. **Elárasztás (flooding).** Ismeretlen egyedi cél vagy broadcast esetén a switch a bejövő port kivételével az adott VLAN továbbításra jogosult portjaira küld. Az ábra egyszerű modelljében a multicastot is így kezeli. Például IGMP-snoopinggal az IPv4-csoportforgalom szűkíthető.
 
 ```mermaid
 flowchart TD
   IN["Keret érkezik az X portra"] --> LEARN["Tanulás: forrás-MAC → X port<br/>bejegyzés a MAC-táblába"]
   LEARN --> BC{"Broadcast vagy<br/>multicast a cél?"}
-  BC -->|igen| FLOOD["Elárasztás: minden portra,<br/>kivéve X-et"]
+  BC -->|igen| FLOOD["Elárasztás: a VLAN továbbító portjaira,<br/>kivéve X-et"]
   BC -->|nem| LOOK{"Szerepel a cél-MAC<br/>a táblában?"}
   LOOK -->|nem| FLOOD
   LOOK -->|"igen, Y porton"| SAME{"Y = X?"}
@@ -167,8 +167,8 @@ flowchart TD
 
 **A switch további jellemzői**
 
-- **Minden port külön ütközési tartomány.** Ütközés nincs, **full duplex** működés lehetséges, és minden port a teljes sávszélességet használhatja.
-- A switch nem választja szét a **szórási (broadcast) tartományt**: a broadcast mindenhová eljut. Erre a **VLAN** ad megoldást. Ez egy fizikai switchen belüli logikai LAN, saját broadcast tartománnyal. A VLAN-ok közötti forgalomhoz router vagy L3 switch kell. Két switch között a több VLAN egyetlen trönkön halad, a kereteket 802.1Q címke jelöli.
+- **Portonként elkülönül a közeg.** Közvetlen, full duplex összeköttetésen nincs ütközés. Ha az egyik portra hub csatlakozik, a hub közös, fél duplex szegmensén továbbra is lehet ütközés.
+- **A szórási tartomány határa a VLAN.** Egy VLAN több switchre is kiterjedhet, és egy switchen több VLAN létezhet. Közöttük router vagy L3 switch továbbít. A trönk több VLAN kereteit viszi, rendszerint 802.1Q-címkével.
 - **Hurokvédelem:** redundáns kapcsolatoknál a broadcast keretek végtelen körözhetnének (*broadcast storm*), mert az Ethernet keretnek nincs TTL-je. A **Spanning Tree Protocol (STP, 802.1D)** feszítőfát épít, és logikailag lezárja a fölösleges utakat.
 - **Kapcsolási módok:** a **store-and-forward** a teljes keretet beolvassa és az FCS-sel ellenőrzi (hibás keretet nem továbbít, de lassabb). A **cut-through** a cél-MAC (az első 6 bájt) beolvasása után azonnal továbbít. A **fragment-free** az első 64 bájt után kezd továbbítani, így kiszűri az ütközésből eredő töredékeket.
 - **Menedzselhető és nem menedzselhető switch:** a menedzselhető switch konfigurálható (VLAN, STP, port-security, megfigyelés), a nem menedzselhető csak „dugd be és működik”.
@@ -186,7 +186,7 @@ Infrastruktúra módú WLAN-ban (IEEE 802.11, Wi-Fi) a kliensek az AP-hoz kapcso
 
 ### 3.7 Modem és egyéb aktív eszközök
 
-- **Modem (modulátor–demodulátor):** a digitális jelet a közegnek megfelelő (analóg) jellé alakítja és vissza. Ilyen a DSL-modem (telefonérpár), a kábelmodem (HFC) és az optikai **ONT/ONU** (FTTH).
+- **Modem (modulátor–demodulátor).** A biteknek megfelelően modulálja a vivőjelet, vételkor visszanyeri az adatokat. Például a DSL-modem telefonérpárt, a kábelmodem koaxiális csatlakozást használ. Az optikai hozzáférés hálózatvégződtető eszköze az ONT/ONU.
 - **Otthoni router (home gateway):** egy dobozban modem, router, NAT, DHCP-szerver, tűzfal, switch és Wi-Fi AP.
 - **Tűzfal:** szabályok alapján engedi vagy tiltja a forgalmat a 3–4. rétegben, a fejlettebbek egészen az alkalmazási rétegig (7.).
 - **Átjáró (gateway):** eltérő protokollú hálózatok között fordít, akár az alkalmazási rétegben.
@@ -227,7 +227,7 @@ flowchart TB
 ```
 
 - **Szórási tartomány: 2**, mert a routernek két LAN-interfésze van.
-- **Ütközési tartomány: 5.** Ezek: router–switch, switch–PC1, switch–PC2, a switch–Hub 1 port a Hub 1-gyel, PC3-mal és PC4-gyel együtt, valamint a router–Hub 2 port Hub 2-vel, PC5-tel és PC6-tal együtt. A hub mögötti gépek egy tartományt alkotnak.
+- **A hagyományos számlálás szerint 5 elkülönített szegmens van.** Ezek: router–switch, switch–PC1, switch–PC2, a switch–Hub 1 port a Hub 1-gyel, PC3-mal és PC4-gyel együtt, valamint a router–Hub 2 port Hub 2-vel, PC5-tel és PC6-tal együtt. Ha a közvetlen kapcsolatok full duplexek, tényleges ütközés csak a két hubos szegmensen lehet.
 
 ## 5. Összefoglaló táblázat
 
@@ -239,7 +239,7 @@ flowchart TB
 | Híd, switch | 2 | cél-MAC-cím, MAC-tábla | portonként bontja | nem bontja (VLAN-nal igen) | aktív |
 | Hozzáférési pont | 1–2 | MAC-cím (híd a WLAN és a LAN között) | – | nem bontja | aktív |
 | Router, L3 switch | 3 | cél-IP-cím, útválasztási tábla | bontja | bontja | aktív |
-| Tűzfal | 3–7 | szabályok (cím, port, alkalmazás) | bontja | jellemzően bontja | aktív |
+| Tűzfal | 3–7 | szabályok (cím, port, alkalmazás) | interfészfüggő | útválasztó módban bontja, átlátszó hídként nem feltétlenül | aktív |
 
 ## 6. Gyakori tévedések
 
@@ -247,9 +247,9 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 
 - **A hub nem passzív elem**, csak a ritka passzív hub az. A szokásos hub tápellátást igénylő, jelet újrageneráló aktív eszköz az 1. rétegben. Az, hogy „passzívan továbbít”, csak annyit jelent, hogy nem értelmezi a forgalmat.
 - A **MAC-cím** nem „protokolltól független” azonosító. Az IEEE 802-es hálózatok 2. rétegbeli címe, csak a helyi hálózaton számít, és szoftveresen átírható.
-- A **switch** a broadcastot és az ismeretlen célú kereteket nem „ugyanúgy továbbítja”, hanem **elárasztja** velük az összes többi portot. A hurkok ellen STP kell.
-- Az a régi állítás, hogy a sodrott érpár „több kilométeren erősítés nélkül alkalmazható”, a telefonos (hang)átvitelre vonatkozik. **Ethernetben a réz csatorna legfeljebb 100 m.**
-- A **keresztkötésű kábel** nem csak két számítógéphez kell, hanem bármely két azonos típusú eszköz összekötéséhez, Auto-MDI-X nélkül.
+- A **switch** a broadcastot és az ismeretlen célú kereteket nem „ugyanúgy továbbítja”, hanem **elárasztja** velük az adott VLAN többi továbbító portját. A hurkok ellen STP kell.
+- Az a régi állítás, hogy a sodrott érpár „több kilométeren erősítés nélkül alkalmazható”, a telefonos (hang)átvitelre vonatkozik. **Cat5e és 1000BASE-T esetén a csatorna legfeljebb 100 m.**
+- Auto-MDI-X nélkül a portkiosztás dönt. A PC és egy router hagyományos 100BASE-TX portja például egyaránt MDI lehet, ilyenkor keresztkötés kell, pedig különböző eszközökről van szó.
 - A hozzáférési pont nem „SSID-csomagokat” sugároz, hanem **beacon kereteket**, amelyekben az SSID is szerepel. Működése szerint híd, nem hub.
 
 ## Szóbeli próba
@@ -265,9 +265,6 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás (helyi forrás) · Kapott PDF – 1–4. oldal, RJ45-bekötési ábra (helyi forrás)
-- Hálózati és számítógépes ismeretek – régebbi (2018-as tételsorhoz készült) kidolgozás, „Passzív és aktív építőelemek” fejezet (helyi forrás)
-- IP alapú rendszerek és alkalmazások, 1. előadás: fizikai átviteli közegek (helyi forrás)
-- A. S. Tanenbaum, D. J. Wetherall: *Számítógép-hálózatok*, 2. fejezet (átviteli közegek) és 4. fejezet (hidak, switchek)
-- J. F. Kurose, K. W. Ross: *Computer Networking: A Top-Down Approach*, 1.2 és 6. fejezet (Ethernet, switchek)
-- IEEE 802.3 (Ethernet, PoE), IEEE 802.1D (hidak, STP), IEEE 802.1Q (VLAN); ANSI/TIA-568 és ISO/IEC 11801 (strukturált kábelezés, kábelkategóriák)
+- [Hivatalos tételsor](../../README.md#netcomp), `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-2. Összevetéshez `2_2022.docx` és `2_NETCOMP-2022-2.pdf`, 1–4. o.
+- `IPA-TOPIC01-PREZI-INTERNET.pdf`, 7–8. o. (közegek), `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 67–68. o. (passzív és aktív elemek).
+- [Cisco – Auto-MDIX és kábelek](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst1000/hardware/installation/24_48_port_hig/b_c1000_24_48_hig/switch_installation.pdf#page=28), [Cisco – MAC-tanulás, továbbítás és elárasztás](https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide.pdf#page=24), [RFC 9542 – globális és helyi MAC-címek](https://www.rfc-editor.org/rfc/rfc9542.html).

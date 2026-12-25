@@ -29,7 +29,7 @@
 **Fordítás** (*translation, compilation*):
 
 1. Az L1 nyelvű program **minden utasítását** helyettesítjük az L0 nyelv utasításainak egy **vele egyenértékű sorozatával**.
-2. Így egy **új, teljes egészében L0 nyelvű** program jön létre (tárgykód, végrehajtható fájl).
+2. Így egy **új, teljes egészében L0 nyelvű** program jön létre (például tárgykód, amelyből a szerkesztő további modulokkal együtt készíthet végrehajtható fájlt).
 3. Az L1 programtól „megszabadulunk”: a számítógép memóriájába az **L0 programot töltjük**, és az fut, **az vezérli** a gépet.
 
 Részletesebben, például C-ben:
@@ -67,16 +67,18 @@ Mindkét módszer végül **L0 utasítássorozatok végrehajtásával** teljesí
 
 ### 2.2 Összehasonlítás
 
+A táblázat az előre natív kódra fordítás és a tiszta értelmezés tipikus esetét hasonlítja össze. A megvalósítás módja egy adott nyelvhez is többféle lehet.
+
 | Szempont | **Fordítás** | **Értelmezés** |
 |---|---|---|
 | Mikor alakul át a program? | **egyszer, előre**, futás előtt | **futás közben**, minden végrehajtáskor újra |
 | Mi fut? | a lefordított **L0 program** | az **értelmező**, az L1 program csak adat |
-| Futási sebesség | **gyors**: az elemzés munkája egyszer van meg, és a fordító optimalizálhat | **lassabb** (gyakran 10–100-szoros): minden utasítást minden alkalommal újra elemezni kell, egy ciklusmagot minden iterációban |
-| Indulás | fordítani kell előtte (de utána azonnal indul) | **azonnal** indul, nincs fordítási lépés |
-| Hibák felismerése | sok hiba (szintaxis, típus) **már fordításkor** kiderül | a hiba csak akkor derül ki, **amikor oda ér** a végrehajtás |
-| Hordozhatóság | a tárgykód **gépfüggő**, minden platformra külön kell fordítani | a program **hordozható**: csak az értelmezőt kell minden gépre megírni |
-| Fejlesztés, hibakeresés | lassabb kör: módosítás, fordítás, futtatás | gyors, interaktív, jobb hibaüzenet (a forrássorra mutat) |
-| Memória | csak a gépi kód kell | az értelmezőnek is a memóriában kell lennie |
+| Futási sebesség | a fordító előre optimalizálhat | a műveletek kiválasztása és végrehajtása többletmunkát okozhat, de a forrást nem kell minden ciklusban újra feldolgozni |
+| Indulás | a fordítás korábban megtörténik, betöltés még szükséges | a futtató betölti és előkészítheti a programot |
+| Hibák felismerése | számos szintaktikai és típushiba előre kiderül, futási hiba így is lehet | szintaktikai hibát az értelmező is észlelhet induláskor, egy végrehajtott művelet hibája később derülhet ki |
+| Hordozhatóság | a natív kód célplatformhoz kötött, a köztes kód hordozható lehet | kompatibilis értelmező és könyvtárak kellenek |
+| Fejlesztés | módosítás, újrafordítás, futtatás | gyakran interaktív kipróbálás is lehetséges |
+| Memória | a programkód, az adatok és szükség szerint a futtatókönyvtárak | az értelmező és az értelmezett program reprezentációja is helyet foglal |
 | Forráskód | nem kell kiadni | a forrás (vagy a köztes kód) kell a futtatáshoz |
 | Példa | C, C++, Rust, Fortran, assembly (assemblerrel) | régi BASIC, shell-szkript, Python (bájtkód-értelmezővel), JavaScript (eredetileg) |
 
@@ -84,9 +86,9 @@ Mindkét módszer végül **L0 utasítássorozatok végrehajtásával** teljesí
 
 - **Fordítás köztes kódra, majd értelmezés:**
   - a Java forráskódból **bájtkód** lesz (egy ISA-szerű nyelv),
-  - ezt a **Java virtuális gép** (JVM) **értelmezi**,
-  - a bájtkód hordozható: ugyanaz fut Windowson, Linuxon és telefonon.
-  - Ugyanígy működik a Python (`.pyc`) és a .NET (CIL).
+  - a JVM ezt értelmezheti, illetve gépi kódra is fordíthatja,
+  - ugyanaz a bájtkód több platformon is futhat, ha rendelkezésre áll a megfelelő JVM és minden szükséges függőség.
+  - A CPython is dolgozik bájtkóddal. A .NET köztes nyelve a CIL, amelyből például JIT-fordító készíthet natív kódot.
 - **Futás közbeni fordítás** (JIT, *just-in-time*):
   - a virtuális gép a **gyakran futó** részeket futás közben gépi kódra fordítja,
   - utána azokat már natívan futtatja (Java HotSpot, JavaScript V8, .NET).
@@ -126,7 +128,7 @@ flowchart TB
 | Szint | Neve | Feladata, elemei | Hogyan valósul meg? |
 |---|---|---|---|
 | **5** | **Problémaorientált nyelv** | Alkalmazásfejlesztőknek szánt **magas szintű nyelvek** (C, C++, Java, Pascal), akár egy szakterülethez igazítva (SQL, MATLAB). Szavakból és jelentéssel bíró rövidítésekből állnak. | általában **fordítás** a 3. vagy 4. szintre, ritkábban értelmezés |
-| **4** | **Assembly nyelv** | Az alsóbb (1–3.) szintek nyelveinek **szimbolikus** formája: mnemonikok (`ADD`, `MOV`) számok helyett, címkék, szimbolikus nevek. A gépi kódhoz legközelebbi, ezért leghatékonyabb általános nyelv. | **fordítás** az **assemblerrel** |
+| **4** | **Assembly nyelv** | Az alsóbb (1–3.) szintek nyelveinek **szimbolikus** formája: mnemonikok (`ADD`, `MOV`) számok helyett, címkék, szimbolikus nevek. Közvetlenül megadható a kívánt gépi utasítás, de ettől még nem lesz automatikusan gyorsabb a program. | **fordítás** az **assemblerrel** |
 | **3** | **Operációs rendszer gépi szintje** | „Kevert” szint: az ISA utasításai mellé **új szolgáltatásokat** ad, például virtuális memóriát, fájlkezelést, processzusokat és párhuzamos futtatást. Az új utasításokat (rendszerhívásokat) az **OS értelmezi**. Az ISA-ból örökölt utasításokat közvetlenül a mikroprogram vagy a hardver hajtja végre. | **részben értelmezés** (az OS értelmez) |
 | **2** | **Utasításrendszer-architektúra (ISA)** | Amit a gépi kódú programozó és a **fordítóprogram** lát a gépből: **utasításkészlet**, **regiszterek**, **memóriamodell**, adattípusok, címzési módok, **kernel és felhasználói mód**. A hardver és a szoftver **határa**: itt dől el a **kompatibilitás**. Gyakran formális dokumentum rögzíti (például az ARM vagy a RISC-V specifikációja). | **értelmezés** a mikroprogrammal, vagy közvetlen hardveres végrehajtás |
 | **1** | **Mikroarchitektúra** | A **CPU belső felépítése**: 8–32 (ma több) regiszter, **ALU**, **adatút**. **Az ISA szint megvalósítása.** A programozó nem látja: hogy mikroprogramozott, csővezetékes vagy szuperskaláris-e, az nem része az ISA-nak. | hardver; a vezérlés **mikroprogrammal** vagy **huzalozottan** |
@@ -134,7 +136,7 @@ flowchart TB
 | **−1** | **Eszközszint** | A kapukat alkotó **tranzisztorok**, az elektronikai tervezés világa. Nem része a számítógép-architektúra tárgyának. | fizika |
 
 - **Az 1., 2. és 3. szint** nyelvei **numerikusak** (hosszú számsorozatok), ami a gépnek kedvező, az embernek nem. **A 4. szinttől** a nyelvek szavakból és rövidítésekből állnak.
-- **A 2. és 3. szintet** mindig **értelmezik**, a **4. és fölötte** lévőket általában **fordítják**.
+- A **2. szintet** megvalósíthatja közvetlen hardver vagy mikroprogram. A **3. szint** OS-szolgáltatásait rendszerhívásokon át érjük el. Egy közönséges összeadás végrehajtásához például nem hívunk operációs rendszert.
 - **Az alsó három szint** elsősorban a **magasabb szintek fordítóinak és értelmezőinek** futtatására szolgál. Ezeket **rendszerprogramozók** írják. **A 4. szinttől** felfelé az **alkalmazásfejlesztők** dolgoznak.
 
 ## 4. Hogyan jelenik meg az értelmezés a CPU-ban?
@@ -222,7 +224,7 @@ flowchart LR
   - két **állapotbitet** ad: **N** (az eredmény negatív) és **Z** (az eredmény nulla). Ezek a feltételes ugráshoz kellenek.
 - **Léptető:** SLL8 8 bittel balra léptet (1 bájt), SRA1 1 bittel jobbra (aritmetikailag).
 - **C-sín:** a léptető kimenete **egyszerre több** regiszterbe is beíródhat.
-- **Ugyanaz a regiszter egy ciklusban olvasható és írható is.** Például SP = SP + 1: SP a B-sínre kerül, ENB = 1, INC = 1, és az eredmény a ciklus végén visszaíródik SP-be. Ez az időzítés miatt működik.
+- **Ugyanaz a regiszter egy ciklusban olvasható és írható is.** Például SP = SP + 1: SP a B-sínre kerül, az ALU vezérlése `1 1 0 1 0 1` (összeadás, A letiltva, B engedélyezve, növelés 1-gyel), és az eredmény a ciklus végén visszaíródik SP-be. Ez az időzítés miatt működik.
 
 **Néhány ALU-művelet** (a 16 hasznos kombinációból, F0 F1 ENA ENB INVA INC):
 
@@ -235,7 +237,7 @@ flowchart LR
 | 0 0 1 1 0 0 | A ÉS B | | 1 1 0 1 1 0 | B − 1 |
 | 0 1 1 1 0 0 | A VAGY B | | 1 1 0 0 1 0 | −1 |
 
-*A teljes 16 soros táblát egy kis ALU-modellel ellenőriztem.*
+*Ellenőrzés B − A esetén.* Az ALU az A bemenet bitjeit negálja, majd hozzáadja B-t és az INC miatt még egyet. Kettes komplemensben így pontosan B − A adódik.
 
 ### 5.3 Az adatút időzítése
 
@@ -339,8 +341,8 @@ flowchart TB
 2. A MIR bitjei vezérlik az adatutat: a regiszter a B-sínre megy, az ALU és a léptető számol, az eredmény a C-sínre és a regiszterekbe kerül (Δx, Δy, Δz). Az **N és Z** értéke flip-flopokba kerül.
 3. **Ezzel párhuzamosan** a következőcím-logika kiszámítja az új MPC-t:
    - alapesetben **MPC := Addr**,
-   - **JAMN** vagy **JAMZ** esetén az MPC **legfelső bitje** N-nel, illetve Z-vel VAGY-olódik. Így **feltételes elágazás** lesz: vagy az Addr, vagy az Addr + 256 a következő cím;
-   - **JMPC** esetén az MPC alsó 8 bitje az **MBR-rel** (a beolvasott műveleti kóddal) VAGY-olódik. Ez a **többirányú elágazás** (`goto (MBR)`): az utasítás mikroprogramja a vezérlőtárban **a műveleti kódjával egyező címen** kezdődik. Ez a **dekódolás**.
+   - **JAMN** vagy **JAMZ** esetén az MPC **legfelső bitje** N-nel, illetve Z-vel VAGY-olódik. Így **feltételes elágazás** lesz: ha az Addr felső bitje 0 és JMPC inaktív, az Addr vagy az Addr + 256 a következő cím. Például 0x034 és 0x134 a két lehetséges ág. Ha a felső bit már 1, a VAGY nem tudja törölni;
+   - **JMPC** esetén az MPC alsó 8 bitje az **MBR-rel** (a beolvasott műveleti kóddal) VAGY-olódik. Ez a **többirányú elágazás** (`goto (MBR)`): a `Main1` sorban Addr = 0, így az utasítás mikroprogramja a vezérlőtárban **a műveleti kódjával egyező címen** kezdődik. Ez a **dekódolás**.
 
 **Huzalozott vezérlés** (a mikroprogram alternatívája):
 
@@ -462,9 +464,6 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás (helyi forrás) · Kapott PDF – 1–7. oldal (helyi forrás)
-- Várady Géza: Számítógép-architektúrák – Mikroarchitektúra szintje, Mikroarchitektúra példa (előadásdiák, Mic-1, IJVM, MAL) (helyi forrás)
-- Számítógép-architektúra jegyzet (szarch.pdf): Mic-1, IJVM-utasítások és mikroprogramok (helyi forrás)
-- Várady Géza: Számítógép-architektúrák 1. (PTE, TÁMOP jegyzet), a többszintű gép és a fordítás–értelmezés fejezet (helyi forrás)
-- A. S. Tanenbaum, T. Austin: *Számítógép-architektúrák*, 1.1 (Strukturált számítógép-felépítés, nyelvek, szintek, virtuális gépek), 2.1 (A CPU, utasítás-végrehajtás, értelmezés), 4.1–4.3 (Mic-1 adatút, mikroutasítások, IJVM, a mikroprogram)
-- M. V. Wilkes: *The Best Way to Design an Automatic Calculating Machine*, Manchester University Computer Inaugural Conference, 1951 (a mikroprogramozás ötlete)
+- [Hivatalos tételsor](../../README.md#netcomp), `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-12. Összevetéshez `12_2022.docx` és `12_NETCOMP-2022-12.pdf`, 1–7. o.
+- `varadygeza-szamitogeparchitechturak1.pdf`, 28. és 34–36. o. (szintek, értelmezés). `05_Szam_Arch_Mikroarchitektúra1.pdf`, 12–32. o. (adatút, időzítés, vezérlés).
+- `06_Szam_Arch_Mikroarchitektúra2.pdf`, 16–23. o. (IADD, BIPUSH), `szarch.pdf`, 5–7. o. [Aarhus University – Mic-1 és MAL](https://cs.au.dk/~clemens/au15572/dComArk/2015/noter/Note_3/index.html), [JVM-specifikáció – a virtuális gép megvalósítása](https://docs.oracle.com/javase/specs/jvms/se6/html/Introduction.doc.html).

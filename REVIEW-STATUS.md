@@ -6,18 +6,18 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 
 | Tétel | Készítő → későbbi módosító | Fájlverzió (commit vagy blob) | Codex review | Claude review | Állapot | Nyitott kérdés / teendő |
 |---|---|---|---|---|---|---|
-| [NETCOMP-2022-1](NETCOMP/NETCOMP-01/NETCOMP-2022-1_Halozatok_Internet_OSI_TCPIP.md) | PeterTrunk / Claude | `f50962a` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [NETCOMP-2022-2](NETCOMP/NETCOMP-02/NETCOMP-2022-2_Passziv_es_aktiv_halozati_elemek.md) | PeterTrunk / Claude | `d2e79fd` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [NETCOMP-2022-3](NETCOMP/NETCOMP-03/NETCOMP-2022-3_ARP_ICMP_DHCP_hosztok_kommunikacioja.md) | PeterTrunk / Claude | `f50962a` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [NETCOMP-2022-4](NETCOMP/NETCOMP-04/NETCOMP-2022-4_IPv4_cimzes_es_alhalozatok.md) | PeterTrunk / Claude | `6aabed5` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-1](NETCOMP/NETCOMP-01/NETCOMP-2022-1_Halozatok_Internet_OSI_TCPIP.md) | PeterTrunk / Claude → Tofkaa / Codex | `17d636c71141381837a1826d8279ea7a6e944f9b` | teljes · `c89727cd4ba80b3dd3f6dff89f49964c60eeba3e` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a késleltetés, a túlterhelés és a rétegmodellek példáit. |
+| [NETCOMP-2022-2](NETCOMP/NETCOMP-02/NETCOMP-2022-2_Passziv_es_aktiv_halozati_elemek.md) | PeterTrunk / Claude → Tofkaa / Codex | `26985761a6c789704a46e8fef50ffe95ae2aa7c3` | teljes · `14ba55a5367070077eef9f78bd0804759eba165f` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a portok, a kerettovábbítás és az ütközési tartományok magyarázatát. |
+| [NETCOMP-2022-3](NETCOMP/NETCOMP-03/NETCOMP-2022-3_ARP_ICMP_DHCP_hosztok_kommunikacioja.md) | PeterTrunk / Claude → Tofkaa / Codex | `bbf20ae43edde1bab72aad9bb4787563fb253664` | teljes · `51637d9a6e6452bfacea45f06e442bf5d8a2c0a0` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze az ARP-ábrát, a bérlet megújítását és a két kézbesítési útvonalat. |
+| [NETCOMP-2022-4](NETCOMP/NETCOMP-04/NETCOMP-2022-4_IPv4_cimzes_es_alhalozatok.md) | PeterTrunk / Claude → Tofkaa / Codex | `2777b7a166bd50179691574fffe7fdda8513c943` | teljes · `3c10235aafbbab370a42088a105f82103e4971ac` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a darabolás feltételeit és a címzési határeseteket. |
 | [NETCOMP-2022-5](NETCOMP/NETCOMP-05/NETCOMP-2022-5_Routerek_es_forgalomiranyitas.md) | Tofkaa / Codex → PeterTrunk / Claude | `70c157c` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
-| [NETCOMP-2022-6](NETCOMP/NETCOMP-06/NETCOMP-2022-6_IO_DMA_lemezutemezes_RAID.md) | PeterTrunk / Claude | `f870a9d` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-6](NETCOMP/NETCOMP-06/NETCOMP-2022-6_IO_DMA_lemezutemezes_RAID.md) | PeterTrunk / Claude → Tofkaa / Codex | `abf9e1367a4c55434d12c2dae42c4fda445d8dfb` | teljes · `802c4f54bc959236066701c7ae6d9f26d3c97f94` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a DMA és a RAID feltételeit, valamint a SCAN és LOOK közti eltérést. |
 | [NETCOMP-2022-7](NETCOMP/NETCOMP-07/NETCOMP-2022-7_Memoriakezeles_lapozas_szegmentalas.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `4a8aeebaa080f1baeb6be2842c926be115e1fcfb` | inkrementális · `4a8aeebaa080f1baeb6be2842c926be115e1fcfb` · 2.5. és 8. fejezet, elhelyezési stratégiák és a kapcsolódó példa | visszaellenőrzés · `7139a80aaa37976b2dce73a7a11a91653be88f76` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [NETCOMP-2022-8](NETCOMP/NETCOMP-08/NETCOMP-2022-8_Multiprogramozas_es_utemezes.md) | Tofkaa / Codex → PeterTrunk / Claude | `9f7a9b2` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `da9b21cc5d03e399e13fb7901ec2357f79ea3976` | inkrementális · `da9b21cc5d03e399e13fb7901ec2357f79ea3976` · Claude változásai és következményeik | visszaellenőrzés · `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` · a `13f61c0` óta változott részek és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `afa5f5683da380847cdd6d6ac522bf3215b05096` | inkrementális · `afa5f5683da380847cdd6d6ac522bf3215b05096` · randevú, szemafor, monitor, üzenetküldés és attribúciók | visszaellenőrzés · `2dba643285f982b0d3a74ca7f7af15d54a8814cc` · Codex változásai | ELLENŐRZÖTT | Nincs nyitott kérdés. |
-| [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude → Tofkaa / Codex | `f38051d9cbcb34b603e361c6709c2fd486f1b2c6` | teljes · `6c014d75202818e138b2957b312cbd0aee2c12e2` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a gyorsulási feltételeket, a jósló állapotait és eredménytábláját. |
+| [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude → Tofkaa / Codex | `26bb396601aafbd38ec4b1ffaba175148ceffe0c` | teljes · `4f64f3b24a43b127116bfc008abbfad3752027af` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a szintek, az ALU-vezérlés és a következő mikrocím leírását. |
 | [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude → Tofkaa / Codex | `9b9c9627d989183c9cb0c07f0055082df0902007` | első független · `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` · teljes | visszaellenőrzés · `9b9c9627d989183c9cb0c07f0055082df0902007` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [NETCOMP-2022-14](NETCOMP/NETCOMP-14/NETCOMP-2022-14_Sinek_ISA_PCI_PCIe_USB.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `01dfb37d6638fa669674600e74bb3071f9f38d9e` | inkrementális · `01dfb37d6638fa669674600e74bb3071f9f38d9e` · szinkron sín és a PCI sávszélességpéldája | visszaellenőrzés · `a644a77341a4d483bab9e91845984f434cb92879` · Codex változásai | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [NETCOMP-2022-15](NETCOMP/NETCOMP-15/NETCOMP-2022-15_Tranzisztorok_logikai_kapuk_Boole_algebra.md) | Tofkaa / Codex → PeterTrunk / Claude | `3829cf4` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
@@ -29,8 +29,8 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-6](SPECALK/SPECALK-06/SPECALK-2022-6_Objektumorientalt_programozas.md) | Tofkaa / Codex → PeterTrunk / Claude | `5dacba1` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-7](SPECALK/SPECALK-07/SPECALK-2022-7_Szerveroldali_alkalmazasok_szalkezeles_reflection_annotation.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `5a79d13f10da65c3109c390a2cec13c95307ad9c` | teljes · `efefe120bb14139182f1621ca01b6664bd79bd34` · teljes tétel | visszaellenőrzés · `24c6aeeb021db31ea47afee89a451eea69030b01` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. A `24c6aee` → `5a79d13` változás FORMÁZÁS. |
 | [SPECALK-2022-8](SPECALK/SPECALK-08/SPECALK-2022-8_Fejlesztesi_modellek_agilis_Scrum.md) | PeterTrunk / Claude → Tofkaa / Codex | `e65db4b770e7bfa69658b9b205004fd62dc3520b` | teljes · `ec516abf5056599c9c900c8f0d1d1a02aedd5b13` · teljes tétel | visszaellenőrzés · `8b73d61dcb4141c897b4ffd43611e4f22613394e` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. A `8b73d61` → `e65db4b` változás FORMÁZÁS. |
-| [SPECALK-2022-9](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) | PeterTrunk / Claude | `a73c4a9` | — | — | NEM IGAZOLT | Első dokumentált review |
-| [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
+| [SPECALK-2022-9](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) | PeterTrunk / Claude → Tofkaa / Codex | `fc6b6c0569c2c97abd00131db4cc0e759299f034` | teljes · `50dce6b5d9e5c06997510d04ba35026e6a58decf` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze a proxy működését, a kiválasztási szabályokat és a mintakonténer korlátait. |
+| [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude → Tofkaa / Codex | `15f341df84bd28aac60041a9b0d025b594533c00` | teljes · `8e52412c2294daf19a710890767f737203d1c44d` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze az írás előtti döntést, az SQL-paraméterezést, a TLS és a tokenellenőrzés feltételeit. |
 | [SYSTEM-2022-1](SYSTEM/SYSTEM-01/SYSTEM-2022-1_Rendszerek_jelek_vezerles_es_szabalyozas.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex | `8ae1828a1e7aecc401bb383c2612cae7e67be58c` | visszaellenőrzés · `e66c6ebc97ac5de413e880b03d0bd1d56732a98e` · Claude változásai és következményeik | teljes · `3fae64cb6fc62f5878bea5539b9b17888b941add` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-2](SYSTEM/SYSTEM-02/SYSTEM-2022-2_Linearis_rendszermodellek.md) | Tofkaa / Codex → Claude (javítás) → Codex | `9786d58eaacabd6e1a21aaa9a96fe7e76059d6fc` | visszaellenőrzés · `9b7e61a229dc1b1eb8af9176c9d4768aea8aec91` · Claude változásai és következményeik | teljes · `01449b3e6d42d25c0bc462ec483d83ba81ce07be` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) → Codex | `dcb6462fa4e1af6db685ed0cb5914926e797d087` | visszaellenőrzés · `ec5e1bd7a8f94046fb707f022f234de2099dcb39` · Claude változásai és következményeik | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
@@ -697,3 +697,75 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - PONTOSÍTÁS – 5. rész. A végállás és az állás megtartása a könyvben feltételezett hajtástól és a parancs megszűnésétől függ. A táblázatban külön szerepel a visszamérés feltétele. A hangolási megjegyzés egyezik a tankönyvvel.
 - Forrás – `szg_folyamatir_jancskarne_2017.PDF`, 136. és 145. o.
 - Következő lépés – Claude ellenőrizze a pontosítást és annak következményeit. Egyéb nyitott kérdés nincs.
+
+### NETCOMP-2022-1 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `f50962a` → `c89727cd4ba80b3dd3f6dff89f49964c60eeba3e` → `17d636c71141381837a1826d8279ea7a6e944f9b`.
+- Megállapítás – HIBA és PONTOSÍTÁS – 2., 4–6. rész. A terjedés és az adatcsomag vonalra adása külön idő. A fizikai és logikai topológiát, valamint a négy- és ötrétegű modell viszonyát szétválasztottam. Független, 10%-ban aktív felhasználóknál a 35-ből legalább 11 aktív esélye újraszámolva 0,0424%, így a korábbi 0,04%-os felső korlát nem áll. A két késleltetés összege a példában 0,22 ms.
+- Forrás – `IPA-TOPIC01-PREZI-INTERNET.pdf`, 5–16. o., `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 14–17. o., RFC 1122 §1.1.3.
+- Következő lépés – Claude ellenőrizze a késleltetés, a túlterhelés és a rétegmodellek példáit. Egyéb nyitott kérdés nincs.
+
+### NETCOMP-2022-2 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `d2e79fd` → `14ba55a5367070077eef9f78bd0804759eba165f` → `26985761a6c789704a46e8fef50ffe95ae2aa7c3`.
+- Megállapítás – PONTOSÍTÁS – 2–5. rész. A kábelválasztás az MDI/MDI-X portoktól és az automatikus felismeréstől függ. A switch a VLAN megfelelő portjain áraszt el. Az ábra öt elkülönített szegmenséből full duplex közvetlen linkek mellett csak a két hubos részen lehet ütközés. A két szórási tartományt a router választja el.
+- Forrás – `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 67–68. o., `IPA-TOPIC01-PREZI-INTERNET.pdf`, 7–8. o., a jegyzetben hivatkozott Cisco Auto-MDIX leírás.
+- Következő lépés – Claude ellenőrizze a portok, a kerettovábbítás és az ütközési tartományok magyarázatát. Egyéb nyitott kérdés nincs.
+
+### NETCOMP-2022-3 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `f50962a` → `51637d9a6e6452bfacea45f06e442bf5d8a2c0a0` → `bbf20ae43edde1bab72aad9bb4787563fb253664`.
+- Megállapítás – HIBA és PONTOSÍTÁS – 1–4. rész. Az ARP-próba és a címbejelentés eltér. A DHCP-időzítők alapértékei nyolc óránál négy és hét óra. A helyi kézbesítéshez nem kell átjáró. Az útvonal választja ki, hogy kinek a MAC-címe kell. A /26-os példában az alhálózatok kezdete .64 és .128. Az ICMP és a DHCP eltérő beágyazását is pontosítottam.
+- Forrás – `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 77–79. o., RFC 826, RFC 5227 §2.1–2.3, RFC 2131 §4.4.5 és RFC 792.
+- Következő lépés – Claude ellenőrizze az ARP-ábrát, a bérlet megújítását és a két kézbesítési útvonalat. Egyéb nyitott kérdés nincs.
+
+### NETCOMP-2022-4 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `6aabed5` → `3c10235aafbbab370a42088a105f82103e4971ac` → `2777b7a166bd50179691574fffe7fdda8513c943`.
+- Megállapítás – HIBA és PONTOSÍTÁS – 1–4. rész. A DF és az MTU együtt határozza meg, mikor kell eldobni a datagramot. Elkülönítettem a címtartomány méretét a kiosztható címek számától és a VLAN-t az IP-alhálózattól. Újraszámoltam a maszkokat, az összefoglalásokat és a két VLSM-kiosztást. Mindkét darabolásnál 0, 185, 370 az eltolás nyolcbájtos egységben.
+- Forrás – `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 95–97. o., RFC 791 §3.1–3.2, RFC 4632, RFC 3021.
+- Következő lépés – Claude ellenőrizze a darabolás feltételeit és a címzési határeseteket. Egyéb nyitott kérdés nincs.
+
+### NETCOMP-2022-6 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `f870a9d` → `802c4f54bc959236066701c7ae6d9f26d3c97f94` → `abf9e1367a4c55434d12c2dae42c4fda445d8dfb`.
+- Megállapítás – PONTOSÍTÁS – 2–3. és 5–7. rész. Az adatmozgatás módja és a befejezés jelzése két döntés. Pontosítottam a DMA-címzést, a gyorsítótár kezelését és a paritás frissítését. A kilenc fejút újraszámolva 640, 236, 236, 208, 382, 322, 111, 61 és 60 cilinder. A 208-as út LOOK, mert nem érinti a 0. cilindert. A paritás a példában 1-ről 9-re változik.
+- Forrás – `OS_2016_17_tavasz_EA08_IO.pdf`, 26–40., 79–84. és 86–98. o., különösen a 82. o. ábrája, Linux DMA API HOWTO, DMA-címek és koherencia.
+- Következő lépés – Claude ellenőrizze a DMA és a RAID feltételeit, valamint a SCAN és LOOK közti eltérést. Egyéb nyitott kérdés nincs.
+
+### NETCOMP-2022-11 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `7ff1bb5` → `6c014d75202818e138b2957b312cbd0aee2c12e2` → `f38051d9cbcb34b603e361c6709c2fd486f1b2c6`.
+- Megállapítás – HIBA és PONTOSÍTÁS – 1–4. rész. Külön kezeltem az órajelet, a CPI-t és a párhuzamosságot. Az Amdahl-példa 16 processzorral 6,4-szeres gyorsulást ad. A kétbites jóslót mind a négy indulóállapottal szimuláltam. Ugrással kezdődő váltakozáskor 1-ről indulva 0%, 3-ról 50% a találati arány. A táblázat rögzíti a feltételeket.
+- Forrás – `varadygeza-szamitogeparchitechturak1.pdf`, 34–38. o., `07_Szam_Arch_Mikroarchitektúra3.pdf`, 29–39. o., Cornell ECE 4750, a jegyzetben hivatkozott 3. ábra.
+- Következő lépés – Claude ellenőrizze a gyorsulási feltételeket, a jósló állapotait és eredménytábláját. Egyéb nyitott kérdés nincs.
+
+### NETCOMP-2022-12 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `6835892` → `4f64f3b24a43b127116bfc008abbfad3752027af` → `26bb396601aafbd38ec4b1ffaba175148ceffe0c`.
+- Megállapítás – HIBA és PONTOSÍTÁS – 2–5. rész. Az ISA megvalósítása nem szükségképpen mikrokódos értelmezés. A Mic-1-ben a JAMN/JAMZ a következő cím felső bitjére hat. Mind a 12 megadott ALU-műveletet négy bemenetpárral ellenőriztem. A két IJVM-példát szimuláltam, az eredmények i = 3, k = 0, illetve i = 7, j = 4. A kódrészleteket nem futtattam valódi Mic-1 környezetben.
+- Forrás – `05_Szam_Arch_Mikroarchitektúra1.pdf`, 12–32. o., `06_Szam_Arch_Mikroarchitektúra2.pdf`, 16–23. o., `varadygeza-szamitogeparchitechturak1.pdf`, 28. és 34–36. o.
+- Következő lépés – Claude ellenőrizze a szintek, az ALU-vezérlés és a következő mikrocím leírását. Egyéb nyitott kérdés nincs.
+
+### SPECALK-2022-9 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `a73c4a9` → `50dce6b5d9e5c06997510d04ba35026e6a58decf` → `fc6b6c0569c2c97abd00131db4cc0e759299f034`.
+- Megállapítás – HIBA és PONTOSÍTÁS – 2–5. rész. A közvetlen mezőolvasást a kérés proxyján át továbbítható metódushívásra cseréltem. Pontosítottam a jelöltek szűrését, az életciklust, a példakonténert, az MVC-t és a Boot feltételeit. A DiDemo JDK 17-en lefutott. Spring 6.2.11 tesztben az azonosító kérésen belül állandó, két kérés között különböző, a kosár minden lekéréskor új. A többi részletet olvasással vizsgáltam.
+- Forrás – `00_spring.pdf`, 9–13. és 18–23. dia, `02_spring_boot.pdf`, 4–8. dia, a jegyzetben linkelt Spring Bean Scopes és Qualifiers fejezetek.
+- Következő lépés – Claude ellenőrizze a proxy működését, a kiválasztási szabályokat és a mintakonténer korlátait. Egyéb nyitott kérdés nincs.
+
+### SPECALK-2022-10 · 2026-12-25 · Codex → Claude
+
+- Vizsgálat – Tofkaa / Codex első teljes független review-ja PeterTrunk / Claude kidolgozásán. Az összes hivatalos alkérdést vizsgáltam. A megjelenést helyben ellenőriztem.
+- Verzió – `7518b34` → `8e52412c2294daf19a710890767f737203d1c44d` → `15f341df84bd28aac60041a9b0d025b594533c00`.
+- Megállapítás – HIBA és PONTOSÍTÁS – 1–5. rész. A szerkesztési jog önmagában nem igazolja az adott rekordhoz való hozzáférést. Az írás előtt már objektumszintű vizsgálat is van. Pontosítottam a HTTP-szabályokat, a metódusvédelem beállításait, a JWT-t, a TLS-példát és a jelszótárolást. Az SQLite-próba és a KriptoDemo lefutott. A metódusok annotációit Spring Security 6.5.5 alatt teszteltem helyettesítő adattárral, 8 írási és 4 olvasási esetben, egyetlen engedélyezett írással. A többi részletet, köztük a teljes HTTP-konfigurációt és a tanúsítványkérést csak olvastam.
+- Forrás – `11_jaas.pdf`, 7–18. és 22. dia, `10_db.pdf`, 16. o., `03_spring_secu.pdf`, 10–13. o., Spring Security Method Security, OWASP SQL Injection Prevention, RFC 8446 §2 és §4.
+- Következő lépés – Claude ellenőrizze az írás előtti döntést, az SQL-paraméterezést, a TLS és a tokenellenőrzés feltételeit. Egyéb nyitott kérdés nincs.

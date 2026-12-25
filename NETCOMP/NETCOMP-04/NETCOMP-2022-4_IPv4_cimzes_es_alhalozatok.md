@@ -13,8 +13,8 @@ Az **IP** (*Internet Protocol*, 4-es változat: RFC 791, 1981) az Internet **há
 - **Összeköttetés nélküli, csomagkapcsolt:** nincs kapcsolatfelépítés. Minden datagram önállóan, a fejlécében lévő célcím alapján halad, a csomagok akár más-más úton.
 - **Best effort, nem megbízható:** nincs nyugtázás és újraküldés, és nincs garancia a kézbesítésre, a sorrendre vagy a duplikáció elkerülésére. Ezeket szükség esetén a szállítási réteg (TCP) oldja meg. A hibákat az ICMP jelzi vissza.
 - **Csak a fejlécet ellenőrzi:** a fejléc ellenőrző összege a fejléc sérülését észleli, a hasznos adatét nem.
-- **Hálózatfüggetlen:** bármilyen adatkapcsolati technológia fölött működik. Ha a csomag nagyobb a következő szakasz **MTU**-jánál (a legnagyobb átvihető egység, Ethernetnél 1500 bájt), **darabolni** kell.
-- **Egyszerű:** a routerek állapotot nem tárolnak a kapcsolatokról, a „nehéz munka” a végpontokban történik (end-to-end elv). Ez tette olcsóvá és jól skálázhatóvá.
+- **Hálózatfüggetlen:** bármilyen adatkapcsolati technológia fölött működik. Ha a csomag nagyobb a következő szakasz **MTU**-jánál (a legnagyobb átvihető egység, Ethernetnél 1500 bájt), a DF bittől függően darabolás vagy eldobás következik.
+- **Egyszerű:** a tiszta IP-továbbítás nem igényel kapcsolatonkénti állapotot, a „nehéz munka” a végpontokban történik (end-to-end elv). Ez tette olcsóvá és jól skálázhatóvá.
 
 ### 1.1 Az IPv4-fejléc
 
@@ -44,10 +44,10 @@ A fejléc **legalább 20 bájt**, opciókkal legfeljebb 60 bájt. 32 bites sorok
 | **IHL** (fejléchossz) | 4 | a fejléc hossza 32 bites szavakban: 5–15, azaz 20–60 bájt. Az opciók miatt változó. |
 | **Szolgáltatás típusa** (ToS → DS) | 8 | eredetileg precedencia és késleltetés/átbocsátás/megbízhatóság bitek. Ma **DSCP** (6 bit, szolgáltatási osztály QoS-hez, például VoIP-prioritás) és **ECN** (2 bit, torlódásjelzés eldobás nélkül). |
 | **Teljes hossz** | 16 | a teljes datagram (fejléc és adat) hossza bájtban, legfeljebb **65 535** |
-| **Azonosító** | 16 | egy datagram **minden darabja ugyanazt** az azonosítót kapja, így a cél össze tudja rakni őket |
+| **Azonosító** | 16 | egy datagram **minden darabja ugyanazt** az azonosítót kapja, a cél a forráscím, célcím, protokoll és azonosító együttese alapján csoportosítja őket |
 | **Jelzők** (flags) | 3 | 0. bit: fenntartott (0). **DF** (*Don't Fragment*): tilos darabolni. **MF** (*More Fragments*): még jön darab, az utolsó darabban 0. |
 | **Darabeltolás** | 13 | a darab helye az eredeti adatrészben, **8 bájtos egységekben** (13 biten így a teljes 65 535 bájt címezhető) |
-| **TTL** (*Time To Live*) | 8 | **minden router 1-gyel csökkenti**. Ha 0 lesz, eldobja, és ICMP Time Exceeded üzenetet küld. Megakadályozza a végtelen körözést. Az RFC eredetileg másodpercben értelmezte, a gyakorlatban ugrásszám. Tipikus kezdőérték 64 vagy 128, legfeljebb 255. |
+| **TTL** (*Time To Live*) | 8 | **minden továbbító router legalább 1-gyel csökkenti**. Ha 0 lesz, eldobja, és ICMP Time Exceeded üzenetet küld. Megakadályozza a végtelen körözést. Az RFC eredetileg másodpercben értelmezte, a gyakorlatban ugrásszám. Tipikus kezdőérték 64 vagy 128, legfeljebb 255. |
 | **Protokoll** | 8 | melyik felső protokollnak kell átadni az adatot: 1 = ICMP, 6 = TCP, 17 = UDP, 89 = OSPF |
 | **Fejléc ellenőrző összege** | 16 | csak a fejlécre számolják. **Minden router újraszámolja**, mert a TTL változik. |
 | **Forrás- és cél-IP-cím** | 32 + 32 | a végpontok címe. Útközben NAT nélkül nem változik (a MAC-címekkel ellentétben). |
@@ -94,7 +94,7 @@ Eredetileg a cím **első bitjei** határozták meg az osztályt, és ezzel a h�
 | **D** | `1110` | 224–239 | – | multicast csoportcímek | – |
 | **E** | `1111` | 240–255 | – | kísérleti, fenntartott | – |
 
-**Mi a −2?** Minden hálózatban két cím nem adható ki gépnek: a **hálózatcím** (a hosztrész csupa 0, például 192.168.1.0) és a **broadcast cím** (a hosztrész csupa 1, például 192.168.1.255).
+**Mi a −2?** Hagyományos, legfeljebb /30-as IPv4-alhálózatban két cím nem adható ki gépnek: a **hálózatcím** (a hosztrész csupa 0, például 192.168.1.0) és a **broadcast cím** (a hosztrész csupa 1, például 192.168.1.255).
 
 **Az osztályos rendszer problémái**
 
@@ -105,7 +105,7 @@ Eredetileg a cím **első bitjei** határozták meg az osztályt, és ezzel a h�
 
 A **CIDR** (*Classless Inter-Domain Routing*, RFC 1519 / 4632, 1993) megszüntette az osztályhatárokat. A hálózatrész hossza **tetszőleges** lehet, és a cím után **/prefixhossz** formában adjuk meg: `203.0.113.0/26`.
 
-- **Rugalmas kiosztás:** egy szervezet pontosan akkora blokkot kap, amekkora kell (például /22 = 1024 cím).
+- **Rugalmas kiosztás:** egy szervezet az igényéhez illeszkedő, kettőhatvány méretű blokkot kaphat (például /22 = 1024 cím).
 - **Útvonal-összevonás (aggregáció, supernetting):** az egymás melletti, egy irányba vezető blokkok **egyetlen bejegyzéssel** hirdethetők. Így kisebbek a routerek táblái.
 - A routerek ezért a **leghosszabb egyező prefix** (*longest prefix match*) szerint továbbítanak, ahogy a [NETCOMP-5](../NETCOMP-05/NETCOMP-2022-5_Routerek_es_forgalomiranyitas.md) is mutatja.
 
@@ -147,7 +147,7 @@ A **privát címek** az Interneten nem útválaszthatók. Bármely szervezet sza
 
 ### 3.1 Miért bontunk alhálózatokra?
 
-- **Kisebb szórási tartományok:** egy broadcast nem terheli a teljes hálózatot.
+- **Kisebb szórási tartományok** akkor jönnek létre, ha az alhálózatokat külön VLAN-okba vagy külön fizikai szegmensekre helyezzük. Pusztán a maszk módosításával az Ethernet-broadcast még ugyanazokra a portokra jut el.
 - **Hatékonyabb címhasználat:** a kapott blokk a tényleges igényekhez igazítható.
 - **Szervezeti és biztonsági elkülönítés:** például külön alhálózat a vezetőségnek, a vendégeknek, a szervereknek. Közöttük a router vagy tűzfal szabályozza a forgalmat.
 - **Egyszerűbb kezelés és hibakeresés, hierarchikus útválasztás:** kívülről elég az egész blokkot ismerni, a belső bontás csak a szervezet routereire tartozik.
@@ -164,7 +164,7 @@ Az alhálózatok kialakításakor a **hosztrészből „kölcsönveszünk” bit
 
 $$\text{alhálózatok száma} = 2^{s}, \qquad \text{kiosztható hosztok alhálózatonként} = 2^{h} - 2, \qquad \text{blokkméret} = 2^{h}$$
 
-Ha a maszk egy bájtja nem 0 vagy 255, ott a blokkméret 256 − az adott bájt. Például 255.255.255.**224**-nél 256 − 224 = 32, ezért az alhálózatok 0, 32, 64, … címen kezdődnek.
+Ha a maszk egy bájtja nem 0 vagy 255, abban a bájtban a hálózatcímek lépésköze 256 − az adott bájt. Például 255.255.255.**224**-nél 256 − 224 = 32, ezért az alhálózatok 0, 32, 64, … címen kezdődnek.
 
 **Gyakori prefixek (az utolsó bájtban)**
 
@@ -257,13 +257,13 @@ flowchart TD
 Ezek az örökölt jegyzetekben is előfordulnak.
 
 - Az A osztályban hálózatonként **2²⁴ − 2** (= 16 777 214) hoszt van, nem 2³² − 2.
-- A privát C-tartomány **192.168.0.0 – 192.168.255.255** (192.168.0.0/16, 256 db /24). A 192.168.0.x is privát. A C-hálózatok száma ezért 2 097 152 − **256**.
+- A privát C-tartomány **192.168.0.0 – 192.168.255.255** (192.168.0.0/16, 256 db /24). A 192.168.0.x is privát. A történeti C osztályban összesen **2 097 152** különböző /24 volt. Ebből 256 esik ebbe a privát blokkba. A maradék sem mind szabadon kiosztható.
 - A címosztályt nem a maszk határozza meg, hanem a cím **első bitjei** (0, 10, 110, 1110, 1111). A maszk a hálózatrész hosszát adja meg.
-- A /27-ben (32 cím) nem csak a 0 nem osztható ki, hanem a **31 (broadcast)** sem. Ezért 30 a kiosztható.
+- Egy /27-ben a **hosztrész** 0 és 31 értéke foglalt. A 192.168.1.64/27 esetén ezért a .64 és a .95 a két határcím, a .65–.94 közötti 30 cím osztható ki.
 - Az IP **végez** hibadetektálást, de **csak a fejlécre** (fejléc ellenőrző összeg). A hasznos adat sértetlenségét és a hibajavítást a felsőbb rétegek végzik.
 - A DSCP/ToS szerepét azért alakították át, mert a **ToS-biteket** a legtöbb eszköz nem vette figyelembe. Ennek az IHL-hez nincs köze.
-- A DF bitnél a routerek nem „kerülik el a kis MTU-jú hálózatokat”, hanem **eldobják** a csomagot, és ICMP-üzenettel jeleznek (Path MTU Discovery).
-- Az IPv6 *jumbogram* (65 535 bájtnál nagyobb IP-csomag) és az Ethernet *jumbo frame* (1500 bájtnál nagyobb keret) két különböző dolog.
+- Ha a datagram meghaladja a kimenő interfész MTU-ját és **DF = 1**, a router nem darabolhatja fel. Eldobja a csomagot, és normál unicast esetben ICMP „Fragmentation Needed” hibával értesíti a küldőt. A küldő így kisebb csomagméretet választhat (Path MTU Discovery).
+- Az IPv6 *jumbogram* 65 535 bájtnál nagyobb IPv6-hasznos terhet visz. Az Ethernet *jumbo frame* a szokásos 1500 bájtnál nagyobb **adatrészt** hordoz. A normál Ethernet-keret a fejléccel és az FCS-sel együtt is lehet 1518 bájt.
 - Nem a címosztályok tették hatékonyabbá a kiosztást, hanem éppen **a megszüntetésük (CIDR)**. A **CIDR** és a **VLSM** sem ugyanaz. A CIDR az osztály nélküli kiosztás és útvonal-összevonás az Interneten, a VLSM a különböző maszkok használata egy szervezet saját alhálózatainál.
 - A címeket nem az ICANN „utalja ki 2007 óta”, hanem az **IANA → RIR (RIPE NCC) → LIR/ISP** hierarchia.
 
@@ -278,10 +278,10 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 7. Egy /24-ből 6 egyforma alhálózat kell. Mekkora a maszk, és hány gép fér egy alhálózatba? *(/27, 30)*
 8. Tervezz VLSM-mel: 60, 25 és 10 gépes LAN és egy pont-pont kapcsolat 172.16.0.0/24-ből.
 
+   **Egy megoldás.** A kiosztások sorrendben `172.16.0.0/26`, `172.16.0.64/27`, `172.16.0.96/28` és `172.16.0.112/30`. A blokkok rendre 64, 32, 16 és 4 címet foglalnak. Az utolsó két végpont .113 és .114, az első szabad cím .116.
+
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás, IPv4-fejléc ábra (helyi forrás) · Kapott PDF – 1–3. oldal (helyi forrás)
-- Hálózati és számítógépes ismeretek – régebbi (2018-as tételsorhoz készült) kidolgozás, IPv4 és az alhálózatok kialakítása fejezet (helyi forrás)
-- [RFC 791 – Internet Protocol](https://www.rfc-editor.org/rfc/rfc791.html) · [RFC 4632 – CIDR](https://www.rfc-editor.org/rfc/rfc4632.html) · [RFC 1918 – privát címek](https://www.rfc-editor.org/rfc/rfc1918.html) · [RFC 3021 – /31 pont-pont kapcsolaton](https://www.rfc-editor.org/rfc/rfc3021.html) · [RFC 6890 – különleges célú címek](https://www.rfc-editor.org/rfc/rfc6890.html)
-- J. F. Kurose, K. W. Ross: *Computer Networking: A Top-Down Approach*, 4.3 (IPv4, darabolás, címzés, CIDR)
-- A. S. Tanenbaum, D. J. Wetherall: *Számítógép-hálózatok*, 5.6 (az IP-protokoll, IP-címek)
+- [Hivatalos tételsor](../../README.md#netcomp), `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-4. Összevetéshez `4_2022.docx` és `4_NETCOMP-2022-4.pdf`, 1–3. o.
+- `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 95–97. o. (7/A). [RFC 791, 3.1–3.2. – fejléc és darabolás](https://www.rfc-editor.org/rfc/rfc791.html#section-3.1), [RFC 6864 – IPv4-azonosító](https://www.rfc-editor.org/rfc/rfc6864.html), [RFC 1812, 5.3.1. – TTL](https://www.rfc-editor.org/rfc/rfc1812.html#section-5.3.1).
+- [RFC 4632 – CIDR](https://www.rfc-editor.org/rfc/rfc4632.html), [RFC 3021 – /31](https://www.rfc-editor.org/rfc/rfc3021.html), [RFC 1918 – privát címek](https://www.rfc-editor.org/rfc/rfc1918.html), [RFC 2675 – IPv6 jumbogram](https://www.rfc-editor.org/rfc/rfc2675.html).

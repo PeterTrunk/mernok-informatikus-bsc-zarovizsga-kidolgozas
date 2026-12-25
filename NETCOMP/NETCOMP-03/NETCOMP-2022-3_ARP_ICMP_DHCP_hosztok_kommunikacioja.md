@@ -2,7 +2,7 @@
 
 > Ismertesse az ARP, ICMP, DHCP protokollok működését, valamint mutassa be két hoszt kommunikációjának folyamatát azonos alhálózat és különböző alhálózat esetében.
 
-**A felelet váza:** egy gépnek a kommunikációhoz IP-cím, maszk és átjáró kell (DHCP) → az IP-címhez MAC-címet kell találni (ARP) → hibák és diagnosztika (ICMP) → ezek együtt: azonos alhálózat (közvetlen kézbesítés) és különböző alhálózat (az átjárón keresztül).
+**A felelet váza.** Az IPv4-címet és a maszkot beállíthatjuk kézzel vagy DHCP-vel. Útvonalválasztáskor eldől, hogy közvetlenül a célgépnek vagy egy átjárónak küldünk. Etherneten az ARP oldja fel a következő állomás IPv4-címét MAC-címre. Az ICMP hibajelzésre és diagnosztikára szolgál.
 
 **Hol helyezkednek el?**
 
@@ -10,19 +10,19 @@
 |---|---|---|---|
 | **ARP** | a 2. és 3. réteg határán | közvetlenül Ethernet-keretben, **nem** IP-csomagban | EtherType 0x0806 |
 | **ICMP** | 3. (hálózati), az IP szerves része | IP-csomagban | IP protokollszám 1 |
-| **DHCP** | 7. (alkalmazási) | UDP-ben, azon belül IP-ben | szerver: UDP 67, kliens: UDP 68 |
+| **DHCP** | 7. (alkalmazási) | DHCP → UDP → IPv4 → keret | szerver: UDP 67, kliens: UDP 68 |
 
 ## 1. ARP – címfeloldás (Address Resolution Protocol)
 
 **A probléma.** Az IP-cím logikai cím, a keretet viszont az Ethernet a **MAC-cím** alapján kézbesíti. Ha egy hoszt egy IP-címre akar küldeni a **saját helyi hálózatán**, ki kell derítenie a hozzá tartozó MAC-címet. Ez az ARP feladata (RFC 826): **IP-cím → MAC-cím**.
 
-**Az ARP-csomag fontos mezői:** hardvertípus (Ethernet), protokolltípus (IPv4), művelet (1 = kérés, 2 = válasz), **küldő MAC- és IP-címe**, **cél MAC- és IP-címe**. A kérésben a cél MAC-címe még ismeretlen, ezért csupa 0.
+**Az ARP-csomag fontos mezői:** hardvertípus (Ethernet), protokolltípus (IPv4), művelet (1 = kérés, 2 = válasz), **küldő MAC- és IP-címe**, **cél MAC- és IP-címe**. A kérésben a cél MAC-címe még ismeretlen, a célhardvercím mezőjét általában nullázzák. Ettől különbözik a külső Ethernet-keret broadcast célcíme.
 
 **Működés**
 
 1. A küldő először az **ARP-gyorsítótárában** (ARP-tábla, ARP cache) keresi a cél IP-címét. Ha ott van, nincs szükség ARP-ra.
 2. Ha nincs ott, **ARP-kérést** (*ARP Request*) küld **broadcastként** (cél-MAC: `FF:FF:FF:FF:FF:FF`). A kérés lényege: „Kié a 192.168.1.20? Mondja meg a 192.168.1.10-nek.” A szegmens minden gépe megkapja.
-3. Akinek az IP-címe nem egyezik, eldobja. A **célgép felismeri a saját címét**, és két dolgot tesz:
+3. A többi gép nem válaszol, de a küldőről már meglévő bejegyzését frissítheti. A **célgép felismeri a saját címét**, és két dolgot tesz:
    - a kérésből **rögtön elmenti a küldő IP–MAC párját** a saját táblájába, így később neki nem kell ARP-kérést küldenie,
    - **ARP-választ** (*ARP Reply*) küld **unicastként**, közvetlenül a kérdezőnek, benne a saját MAC-címével.
 4. A kérdező elmenti a párt a gyorsítótárba, és elküldi a várakozó IP-csomagot a megismert MAC-címre.
@@ -35,9 +35,9 @@ sequenceDiagram
     participant X as Többi gép
     Note over A: nincs az ARP-táblában
     A->>SW: ARP-kérés, cél-MAC FF-FF-FF-FF-FF-FF
-    SW->>B: elárasztás minden portra
-    SW->>X: elárasztás minden portra
-    Note over X: nem az övé, eldobja
+    SW->>B: szórás a VLAN továbbító portjain
+    SW->>X: a bemenő port kivételével
+    Note over X: nem ő a cél, nem válaszol
     Note over B: elmenti A IP–MAC párját
     B->>A: ARP-válasz (unicast), 192.168.1.20 = MAC-B
     Note over A: elmenti, majd küld MAC-B-re
@@ -46,8 +46,8 @@ sequenceDiagram
 **További fontos részletek**
 
 - **A gyorsítótár bejegyzései elévülnek.** Az időtartam operációs rendszertől függ, jellemzően néhány perc. Így a megváltozott hozzárendelések (például hálózati kártya csere után) idővel frissülnek. Kézzel is beállítható **statikus bejegyzés**. Megtekintés: `arp -a`.
-- **Az ARP-kérés nem lépi át a routert**, mert a broadcast az adott szórási tartományban marad. Távoli célhoz ezért nem a cél, hanem az **alapértelmezett átjáró** MAC-címét kérdezzük le (lásd a 4. fejezetet).
-- **Gratuitous ARP:** egy gép a **saját** IP-címére küld ARP-üzenetet. Ezzel ellenőrzi, hogy más nem használja-e a címét (ütközésészlelés), illetve frissíti a többiek tábláját, például egy tartalék eszköz átvételekor.
+- **Az ARP-kérés nem lépi át a routert**, mert a broadcast az adott szórási tartományban marad. Távoli célhoz ezért nem a cél, hanem a **kiválasztott következő router** MAC-címét kérdezzük le (lásd a 4. fejezetet).
+- **Címpróba és bejelentés.** Az ARP Probe a cím használata előtt kérdez rá a kiszemelt IPv4-címre, a küldő IP-mezője `0.0.0.0`. Az ARP Announcement már a saját címet adja meg küldőként és célként is. Ez a kéretlen címbejelentés (gratuitous ARP) például egy eszközcsere után segít frissíteni a gyorsítótárakat.
 - **Proxy ARP:** a router a másik hálózaton lévő gép helyett válaszol a saját MAC-címével. Régi, ma kerülendő megoldás.
 - **RARP** (Reverse ARP, RFC 903): a fordított irány, MAC → IP. A lemez nélküli gépek így kértek IP-címet induláskor. Hátránya, hogy minden alhálózaton kellett RARP-szerver, mert a broadcast nem lépi át a routert. Utódja a **BOOTP**, majd a **DHCP**, amely UDP-n fut, és relay ügynökkel több alhálózatot is kiszolgál.
 - **Biztonság:** az ARP-nek nincs hitelesítése, ezért bárki küldhet kéretlen, hamis választ. **ARP-mérgezéssel (ARP spoofing)** a támadó a saját MAC-címét köti például az átjáró IP-címéhez, és így közbeékelődik (*man-in-the-middle*). Védekezés: statikus bejegyzések, switchen **Dynamic ARP Inspection** (DHCP snoopinggal együtt), titkosított kapcsolatok.
@@ -57,12 +57,12 @@ sequenceDiagram
 
 Az IP **best effort** működésű: ha egy csomag nem kézbesíthető, magától nem szól senkinek. Az **ICMP** (RFC 792) az IP kísérő protokollja, amely **hibákat jelez vissza a feladónak**, és **diagnosztikai** kérdés–válasz üzeneteket ad. Önálló IP-csomagban utazik (protokollszám 1), de nem szállítási protokoll: nem visz alkalmazásadatot, és nincsenek portjai.
 
-**Felépítése:** **típus** (type), **kód** (code, a típuson belüli pontosítás), ellenőrző összeg, majd típusfüggő adat. A **hibaüzenetek** tartalmazzák a hibát okozó csomag IP-fejlécét és az adatrész első 8 bájtját (bennük a TCP/UDP portokkal), így a feladó tudja, melyik kapcsolatáról van szó.
+**Felépítése:** **típus** (type), **kód** (code, a típuson belüli pontosítás), ellenőrző összeg, majd típusfüggő adat. A **hibaüzenetek** tartalmazzák a hibát okozó csomag IP-fejlécét és az adatrészből legalább az első 8 bájtot, ha van ennyi (bennük a TCP/UDP portokkal), így a feladó tudja, melyik kapcsolatáról van szó.
 
 | Típus | Üzenet | Ki küldi, mikor? |
 |---|---|---|
 | 8 / 0 | **Echo Request / Echo Reply** (visszhang kérés és válasz) | elérhetőségi teszt, erre épül a `ping`. A válaszból a körbejárási idő (RTT) is mérhető. |
-| 3 | **Destination Unreachable** (a cél elérhetetlen) | a router, ha nincs útvonala (0: hálózat, 1: hoszt elérhetetlen), vagy a célgép, ha a port zárva (3: port elérhetetlen). A 4-es kód: darabolni kellene, de a DF bit be van állítva. Erre épül a **Path MTU Discovery**. |
+| 3 | **Destination Unreachable** (a cél elérhetetlen) | a router, ha nincs útvonala (0: hálózat, 1: hoszt elérhetetlen), vagy a célgép, ha az UDP-port zárva (3: port elérhetetlen). A 4-es kód: darabolni kellene, de a DF bit be van állítva. Erre épül a **Path MTU Discovery**. |
 | 11 | **Time Exceeded** (időtúllépés) | a router, ha a TTL 0-ra csökkent (0. kód), vagy a célgép, ha a fragmentek nem érkeztek meg időben (1. kód) |
 | 5 | **Redirect** (átirányítás) | a router jelzi a hosztnak, hogy ugyanazon a hálózaton van jobb következő ugrás az adott célhoz |
 | 12 | **Parameter Problem** | hibás IP-fejléc |
@@ -87,11 +87,11 @@ Az IP **best effort** működésű: ha egy csomag nem kézbesíthető, magától
 
 Ügyfél–kiszolgáló protokoll **UDP-n**: a szerver a **67-es**, a kliens a **68-as** porton figyel. A BOOTP továbbfejlesztése. DHCP-szerver lehet egy router (otthon jellemzően ez), egy Windows vagy Linux szerver, illetve a szolgáltató eszköze.
 
-**Előnyei:** nincs kézi beállítás és elírás, nincs címütközés, a címek **újrahasznosíthatók** (a távozó gépek címét más kaphatja meg), és a beállítások központilag módosíthatók.
+**Előnyei:** kevesebb a kézi beállítás és az elírás, kisebb a címütközés esélye, a címek **újrahasznosíthatók** (a távozó gépek címét más kaphatja meg), és a beállítások központilag módosíthatók.
 
 **Címkiosztási módok** (RFC 2131):
 
-- **kézi (statikus foglalás):** a rendszergazda egy MAC-címhez (kliensazonosítóhoz) mindig ugyanazt a címet rendeli, például nyomtatónak vagy szervernek,
+- **kézi (statikus foglalás):** a rendszergazda egy kliensazonosítóhoz vagy hardvercímhez mindig ugyanazt a címet rendeli, például nyomtatónak vagy szervernek,
 - **automatikus:** a szerver a tartományból (*pool*) **végleges** címet ad,
 - **dinamikus:** a cím a tartományból **meghatározott időre**, bérletbe kerül kiadásra. Ez a szokásos mód.
 
@@ -119,7 +119,7 @@ sequenceDiagram
 
 ### 3.2 Bérlet, megújítás, elengedés
 
-A kapott cím csak a **bérleti időre** érvényes. A kliens állapotai:
+A dinamikusan kiosztott cím a **bérleti időre** érvényes. A szerver megadhatja a T1 és a T2 időzítőt. Az alábbi százalékok az alapértékek. Nyolcórás bérletnél 4 óra után indul a megújítás, 7 óra után a kliens már más szervertől is kérhet hosszabbítást.
 
 - **T1 = a bérleti idő 50%-a:** a kliens **unicast** DHCPREQUEST-tel a saját szerverétől kéri a meghosszabbítást (RENEWING).
 - **T2 = a bérleti idő 87,5%-a:** ha a szerver nem válaszolt, **broadcastként** bármely szervertől kéri (REBINDING).
@@ -136,6 +136,7 @@ stateDiagram-v2
     REQUESTING --> INIT: NAK
     BOUND --> RENEWING: T1 (50%), unicast REQUEST
     RENEWING --> BOUND: ACK
+    RENEWING --> INIT: NAK
     RENEWING --> REBINDING: T2 (87,5%), broadcast REQUEST
     REBINDING --> BOUND: ACK
     REBINDING --> INIT: lejárt a bérlet vagy NAK
@@ -144,17 +145,17 @@ stateDiagram-v2
 
 ### 3.3 DHCP relay – szerver másik alhálózatban
 
-A DHCPDISCOVER broadcast, ezért **nem jut át a routeren**. Ha a szerver másik alhálózaton van, a router **DHCP relay ügynökként** (Cisco-n `ip helper-address`) működik: a kliens broadcastját **unicastként** továbbítja a szervernek. Közben a csomagba beírja a fogadó interfésze címét (*giaddr*). A szerver ebből tudja, melyik alhálózat tartományából adjon címet, és a választ is a relaynek küldi vissza. Így egy központi DHCP-szerver sok alhálózatot kiszolgálhat.
+A DHCPDISCOVER broadcast, ezért **nem jut át a routeren**. Ha a szerver másik alhálózaton van, egy erre beállított eszköz, például a router **DHCP relay ügynökként** (Cisco-n `ip helper-address`) működik: a kliens broadcastját **unicastként** továbbítja a szervernek. Közben a csomagba beírja a fogadó interfésze címét (*giaddr*). A szerver ebből tudja, melyik alhálózat tartományából adjon címet, és a választ is a relaynek küldi vissza. Így egy központi DHCP-szerver sok alhálózatot kiszolgálhat.
 
 **Ha nincs válasz:** a Windows és más rendszerek **APIPA**-címet (169.254.0.0/16, link-local) adnak maguknak. Ezzel csak a helyi szegmensen lehet kommunikálni. Hibakeresésnél ez árulkodó jel: „nem érte el a DHCP-szervert”.
 
-**Biztonság:** a DHCP-nek nincs hitelesítése. Egy **hamis (rogue) DHCP-szerver** rossz átjárót vagy DNS-t oszthat ki, és így eltérítheti a forgalmat. A **DHCP-kimerítéses** támadás sok hamis MAC-címmel elfogyasztja a címtartományt. Védekezés: **DHCP snooping** a switchen (csak a megbízható porton engedélyezi a szerverválaszokat) és port-security. Nyílt Wi-Fin a DHCP bárkinek címet ad, ezért ott a hozzáférés-védelem (WPA2/WPA3, 802.1X) a lényeges.
+**Biztonság:** a szokásos DHCPv4-telepítésekben nincs hitelesítés. Egy **hamis (rogue) DHCP-szerver** rossz átjárót vagy DNS-t oszthat ki, és így eltérítheti a forgalmat. A **DHCP-kimerítéses** támadás sok hamis MAC-címmel elfogyasztja a címtartományt. Védekezés: **DHCP snooping** a switchen (csak a megbízható porton engedélyezi a szerverválaszokat) és port-security. Nyílt Wi-Fin a DHCP bárkinek címet ad, ezért ott a hozzáférés-védelem (WPA2/WPA3, 802.1X) a lényeges.
 
 ## 4. Két hoszt kommunikációja
 
 ### 4.1 Az első döntés: helyi vagy távoli a cél?
 
-A küldő hoszt a **saját alhálózati maszkjával** összeveti a saját és a cél IP-címét. Bitenkénti ÉS művelettel képzi a két hálózatcímet, és összehasonlítja őket:
+Először az útválasztási tábla leghosszabb illeszkedő prefixe dönt. Ha nincs megfelelő útvonal, a küldés meghiúsul. **Az alábbi példában** egyetlen közvetlen hálózat és egy alapértelmezett útvonal van. Ilyenkor elég a saját és a cél IP-címet ugyanazzal a maszkkal bitenként ÉS-elni, majd összehasonlítani a két eredményt.
 
 - ha **egyezik**, a cél **ugyanabban az alhálózatban** van, ezért **közvetlen kézbesítés** következik: ARP a **célgép** IP-címére,
 - ha **nem egyezik**, a cél **távoli**, ezért a csomag az **alapértelmezett átjárónak** megy: ARP az **átjáró** IP-címére.
@@ -177,7 +178,7 @@ flowchart TD
   A --> F
 ```
 
-A kommunikáció előfeltétele, hogy a hosztnak legyen **IP-címe, maszkja és átjárója**, kézi beállításból vagy **DHCP**-ből. Ha a felhasználó nevet ad meg (például `www.pelda.hu`), előbb egy **DNS**-lekérdezés fordítja IP-címre. Ez maga is egy UDP-forgalom, amelyre ugyanez a folyamat érvényes.
+**Helyi kommunikációhoz** elegendő a helyes IP-cím, maszk és közös adatkapcsolati hálózat. Átjáró a távoli célhoz kell. Ha név alapján kapcsolódunk, előbb címet kell kapnunk, például a gyorsítótárból vagy DNS-lekérdezéssel. A DNS-szerverhez is ugyanezzel a döntéssel jutunk el.
 
 ### 4.2 Azonos alhálózat
 
@@ -186,8 +187,8 @@ A kommunikáció előfeltétele, hogy a hosztnak legyen **IP-címe, maszkja és 
 1. A megállapítja, hogy B **helyi** (192.168.1.0 = 192.168.1.0).
 2. Ha B MAC-címe nincs az ARP-táblájában, **ARP-kérést** küld broadcastként. **B válaszol**, és közben megjegyzi A címpárját.
 3. A elküldi az **ICMP Echo Requestet**. A keret forrása MAC-A, célja MAC-B. Az IP-csomag forrása 192.168.1.10, célja 192.168.1.20.
-4. A **switch** a MAC-táblája alapján csak B portjára továbbítja a keretet. Router nem vesz részt.
-5. B az **Echo Replyt** már ARP nélkül küldi vissza, mert a 2. lépésben megtanulta A MAC-címét.
+4. Az ARP-válaszból B portját már megtanuló **switch** a MAC-táblája alapján csak B portjára továbbítja a keretet. Router nem vesz részt.
+5. Ha a 2. lépésben volt ARP-kérés, B az **Echo Replyt** már ARP nélkül küldi vissza, mert a 2. lépésben megtanulta A MAC-címét.
 
 ### 4.3 Különböző alhálózat
 
@@ -212,7 +213,7 @@ sequenceDiagram
 ```
 
 1. A a maszkkal megállapítja, hogy C **távoli**, ezért az **átjárónak** küld.
-2. A **az átjáró (192.168.1.1) MAC-címét** kérdezi le ARP-vel, **nem C-ét**. C ARP-kérését a broadcast nem is érhetné el a routeren túl.
+2. A **az átjáró (192.168.1.1) MAC-címét** kérdezi le ARP-vel, **nem C-ét**. A helyi ARP-kérés a router túloldalán lévő C-hez nem jut el.
 3. A keretet a router kapja: **cél-MAC az átjáróé**, de a **cél-IP továbbra is C-é**.
 4. A router kicsomagolja az IP-csomagot, a **célhálózat** (192.168.2.0/24) alapján megkeresi a kimenő interfészt, **csökkenti a TTL-t**, és újraszámolja az IP-fejléc ellenőrző összegét. Ha a TTL 0-ra csökkenne, eldobná a csomagot, és **ICMP Time Exceeded** üzenetet küldene. Ha nem volna útvonala, **ICMP Destination Unreachable** üzenetet küldene.
 5. A kimenő oldalon a router ARP-vel kideríti **C MAC-címét**, és **új keretet** készít: forrás MAC-R2, cél MAC-C.
@@ -233,9 +234,9 @@ sequenceDiagram
 |---|---|---|
 | Döntés a maszk alapján | a hálózatcímek egyeznek | a hálózatcímek eltérnek |
 | ARP kinek a címére? | a **célgépére** | az **átjáróéra** (majd a router a célgépére) |
-| Kell router? | nem, csak a switch | igen, ez az alapértelmezett átjáró |
+| Kell router? | nem, közvetlen kapcsolat is elég | igen, itt az alapértelmezett átjáró |
 | Keret cél-MAC-címe | a célgépé | az első szakaszon a routeré |
-| TTL | nem változik | minden routeren 1-gyel csökken |
+| TTL | nem változik | minden továbbító routeren legalább 1-gyel csökken |
 | Tipikus hiba | rossz maszk, ezért távolinak hiszi a helyi gépet | rossz vagy hiányzó átjáró, a túloldali gépnél hiányzó visszaút |
 
 ## 5. Gyakori tévedések
@@ -255,7 +256,7 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 1. Miért kell az ARP, és miért nem elég az IP-cím? Rajzold fel a kérés–válasz folyamatot, és mondd meg, melyik broadcast és melyik unicast.
 2. Mi az a gratuitous ARP, és hogyan működik az ARP-mérgezés?
 3. Hogyan működik a traceroute? Milyen ICMP-üzenetek jönnek vissza útközben és a végén?
-4. Melyik ICMP-üzenet érkezik, ha a TTL elfogy, ha nincs útvonal, illetve ha a célgépen zárt a port?
+4. Melyik ICMP-üzenet érkezik, ha a TTL elfogy, ha nincs útvonal, illetve ha a célgépen zárt az UDP-port?
 5. Írd le a DORA lépéseit forrás- és célcímekkel együtt. Miért broadcast a REQUEST?
 6. Mi történik T1-nél és T2-nél? Mire jó a DHCP relay?
 7. Egy gép címe 169.254.12.7. Mire következtetsz?
@@ -264,9 +265,7 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás (helyi forrás) · Kapott PDF – 1–4. oldal (helyi forrás)
-- Hálózati és számítógépes ismeretek – régebbi (2018-as tételsorhoz készült) kidolgozás, ARP, ICMP, DHCP és a két hoszt kommunikációja fejezet (helyi forrás)
-- [RFC 826 – ARP](https://www.rfc-editor.org/rfc/rfc826.html) · [RFC 792 – ICMP](https://www.rfc-editor.org/rfc/rfc792.html) · [RFC 6633 – a Source Quench elavulttá nyilvánítása](https://www.rfc-editor.org/rfc/rfc6633.html)
-- [RFC 2131 – DHCP](https://www.rfc-editor.org/rfc/rfc2131.html) (DORA, kiosztási módok, T1/T2, relay)
-- J. F. Kurose, K. W. Ross: *Computer Networking: A Top-Down Approach*, 4.3 (DHCP, ICMP) és 6.4 (ARP, „a weboldal-kérés élete”)
-- A. S. Tanenbaum, D. J. Wetherall: *Számítógép-hálózatok*, 5.6 (az Internet vezérlőprotokolljai)
+- [Hivatalos tételsor](../../README.md#netcomp), `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-3. Összevetéshez `3_2022.docx` és `3_NETCOMP-2022-3.pdf`, 1–4. o.
+- `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf`, 77–79. o. (5/A). [RFC 826 – ARP-feldolgozás](https://www.rfc-editor.org/rfc/rfc826.html), [RFC 5227, 2.1–2.3. – címpróba és bejelentés](https://www.rfc-editor.org/rfc/rfc5227.html#section-2.1).
+- [RFC 792 – ICMP](https://www.rfc-editor.org/rfc/rfc792.html), [RFC 1122, 3.2.2. – ICMP-hibák](https://www.rfc-editor.org/rfc/rfc1122.html#section-3.2.2), [RFC 1812, 5.2–5.3. – továbbítás](https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2).
+- [RFC 2131, 3.1., 4.1., 4.4.5. – DHCP és időzítés](https://www.rfc-editor.org/rfc/rfc2131.html#section-4.4.5), [RFC 1542, 4. – relay](https://www.rfc-editor.org/rfc/rfc1542.html#section-4).
