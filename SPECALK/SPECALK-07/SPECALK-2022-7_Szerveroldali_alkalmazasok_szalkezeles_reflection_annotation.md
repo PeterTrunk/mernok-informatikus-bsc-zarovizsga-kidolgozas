@@ -98,7 +98,7 @@ sequenceDiagram
     Note over T: szabad szál a<br/>készletből (http-nio-…)
     T->>F: ugyanazon a szálon
     F->>DS: hitelesítve (SecurityContext a ThreadLocalban)
-    DS->>DS: HandlerMapping – melyik kezelő?<br/>HandlerAdapter – argumentumok előkészítése
+    DS->>C: HandlerAdapter útján<br/>a kiválasztott kezelő hívása (42)
     C->>S: findBook(42)
     Note over S: @Transactional:<br/>tranzakció a szálhoz kötve
     S->>R: findById(42)
