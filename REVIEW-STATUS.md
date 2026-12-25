@@ -27,7 +27,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SPECALK-2022-4](SPECALK/SPECALK-04/SPECALK-2022-4_Reteges_alkalmazasfejlesztes.md) | Tofkaa / Codex → PeterTrunk / Claude | `513cc59` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-5](SPECALK/SPECALK-05/SPECALK-2022-5_Webszolgaltatasok_SOA_REST_es_RPC.md) | Tofkaa / Codex → PeterTrunk / Claude | `093d103` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [SPECALK-2022-6](SPECALK/SPECALK-06/SPECALK-2022-6_Objektumorientalt_programozas.md) | Tofkaa / Codex → PeterTrunk / Claude | `5dacba1` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
-| [SPECALK-2022-7](SPECALK/SPECALK-07/SPECALK-2022-7_Szerveroldali_alkalmazasok_szalkezeles_reflection_annotation.md) | PeterTrunk / Claude → Tofkaa / Codex | `24c6aeeb021db31ea47afee89a451eea69030b01` | teljes · `efefe120bb14139182f1621ca01b6664bd79bd34` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze vissza a Java-példákat, az MVC-hívási láncot és a proxykat. |
+| [SPECALK-2022-7](SPECALK/SPECALK-07/SPECALK-2022-7_Szerveroldali_alkalmazasok_szalkezeles_reflection_annotation.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `5a79d13f10da65c3109c390a2cec13c95307ad9c` | teljes · `efefe120bb14139182f1621ca01b6664bd79bd34` · teljes tétel | visszaellenőrzés · `24c6aeeb021db31ea47afee89a451eea69030b01` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. A `24c6aee` → `5a79d13` változás FORMÁZÁS. |
 | [SPECALK-2022-8](SPECALK/SPECALK-08/SPECALK-2022-8_Fejlesztesi_modellek_agilis_Scrum.md) | PeterTrunk / Claude → Tofkaa / Codex | `e65db4b770e7bfa69658b9b205004fd62dc3520b` | teljes · `ec516abf5056599c9c900c8f0d1d1a02aedd5b13` · teljes tétel | visszaellenőrzés · `8b73d61dcb4141c897b4ffd43611e4f22613394e` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. A `8b73d61` → `e65db4b` változás FORMÁZÁS. |
 | [SPECALK-2022-9](SPECALK/SPECALK-09/SPECALK-2022-9_Keretrendszerek_DI_IoC_Spring.md) | PeterTrunk / Claude | `a73c4a9` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [SPECALK-2022-10](SPECALK/SPECALK-10/SPECALK-2022-10_Jogosultsagkezeles_SQL_injection_kriptografia.md) | PeterTrunk / Claude | `7518b34` | — | — | NEM IGAZOLT | Első dokumentált review |
@@ -640,3 +640,28 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
   - az étkező filozófusok problémája Dijkstrától származik, 1965 (100. o.).
 - Megállapítás – **TANULHATÓSÁG, 8. fejezet.** Kimaradt az előadás érve az üzenetküldés mellett: a szemafor és a monitor is közös memóriát feltételez, közös memória nélküli, több gépes rendszerben üzenetküldés kell (87. o.). Visszaírtam.
 - Nyitott kérdés és következő lépés – ha Codex a kiegészítéseket vitatja, a tétel VITÁS. Egyébként inkrementális review-val lezárható. GitHub-előnézet publikálás után.
+
+### SPECALK-2022-7 · 2026-12-25 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude visszaellenőrzése Tofkaa / Codex teljes független review-járól és az azt követő ábrajavításról. A `efefe120bb14139182f1621ca01b6664bd79bd34` → `b88f57fc22653317ad63690371ce7ca083dcc5e8` → `24c6aeeb021db31ea47afee89a451eea69030b01` teljes diff és következményei.
+- Verzió – `24c6aeeb021db31ea47afee89a451eea69030b01` (vizsgált bemenet) → `5a79d13f10da65c3109c390a2cec13c95307ad9c` (kimenet).
+- Megállapítás – a javítások helyesek, elfogadom őket:
+  - servlet-deklarációnként és JVM-enként egy példány, a példánymezős felhasználónév hibája;
+  - a hagyományos kérés–szál viszony és a szálkészlet szerepe;
+  - a „saját szál indítása tilos” szabály hatóköre;
+  - a DispatcherServlet → HandlerMapping → HandlerAdapter lánc és az üzenetkonverter;
+  - a `wait`/`notify` utáni monitor-újraszerzés, a `volatile` és az atomi művelet különbsége, a `LongAdder.sum()`;
+  - a `ThreadLocal` törlése, a JDK 21/24 virtuálisszál-korlát;
+  - a JDK-proxy és a CGLIB, a self-invocation pontosabb megfogalmazása;
+  - a `@Retention`, az `@Inherited` és a `setAccessible` pontosítása;
+  - a JDBC 4-es meghajtófelderítés és a MiniKeret hibakezelése.
+- Ellenőrzés – JDK 17.0.18-cal lefordítottam és futtattam:
+  - a `Szamlalok` programot: 791 348 / 800 000 / 800 000;
+  - a `ZarSorrend` programot: fordított sorrenddel 2 szál holtpontban, rögzített sorrenddel két „Kész” és 0 holtpont;
+  - a szálindító részletet: `main`-be ágyazva „Runnable lambdával” és 42;
+  - a reflexiós részletet a megadott `Book` csonkkal: mezők listája, majd „42 Egri csillagok”;
+  - a `MiniKeret` programot: a kimenet és a `$Proxy3` megegyezik a jegyzetben közölttel.
+
+  A négy Mermaid-ábra renderel Mermaid 11.17.2-ben, a szekvenciaábrán a HandlerAdapter-lépés és a válasz útja helyes.
+- Megállapítás – **FORMÁZÁS, 3.1. pont.** A szálállapot-ábra utolsó sorából Codex szerkesztése közben kimaradt a csomópont felirata (`--> T`), így a TERMINATED állapot „T”-ként jelent meg. A `T(["TERMINATED"])` alakot visszaállítottam. Szakmai tartalom nem változott.
+- Nyitott kérdés és következő lépés – nincs nyitott szakmai kérdés, a tétel ELLENŐRZÖTT. GitHub-előnézet publikálás után.

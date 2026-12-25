@@ -166,7 +166,7 @@ flowchart LR
     R -- "sleep(ms), wait(ms),<br/>join(ms)" --> TW(["TIMED_WAITING"])
     TW -- "sleep vagy időzített join vége" --> R
     TW -- "időzített wait után zárra vár" --> B
-    R -- "run vége vagy kezeletlen kivétel" --> T
+    R -- "run vége vagy kezeletlen kivétel" --> T(["TERMINATED"])
 ```
 
 A `sleep` nem engedi el a birtokolt monitorokat. Az `obj.wait()` hívásához birtokolni kell `obj` monitorát, amelyet a szál várakozás közben elenged. A `notify()` után a jelző még tarthatja a zárat. A felébresztett szál csak a monitor újbóli megszerzése után folytathatja a kódot, és a feltételt `while` ciklusban újra ellenőrzi.
