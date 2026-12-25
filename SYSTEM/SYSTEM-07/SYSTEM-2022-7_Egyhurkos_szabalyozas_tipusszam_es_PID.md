@@ -76,7 +76,7 @@ $$
 \frac{dT/T}{dP/P}=\frac{dT}{dP}\cdot\frac{P}{T}=\frac{1}{1+CP}=S.
 $$
 
-Ahol a hurokerősítés nagy, ott $S$ kicsi, így a visszacsatolás a zavarokat és a paraméterváltozásokat is csökkenti. Ez a nyílt hatásláncú vezérléssel szemben a szabályozás fő előnye. Az ára, hogy a késleltetések miatt a kör instabillá válhat.
+Ahol a hurokerősítés nagy, ott $S$ kicsi, így a visszacsatolás mérsékli a kimeneti zavar és a szakasz kis paraméterváltozásainak hatását. A szelep ettől még öregszik, de ugyanaz az öregedés kisebb eltérést okoz a szabályozott értékben. Ez a nyílt hatásláncú vezérléssel szemben a szabályozás fő előnye. Az ára, hogy a késleltetések miatt a kör instabillá válhat.
 
 Mivel $S+T=1$, tiszta alapjelkövetésnél
 
@@ -103,7 +103,7 @@ $$
 - $k_0$ a kiemelt integrátorok utáni véges, nem nulla együttható. Csak $N=0$ esetén azonos a véges $G_0(0)$ értékkel.
 - $L(s)$ a többi, egységre normált tényező. A későbbi határértékben $L(0)=1$ miatt egyszerűsödik a számolás.
 
-Más kidolgozásokban a típusszám jele $i$, a $k_0$ neve **körerősítés** vagy hurokerősítés, $L(s)$ pedig a tranziens viselkedést befolyásoló tényező, amely az állandósult állapotra nincs hatással.
+Más kidolgozásokban a típusszám jele $i$, a $k_0$ neve **körerősítés** vagy hurokerősítés, $L(s)$ pedig a tranziens viselkedést befolyásoló tényező, amely a következő táblázat véges maradó hibáiból az $L(0)=1$ normálás miatt kiesik.
 
 | Hurokátvitel | Mit emelünk ki? | Típus és együttható |
 |---|---|---|

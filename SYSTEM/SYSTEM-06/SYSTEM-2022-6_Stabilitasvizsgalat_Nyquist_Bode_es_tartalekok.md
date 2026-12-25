@@ -18,7 +18,7 @@ Két külön kísérletet érdemes elképzelni. Az egyikben meglökjük a rendsz
 Egy **egyensúlyi állapotból** a rendszer változatlan körülmények között magától nem mozdul el. A hőmérséklet példájában a kívánt állapottól vett eltérést vizsgáljuk, így az egyensúly a nulla eltérés.
 
 - **Ljapunov-stabil** az egyensúly, ha bármilyen előírt közelséghez választható olyan kicsi kezdeti eltérés, hogy a rendszer később végig az előírt közelségen belül marad.
-- **Aszimptotikusan stabil**, ha emellett az elég közelről indított állapot idővel vissza is tér az egyensúlyhoz. A szabályozásban rendszerint ezt várjuk el. A tananyag ezt **nulla bemeneti stabilitásnak** is nevezi: nulla bemenetnél, tetszőleges kezdeti feltételből a kimenet korlátos marad, és nullához tart.
+- **Aszimptotikusan stabil**, ha emellett az elég közelről indított állapot idővel vissza is tér az egyensúlyhoz. A szabályozásban rendszerint ezt várjuk el. A tananyag a **nulla bemeneti stabilitást** a kimeneten szemlélteti. Nulla bemenetnél az aszimptotikusan stabil LTI rendszer kimenete bármely kezdeti állapotból nullához tart. Ez önmagában még nem bizonyítja, hogy minden belső állapot lecseng, mert lehet a kimeneten nem látható módus is.
 - **Határeset** a csillapítatlan, állandó amplitúdójú szabad rezgés. A kis kitérés kicsi marad, de nem hal el.
 - **Instabil** az egyensúly, ha tetszőlegesen kis kezdeti eltérésből is ki lehet jutni egy rögzített környezetből.
 
@@ -188,7 +188,7 @@ $$
 
 Ha a fázis $-135^\circ$, még $45^\circ$ késés kellene a kritikus értékhez. Nyquist-ábrán ez az egységkörön mért szög a metszéspont és a negatív valós tengely között.
 
-A magyar tananyagokban a fázistartalék jele gyakran $\varphi_t$. Gyakorlati követelményként általában legalább $30^\circ$, azaz $\pi/6$ fázistartalékot írnak elő. A 6. rész példájának $45^\circ$-a ezt teljesíti.
+A magyar tananyagokban a fázistartalék jele gyakran $\varphi_t$. A tétel segédlete $\varphi_t > 30^\circ$ értéket javasol ($30^\circ=\pi/6$). Ez tervezési ajánlás. A stabilitás határa ebben a példában $0^\circ$. A 6. rész példájának $45^\circ$-a ezt teljesíti.
 
 ### Erősítési tartalék – hányszorosára növelhető az erősítés?
 

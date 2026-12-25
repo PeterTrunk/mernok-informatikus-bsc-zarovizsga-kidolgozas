@@ -176,12 +176,14 @@ $$
 
 ### A két algoritmus jellemzői
 
+A táblázat a tankönyv két tipikus beavatkozóját hasonlítja össze. Kieséskor a hajtás kialakítása dönti el, mi történik a szeleppel. A PID képletéből ez nem következik.
+
 | Szempont | Pozícióalgoritmus | Sebességalgoritmus |
 |---|---|---|
 | Kimenet | A beavatkozó teljes kívánt állása, $u[k]$ | Előjeles változás, $\Delta u[k]$ |
 | Ki összegez? | A program, az I-rész állapotként tárolódik | A beavatkozó szerv, például egy léptetőmotoros hajtás |
-| Végállás | A parancs kiadás előtt programmal korlátozható, így elkerülhető a felütközés | A program nem ismeri a tényleges állást, a beavatkozó a végállásnál felütközhet. Ezért az állást gyakran külön távadó méri vissza. |
-| Ha a számítógép kiesik | Megszűnik a parancs, a beavatkozó végállásba kerülhet | Az inkremens beavatkozó megtartja az utoljára beállított állást |
+| Végállás | A parancs kiadás előtt programmal korlátozható, így elkerülhető a felütközés | Visszamérés nélkül a program nem ismeri a tényleges állást, a beavatkozó a végállásnál felütközhet. Ezért az állást gyakran külön távadó méri vissza. |
+| Ha a számítógép kiesik | Ha megszűnik a parancs, a beavatkozó végállásba kerülhet | Az inkremens beavatkozó megtartja az utoljára beállított állást |
 
 > **Ellenőrzés állandó hibával.** Ha három egymást követő hibaminta azonos, a P- és a D-rész változása nulla. A parancs ettől még ütemenként $K_Pa\,e$ értékkel nő vagy csökken az integrátor miatt. A képletben is $q_0+q_1+q_2=K_Pa$.
 

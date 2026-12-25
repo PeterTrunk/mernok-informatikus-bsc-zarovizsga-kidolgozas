@@ -96,7 +96,7 @@ $$
 
 - Ha $\omega T_I\ll1$, az integrátor dominál. Az amplitúdó közel $K_P/(\omega T_I)$, a meredekség −20 dB/dekád, a fázis közel $-90^\circ$.
 - Ha $\omega T_I\gg1$, a P-ág dominál. Az amplitúdó $K_P$-hez, a fázis nullához tart.
-- A negatív fázis a hurokban a fázistartalékot csökkenti ([SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md)). Ezért az I-ág, bár megszünteti a maradó hibát, ronthatja a stabilitást.
+- Azonos vágási frekvencián a PI fáziskésése a P-taghoz képest csökkenti a fázistartalékot ([SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md)). A vágási frekvencia is eltolódhat, ezért a teljes hurok új 0 dB-es metszésénél kell leolvasni a fázist.
 
 ### PD – a gyors változásokat emeli ki
 
@@ -112,7 +112,7 @@ $$
 
 > **Két biztos pont a rajzhoz.** A PI töréspontja $1/T_I$, a PD-é $1/T_D$. Ott a két ág azonos nagyságú és egymásra merőleges a komplex síkon. Az eredő mindkét esetben $K_P\sqrt2$, vagyis 3,01 dB-lel a P-szint felett van. A fázis rendre $-45^\circ$ és $+45^\circ$.
 
-**A Nyquist-diagramon** mind a négy szabályozó valós része $K_P$, csak a képzetes rész változik a frekvenciával.
+**A Nyquist-diagramon** a négy ideális szabályozót $\omega>0$ mellett ábrázoljuk. Mindegyik valós része $K_P$, csak a képzetes rész változik a frekvenciával.
 
 | Típus | Görbe a komplex síkon |
 |---|---|
