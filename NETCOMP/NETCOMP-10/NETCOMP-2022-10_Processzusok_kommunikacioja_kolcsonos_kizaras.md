@@ -75,7 +75,7 @@ flowchart TB
 
 | Küldés | Fogadás | Neve, jellemzője |
 |---|---|---|
-| blokkoló | blokkoló | Puffer nélküli közvetlen átadásnál **randevú** történik. Pufferelt sornál a küldés már a sorba helyezéssel befejeződhet. |
+| blokkoló | blokkoló | Az előadás modelljében mindkettő vár, amíg az üzenet teljesen át nem ért. Ezt **randevúnak** hívják, puffer nem kell hozzá. Valós, pufferelt sornál a blokkoló küldés már a sorba helyezéssel befejeződhet, ott nincs randevú. |
 | nem blokkoló | blokkoló | A küldő azonnal visszakapja a vezérlést, a fogadó megvárja az üzenetet. |
 | blokkoló | nem blokkoló | A küldő tele sornál várhat helyre, a fogadó üres sornál azonnal visszatér. |
 | nem blokkoló | nem blokkoló | Senki nem vár. A fogadó üzenetet vagy „nincs semmi” választ kap. |
@@ -329,9 +329,9 @@ sequenceDiagram
 
 A megoldás egyik módja a jelzés megőrzése szemaforral. Másik lehetőség a feltétel vizsgálata zárral, majd a zár elengedése és a várakozás megkezdése egyetlen összehangolt műveletben.
 
-## 6. Szemafor
+## 6. Szemafor (Dijkstra, 1965)
 
-A **szemafor** engedélyeket számláló szinkronizációs eszköz. Az előadás blokkoló modelljében a számláló a még felhasználható engedélyek számát tárolja. A két alapművelet az engedélyek foglalását és kiadását oszthatatlanul kezeli.
+A **szemafor** engedélyeket számláló szinkronizációs eszköz. Az előadás megfogalmazásában egész változó, amely az **elmentett ébresztések** számát tárolja, így az ébresztés nem vész el. Az előadás blokkoló modelljében a számláló a még felhasználható engedélyek számát tárolja. A két alapművelet az engedélyek foglalását és kiadását oszthatatlanul kezeli.
 
 - **down** (Dijkstra jelölésével **P**; *wait*):
   - ha az érték > 0, csökkenti, és a processzus megy tovább,
@@ -407,7 +407,7 @@ void producer(void) {                       void consumer(void) {
   - *n* szálat **bevár**, és csak akkor engedi tovább őket, ha **mind** odaért,
   - **fázisokra bontott** párhuzamos számításokhoz kell (például mátrixiterációknál).
 
-## 8. Monitor és feltételváltozók
+## 8. Monitor és feltételváltozók (Hoare, 1974)
 
 A szemafor túl alacsony szintű és hibalehetőségekkel teli. A **monitor** egy **nyelvi szintű** szinkronizációs eszköz:
 
@@ -441,6 +441,7 @@ end monitor;
 
 - A hívó az `insert` és `remove` műveleteket használja. A monitor belső zárolása miatt külön külső mutexre nincs szüksége.
 - Java-párhuzam a `synchronized` és az objektum `wait()` / `notifyAll()` művelete. Egy objektumnak egy várakozási halmaza van. A fenti két külön feltétel például egy `ReentrantLock` két `Condition` objektumával képezhető le.
+- Az előadás összegzése szerint a szemafor és a monitor is feltételezi, hogy a résztvevők elérik a közös memóriát. Több gépen, közös memória nélkül ezért **üzenetküldésre** van szükség, ezt mutatja a 9. rész.
 - Külön folyamatok között ténylegesen közös szinkronizációs objektum kell. Linuxon például folyamatok közötti használatra inicializált, osztott memóriába helyezett vagy névvel elérhető szemafor használható.
 
 ## 9. Üzenetküldés mint szinkronizáció
@@ -491,7 +492,7 @@ gantt
 
 ## 11. Klasszikus szinkronizációs problémák
 
-### 11.1 Étkező filozófusok
+### 11.1 Étkező filozófusok (Dijkstra, 1965)
 
 - Öt filozófus ül egy kerek asztalnál, közöttük öt villa, és enni csak **két villával** lehet.
 - Egyszerre egy villát vehetnek fel. Felváltva gondolkodnak és esznek.
@@ -646,7 +647,7 @@ A példa a bejutást szabályozza. A `cut_hair()` és a `get_haircut()` ugyanann
 ## Források
 
 - [Hivatalos NETCOMP-tételsor](../../README.md#netcomp), `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-10.
-- `OS_2016_17_tavasz_EA03_szalak_IPC.pdf`, a PDF-néző szerinti 45–54. oldal (IPC és kritikus szakasz), 56–71. (kizárás), 72–87. (gyártó–fogyasztó és monitor), 88–93. (üzenetek), 98–114. (klasszikus problémák).
+- `OS_2016_17_tavasz_EA03_szalak_IPC.pdf`, a PDF-néző szerinti 45–54. oldal (IPC és kritikus szakasz), 56–71. (kizárás), 72–87. (gyártó–fogyasztó és monitor), 88–93. (üzenetek), 98–114. (klasszikus problémák). A szemafor definíciója és Dijkstra a 77., Hoare a 85., az üzenetküldés indoklása a 87., a randevú a 89., a filozófusok a 100. oldalon.
 - Összevetéshez `10_2022.docx`, a processzusok kommunikációjáról és a klasszikus problémákról szóló részek, valamint `10_NETCOMP-2022-10.pdf`, 1–4. o.
 - [UIC – folyamatok és IPC](https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/3_Processes.html), [szinkronizáció és Peterson](https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/5_Synchronization.html).
 - Linux kézikönyv – [errno](https://man7.org/linux/man-pages/man3/errno.3.html), [pipe](https://man7.org/linux/man-pages/man7/pipe.7.html), [fájlleíró átadása](https://man7.org/linux/man-pages/man7/unix.7.html), [jelzés értékkel](https://man7.org/linux/man-pages/man3/sigqueue.3.html), [üzenetsor](https://man7.org/linux/man-pages/man3/mq_send.3.html).

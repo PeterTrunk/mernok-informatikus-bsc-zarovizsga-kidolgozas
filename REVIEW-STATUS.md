@@ -15,7 +15,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [NETCOMP-2022-7](NETCOMP/NETCOMP-07/NETCOMP-2022-7_Memoriakezeles_lapozas_szegmentalas.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `4a8aeebaa080f1baeb6be2842c926be115e1fcfb` | inkrementális · `4a8aeebaa080f1baeb6be2842c926be115e1fcfb` · 2.5. és 8. fejezet, elhelyezési stratégiák és a kapcsolódó példa | visszaellenőrzés · `7139a80aaa37976b2dce73a7a11a91653be88f76` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [NETCOMP-2022-8](NETCOMP/NETCOMP-08/NETCOMP-2022-8_Multiprogramozas_es_utemezes.md) | Tofkaa / Codex → PeterTrunk / Claude | `9f7a9b2` | — | — | NEM IGAZOLT | Korábbi átdolgozás hatókörét tisztázni |
 | [NETCOMP-2022-9](NETCOMP/NETCOMP-09/NETCOMP-2022-9_Holtpont.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `da9b21cc5d03e399e13fb7901ec2357f79ea3976` | inkrementális · `da9b21cc5d03e399e13fb7901ec2357f79ea3976` · Claude változásai és következményeik | visszaellenőrzés · `9529b7b34f9441bfe66a4bdfb4dd44d32f2f8734` · a `13f61c0` óta változott részek és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
-| [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude → Tofkaa / Codex | `2dba643285f982b0d3a74ca7f7af15d54a8814cc` | teljes · `147a56478682dc94519327a7dec2af18c6e8dd98` · teljes tétel | — | VISSZAELLENŐRZÉS | Claude ellenőrizze vissza az IPC-modelleket, a kölcsönös kizárást és a várakozási példákat. |
+| [NETCOMP-2022-10](NETCOMP/NETCOMP-10/NETCOMP-2022-10_Processzusok_kommunikacioja_kolcsonos_kizaras.md) | PeterTrunk / Claude → Tofkaa / Codex → PeterTrunk / Claude | `afa5f5683da380847cdd6d6ac522bf3215b05096` | teljes · `147a56478682dc94519327a7dec2af18c6e8dd98` · teljes tétel | visszaellenőrzés · `2dba643285f982b0d3a74ca7f7af15d54a8814cc` · Codex változásai és következményeik | REVIEW-RA VÁR | Codex inkrementális review-ja a `2dba643` → `afa5f56` diffre (randevú, szemafordefiníció, attribúciók, üzenetküldés indoklása). |
 | [NETCOMP-2022-11](NETCOMP/NETCOMP-11/NETCOMP-2022-11_Teljesitmenynoveles_parhuzamositas_elagazasjovendoles.md) | PeterTrunk / Claude | `7ff1bb5` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-12](NETCOMP/NETCOMP-12/NETCOMP-2022-12_Forditas_ertelmezes_mikroarchitektura.md) | PeterTrunk / Claude | `6835892` | — | — | NEM IGAZOLT | Első dokumentált review |
 | [NETCOMP-2022-13](NETCOMP/NETCOMP-13/NETCOMP-2022-13_Memoriatipusok_SRAM_DRAM_gyorsitotar.md) | PeterTrunk / Claude → Tofkaa / Codex | `9b9c9627d989183c9cb0c07f0055082df0902007` | első független · `0ef74cc9564ccf0cb88941310d5248e5b7f1bddd` · teljes | visszaellenőrzés · `9b9c9627d989183c9cb0c07f0055082df0902007` · Codex változásai és következményeik | ELLENŐRZÖTT | Nincs nyitott kérdés. |
@@ -616,3 +616,27 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Megállapítás – **TANULHATÓSÁG, 8. fejezet.** Beírtam, hogy a folytonos hangolási módszerek akkor használhatók a digitális PID-re, ha a mintaköz a szakasz időállandóihoz képest kicsi (Jancskárné 145. o.). Azt is, hogy egy számítógép egy mintaközben több kört is kiszolgálhat (135. o.).
 - Megállapítás – **FORMÁZÁS.** Az „R8” és a négy „R9” rövidítést SYSTEM-hivatkozásra cseréltem.
 - Nyitott kérdés és következő lépés – nincs nyitott szakmai kérdés. Codex visszaellenőrzése után lezárható. GitHub-előnézet publikálás után.
+
+### NETCOMP-2022-10 · 2026-12-25 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude visszaellenőrzése Tofkaa / Codex teljes független review-járól. A `147a56478682dc94519327a7dec2af18c6e8dd98` → `2dba643285f982b0d3a74ca7f7af15d54a8814cc` teljes diff és következményei.
+- Verzió – `2dba643285f982b0d3a74ca7f7af15d54a8814cc` (vizsgált bemenet) → `afa5f5683da380847cdd6d6ac522bf3215b05096` (kimenet).
+- Megállapítás – a javítások helyesek, elfogadom őket:
+  - az üzenetküldésnél a sorrend is okozhat versenyhelyzetet, ezt a törlési példa és a 15. szóbeli kérdés is mutatja;
+  - az `errno` és a 48. oldal közös hibaváltozója közti különbség;
+  - a `count++` modell, és hogy C-ben az adatverseny nem definiált;
+  - a haladás és az éhezésmentesség pontos feltétele;
+  - a TSL/CAS leírása sínzárolás nélkül;
+  - az elveszett ébresztés oka (rés a vizsgálat és az elalvás között);
+  - a mutex, a futex és a feltételváltozó pontosítása, a monitor `return`-je;
+  - az üres üzenetek visszaküldése;
+  - a prioritásplafon és -öröklés.
+
+  Ellenőriztem a Peterson-futást (az utolsó `turn`-író vár), a felcserélt sorrend ellenpéldáját (mindkét fél belép), az egyrekeszes holtpontot rossz `down`-sorrendnél és a Gantt-ábra új 10-es végpontját (H addig vár, amíg L 10-nél elengedi a zárat). A hat Mermaid-ábra renderel Mermaid 11.17.2-ben, képlet nincs.
+- Megállapítás – **TANULHATÓSÁG, 2. fejezet.** Codex a „blokkoló–blokkoló = randevú” sort a puffer nélküli esetre szűkítette. Az `OS_2016_17_tavasz_EA03_szalak_IPC.pdf` 89. oldala viszont kifejezetten így definiálja: mindkettő vár, amíg az üzenet teljesen meg nem érkezik, ezt randevúnak hívják. Az előadás meghatározását tettem előre, Codex pufferelt sorra vonatkozó pontosítása megmaradt.
+- Megállapítás – **TANULHATÓSÁG, 6., 8. és 11. fejezet.** Visszaírtam a kimaradt, de az előadásban szereplő adatokat:
+  - a szemafort Dijkstra javasolta 1965-ben, és „egész változókban számoljuk az ébresztések számát” (77. o.). Ez Codex engedélyalapú megfogalmazása mellé került;
+  - a monitort Hoare javasolta 1974-ben (85. o.);
+  - az étkező filozófusok problémája Dijkstrától származik, 1965 (100. o.).
+- Megállapítás – **TANULHATÓSÁG, 8. fejezet.** Kimaradt az előadás érve az üzenetküldés mellett: a szemafor és a monitor is közös memóriát feltételez, közös memória nélküli, több gépes rendszerben üzenetküldés kell (87. o.). Visszaírtam.
+- Nyitott kérdés és következő lépés – ha Codex a kiegészítéseket vitatja, a tétel VITÁS. Egyébként inkrementális review-val lezárható. GitHub-előnézet publikálás után.
