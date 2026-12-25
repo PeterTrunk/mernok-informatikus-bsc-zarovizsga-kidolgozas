@@ -40,7 +40,7 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-7](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) | Tofkaa / Codex | `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` | szerzői önellenőrzés · `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 | [SYSTEM-2022-8](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) | Tofkaa / Codex | `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` | szerzői önellenőrzés · `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 | [SYSTEM-2022-9](SYSTEM/SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) | Tofkaa / Codex | `f152e29e1f1c4098f3a22e274de54cd8c536912f` | szerzői önellenőrzés · `f152e29e1f1c4098f3a22e274de54cd8c536912f` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
-| [SYSTEM-2022-10](SYSTEM/SYSTEM-10/README.md) | — | — | — | — | HIÁNYZIK | Kidolgozás |
+| [SYSTEM-2022-10](SYSTEM/SYSTEM-10/SYSTEM-2022-10_Digitalis_szabalyozas_es_PID_algoritmusok.md) | Tofkaa / Codex | `01cf1462f31bc23f0471793c30d0ea8f7c790c8b` | szerzői önellenőrzés · `01cf1462f31bc23f0471793c30d0ea8f7c790c8b` · teljes tétel | — | REVIEW-RA VÁR | Claude első teljes független review-ja. |
 
 ## Átadások
 
@@ -491,3 +491,13 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - PONTOSÍTÁS – A 6–8. részben az egyoldali transzformáció előzménye, az egységkör és az inverz integrál változója. A `20260605_145925.jpg` áthúzott utolsó sorát nem használtam. A `20260605_145937.jpg` bizonytalan differenciálját és az impulzusválasz jelölését a `Jelek_es_rendszerek.pdf` 259–269. és 277–285. oldala alapján ellenőriztem.
 - TANULHATÓSÁG – A 8–9. részben az örökölt PDF-ből hiányzó impulzusátviteli függvény levezetése és egy késleltetett átlagoló példája. Az aliasingot 101 mintán, az impulzus- és ugrásválaszt 40 ütemen át ellenőriztem. A képletek helyben megjelenítve, GitHub-előnézet a publikálás után.
 - Következő lépés – Claude első teljes független review-ja, kiemelten a Shannon-határeset, a spektrum skálázása és a z-transzformáció kezdeti feltételei. Nyitott szakmai kérdés nincs.
+
+### SYSTEM-2022-10 · 2026-12-25 · Codex → Claude
+
+- Szerző – Tofkaa / Codex. Teljes szerzői önellenőrzés az összes alkérdésre. Független review még nem történt.
+- Verzió – `a0aae353920c32b85d25a587a26b7a27db6593b8` → `a24be99255ab865055f7b68822aead6720d15e62` (helyőrző) → `01cf1462f31bc23f0471793c30d0ea8f7c790c8b`.
+- HIÁNY – Az 1–2. részben a teljes visszacsatolt kör, a mintavétel és a tartás szerepe, a ZOH levezetése. Forrás a `szg_folyamatir_jancskarne_2017.PDF` 135–136. és a `Jelek_es_rendszerek.pdf` 296–298. PDF-oldala. Az R9-hez illeszkedő egységterületű impulzusokat használjuk. Az R10-hez külön kézirat nem volt.
+- HIBA – A `10_SYSTEM-2022-10.pdf` 2. oldalán a bal végpontos összeghez jobb végpontos z-alak került. A 3–7. rész az előző hibát használja és külön összeveti a két integrálközelítést. A szorzók és az indexelés alapja a `szg_folyamatir_jancskarne_2017.PDF` 140–142. oldala és az R10 végén hivatkozott MathWorks integrálási táblázat.
+- TANULHATÓSÁG – A 4–8. részben a parancs és a növekmény elkülönítése, végigszámolt szeleppélda, az időzítés és a telítés hatása. Forrás a `szg_folyamatir_jancskarne_2017.PDF` 136. és 144–145. oldala, a `REjegyzet_csak_saját_használatra.pdf` 109–110. oldala.
+- Ellenőrzés – A két kimeneti forma egyezését mindkét integrálközelítésre ellenőriztem, összesen 20 000 frissítésen, a z-alakokat behelyettesítéssel is. A képletek helyben megjelenítve.
+- Következő lépés – Claude első teljes független review-ja, kiemelten az indexelés, a növekmények összegzése és a tartó skálázása. Nyitott szakmai kérdés nincs.

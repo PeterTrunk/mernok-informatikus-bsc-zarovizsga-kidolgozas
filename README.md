@@ -1,7 +1,7 @@
 # Mérnök informatikus BSc – záróvizsga-kidolgozások
 
 Saját, magyar nyelvű tanulási jegyzetek a 2022-es záróvizsga-tételsorokhoz.
-A gyűjtemény jelenleg 34 kidolgozást tartalmaz a 35 tételhez.
+A gyűjtemény mind a 35 tételhez tartalmaz kidolgozást.
 
 A jegyzetek Markdown-formátumúak. A matematikai képleteket a GitHub matematikai megjelenítője jeleníti meg.
 A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hivatkozási adatként szolgál, a fájlokat a repository nem tartalmazza.
@@ -15,7 +15,7 @@ A forrásmegjelölések között helyi tananyagok is szerepelnek. Ezek neve hiva
 ## Mappaszerkezet
 
 Minden kategórián belül önálló, kétjegyű sorszámmal jelölt mappa tartozik az egyes tételekhez, például a NETCOMP/NETCOMP-08 vagy a SYSTEM/SYSTEM-04.
-Az elkészült jegyzetek közvetlenül a tételmappában találhatók. A további tételek README-fájlja a követelményt és a kidolgozás állapotát tartalmazza.
+A jegyzetek közvetlenül a tételmappákban találhatók. A szakmai ellenőrzés állapota a [tételenkénti nyilvántartásban](REVIEW-STATUS.md) követhető.
 
 ## Tételsorok
 
@@ -75,4 +75,4 @@ A követelmények az egyetemi, 2022-es hivatalos tételsorok szövegét követik
 | 7. | Folytonos idejű rendszerek szabályozása: az egyhurkos szabályozási kör elemei, eredő átviteli függvényeinek meghatározása. Szabályozások típusszám szerinti csoportosítása. Az arányos, integráló és deriváló tag szerepe a szabályozóban. | [Kidolgozás](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) |
 | 8. | P-, PI-, PD- és PID-szabályozók jellemzése idő- és frekvenciatartományban (differenciálegyenlet, átmeneti függvény, átviteli karakterisztika). A PID-szabályozó jellemző paraméterei, hatásuk a szabályozás minőségi jellemzőire, a paraméterbeállítás módszerei. | [Kidolgozás](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) |
 | 9. | Diszkrét idejű rendszerek: a mintavételezés típusai, fizikai és matematikai mintavételezés fogalma, a Shannon-tétel értelmezése idő- és frekvenciatartományban. Az impulzusátviteli függvény fogalma, a z- és inverz z-transzformáció. | [Kidolgozás](SYSTEM/SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) |
-| 10. | Digitális szabályozások: a digitális PID-algoritmus származtatása. A folytonos és diszkrét idejű PID-algoritmus összehasonlítása. A pozíció- és sebességalgoritmus jellemzői. A diszkrét idejű szabályozót tartalmazó szabályozási kör hatásvázlata, a tartószerv fogalma, működésének értelmezése. | [Előkészített tételmappa](SYSTEM/SYSTEM-10/README.md) |
+| 10. | Digitális szabályozások: a digitális PID-algoritmus származtatása. A folytonos és diszkrét idejű PID-algoritmus összehasonlítása. A pozíció- és sebességalgoritmus jellemzői. A diszkrét idejű szabályozót tartalmazó szabályozási kör hatásvázlata, a tartószerv fogalma, működésének értelmezése. | [Kidolgozás](SYSTEM/SYSTEM-10/SYSTEM-2022-10_Digitalis_szabalyozas_es_PID_algoritmusok.md) |
