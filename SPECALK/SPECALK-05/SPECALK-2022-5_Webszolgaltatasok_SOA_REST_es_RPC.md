@@ -24,7 +24,7 @@
 
 ## 1. Mi a webszolgáltatás?
 
-A **webszolgáltatás** olyan hálózaton elérhető szoftverfunkció, amelyet egy másik alkalmazás meghatározott szabályok szerint, programból tud igénybe venni. Például egy webshop a Magyar Nemzeti Bank szolgáltatásától kérhet árfolyamot. A webshopnak ismernie kell a kérés és a válasz formáját, az MNB belső adatbázisának szerkezetét viszont nem.
+A **webszolgáltatás** olyan webes technológiákkal hálózaton elérhető szoftverfunkció, amelyet egy másik alkalmazás meghatározott szabályok szerint, programból tud igénybe venni. Például egy webshop a Magyar Nemzeti Bank szolgáltatásától kérhet árfolyamot. A webshopnak ismernie kell a kérés és a válasz formáját, az MNB belső adatbázisának szerkezetét viszont nem.
 
 Az **API** (Application Programming Interface) az a programozási felület, amelyen keresztül egy szoftver képességei használhatók. Egy helyi könyvtárnak is van API-ja. A **webes API** hálózaton, webes technológiákkal érhető el. A **végpont** (endpoint) az a konkrét elérési hely, ahová a kliens a kérését küldi.
 
@@ -65,8 +65,8 @@ A formátum önmagában kevés a működés megértéséhez. JSON-t REST és RPC
 **A Programozás 4 előadás szerint mire jó a webszolgáltatás?**
 
 - **Programozott csatorna** két alkalmazás között: az egyik az **üzleti rétegét ajánlja ki** a másiknak.
-- Elkerülhető, hogy más rendszerek **közvetlenül az adatbázisba „nyúlkáljanak”**: a hozzáférés ellenőrzött, és a séma szabadon változhat.
-- **Vékony** (böngésző) és **vastag** kliensek is csatlakozhatnak, nyelvtől függetlenül, mert a közös nyelv a szabványos XML vagy JSON.
+- A kliens a szolgáltatási szerződést ismeri. Így a háttérben átalakítható az adatbázis, amíg a vállalt viselkedés és üzenetformátum megmarad.
+- Különböző nyelveken készült kliensek is csatlakozhatnak, ha ugyanazt a protokollt, formátumot és mezőjelentést használják.
 - Adatszolgáltatásra és adatbeküldésre is használható. Állami példák:
   - a **NAV Online Számla**,
   - a **KKSzB** (Kormányzati Központi Szolgáltatási Busz), amely a nyilvántartások közötti üzeneteket zárt borítékként, HTTPS felett továbbítja.
@@ -75,22 +75,23 @@ A formátum önmagában kevés a működés megértéséhez. JSON-t REST és RPC
 
 | Technológia | Mire? | Megjegyzés |
 |---|---|---|
-| **JAX-WS** (Jakarta XML Web Services) | SOAP-szolgáltatás és -kliens | A WSDL-ből osztályok generálhatók, és fordítva (Apache CXF: `wsdl2java`, `java2wsdl`). Tesztelés SoapUI-jal. |
+| **JAX-WS** (Jakarta XML Web Services) | SOAP-szolgáltatás és -kliens | A WSDL-ből osztályok generálhatók, és fordítva (Apache CXF: `wsdl2java`, `java2ws`). Tesztelés SoapUI-jal. |
 | **JAX-RS** (Jakarta RESTful Web Services) | REST-végpontok annotációkkal (`@Path`, `@GET`, `@Produces`) | A megvalósítások például a Jersey és a RESTEasy. A formátum nem rögzített, JSON és XML is lehet. |
 | **Spring Web MVC** | `@RestController`, `@GetMapping`, `ResponseEntity` | Lásd Prog5 09. tétel. Kliens oldalon `RestClient`, `WebClient` vagy deklaratív HTTP-interfész. |
 | **Spring Web Services** | szerződés-első (*contract-first*) SOAP | előbb az XSD és a WSDL, aztán a kód |
 | **springdoc-openapi** | OpenAPI-leírás és Swagger UI generálása a controllerekből | |
 
-**További típusok:**
+**További eszközök az alkalmazások összekapcsolására**
 
 | Típus | Lényege | Mikor? |
 |---|---|---|
-| **GraphQL** | Egyetlen végpont, a kliens egy **lekérdezésben** pontosan megadja, milyen mezőket kér. Így nincs túl- vagy alulkérés. Erős típusrendszer (séma). | Sokféle kliens eltérő adatigénnyel, például mobil és web. Nyilvános példa a GitHub GraphQL API-ja. |
+| **GraphQL** | Gyakran egy végpontot használ. A kliens egy **lekérdezésben** pontosan megadja, milyen mezőket kér. Ez csökkentheti a felesleges adatátvitelt. Erős típusrendszer (séma). | Sokféle kliens eltérő adatigénnyel, például mobil és web. Nyilvános példa a GitHub GraphQL API-ja. |
 | **WebSocket** | Tartós, kétirányú kapcsolat egy HTTP-kézfogás után | chat, élő értesítés, játék |
-| **Server-Sent Events, webhook** | A szerver küld eseményt (SSE), illetve visszahívja a kliens egy URL-jét (webhook). | fizetési értesítés, CI-esemény |
-| **Aszinkron üzenetsor** (JMS, RabbitMQ, Kafka) | A küldőnek és a fogadónak **nem kell egyszerre** elérhetőnek lennie. A sor puffereli az üzeneteket. | Az előadás szerint feloldja az elárasztást és a túlterhelést. Tipikusan üzenetküldés, rendelésfeldolgozás. |
+| **Server-Sent Events** | A kliens HTTP-kérést nyit, a szerver ezen a válaszon belül küldhet újabb eseményeket. | élő állapotjelzés a böngészőben |
+| **Webhook** | A szolgáltató eseménykor új HTTP-kérést küld a fogadó előre megadott URL-jére. | fizetési értesítés a webshop szerverének |
+| **Aszinkron üzenetkezelés** | A közvetítő pufferelhet, így a küldő és a fogyasztó időben elválhat. A JMS egy API, a RabbitMQ üzenetközvetítő, a Kafka eseményfolyamok kezelésére szolgál. | Rendelések feldolgozása. Egy sor átmeneti csúcsot elnyelhet, de tartós túlterhelésnél nő az elmaradás. |
 
-A webszolgáltatások többsége **szinkron** (a kliens a válaszra vár). Ezt hangsúlyozza az előadás. Az üzenetsor ennek aszinkron párja.
+**Mire vár a kliens?** Szinkron lekérdezésnél a válasz maga az eredmény. Hosszú feldolgozásnál egy HTTP API azonnal visszaadhat `202 Accepted` választ és egy állapotlekérdező címet. A feladat átvétele még nem jelent sikeres teljesítést.
 
 ## 2. REST és RPC ugyanazon a feladaton
 
@@ -109,6 +110,7 @@ Accept: application/json
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
+Content-Length: 66
 
 {"id":42,"status":"PAID","links":{"invoice":"/orders/42/invoice"}}
 ```
@@ -120,7 +122,7 @@ A `GET` jelenti a lekérést, az `/orders/42` azonosítja a rendelést. Az `Acce
 1. **Kliens–szerver szétválasztás.** A kliens kezeli például a megjelenítést, a szerver az üzleti szabályokat és az adattárolást. Ugyanazt a felületet webes és mobilkliens is használhatja.
 2. **Állapotmentes kommunikáció.** Minden kérés tartalmazza a megértéséhez szükséges információt, például az azonosítót és a szükséges hitelesítési adatot. A szerver tárolhat rendeléseket. A kérés értelmezése viszont nem függhet attól, hogy egy korábbi kérésben melyik rendelést választottam ki.
 3. **Gyorsítótárazhatóság.** A válaszból megállapítható, hogy újra felhasználható-e. Egy nyilvános termékkép sokáig tárolható, egy személyes rendelésnél szigorúbb szabályok kellenek.
-4. **Egységes interfész.** Az erőforrások azonosíthatók, reprezentációkon keresztül kezelhetők, az üzenetek önmagukban értelmezhetők, a következő lépésekhez pedig a szerver hivatkozásokat vagy vezérlőelemeket adhat. Ez utóbbi a hipermédia elve (HATEOAS), például a számlára mutató link.
+4. **Egységes interfész.** Az erőforrások azonosíthatók, reprezentációkon keresztül kezelhetők, az üzenetek önmagukban értelmezhetők, a következő lépésekhez pedig a szerver hivatkozásokat vagy vezérlőelemeket ad. Ez utóbbi a hipermédia elve (HATEOAS), például a számlára mutató link.
 5. **Réteges rendszer.** A kliens és a kiszolgáló közé átjáró, terheléselosztó vagy gyorsítótár kerülhet anélkül, hogy a kliensnek ismernie kellene a teljes belső felépítést.
 6. **Igény szerint letölthető programkód** (code on demand, opcionális). A szerver futtatható kóddal, például JavaScripttel bővítheti a kliens képességeit.
 
@@ -140,7 +142,7 @@ A **biztonságos** (safe) HTTP-metódussal a kliens nem kér állapotváltozást
 
 **Válaszkódok.** A `200 OK` sikeres feldolgozást, a `201 Created` létrehozást, a `204 No Content` választest nélküli sikert jelent. A `400` hibás kérés, a `401` hiányzó vagy érvénytelen hitelesítés, a `403` megtagadott hozzáférés, a `404` nem található erőforrás, az `500` belső szerverhiba.
 
-**A Richardson-féle érettségi modell** azt méri, mennyire használja ki egy HTTP API a REST-et. Ezzel a REST és az RPC különbsége egy skálán is elmondható:
+A **Richardson-féle érettségi modell** azt szemlélteti, hogyan jelenhetnek meg egy HTTP API-ban az erőforrások, a HTTP saját műveletei, majd a továbblépést irányító hivatkozások.
 
 ```mermaid
 flowchart BT
@@ -153,11 +155,11 @@ flowchart BT
     class L2,L3 rest
 ```
 
-*Fielding szerint csak a 3. szint igazán REST. A legtöbb „REST API” a 2. szinten áll.*
+A 0. szintre példa az egyetlen végponton POST-tal elérhető RPC. A 3. szint az egységes interfész hipermédiafeltételét szemlélteti. A skála önmagában nem vizsgálja a REST összes követelményét, például az állapotmentességet.
 
 **További jó gyakorlatok és fogalmak:**
 
-- **Tartalomegyeztetés** (*content negotiation*): az `Accept` fejléc dönti el, hogy JSON vagy XML megy. Nem támogatott formátumnál `406 Not Acceptable`, nem támogatott bemeneti formátumnál `415 Unsupported Media Type` jön.
+- **Tartalomegyeztetés.** Az `Accept` a kliens által elfogadott válaszformátumokat jelzi. A szerver a rendelkezésére álló változatokból választ. Ha nincs megfelelő, adhat `406 Not Acceptable` választ. Ha magát a beküldött tartalmat nem támogatja, például XML-t kap, de csak JSON-t dolgoz fel, akkor `415 Unsupported Media Type` a megfelelő jelzés.
 - **További gyakori kódok:**
   - `409 Conflict` (ütközés, például már létező azonosító),
   - `422 Unprocessable Content` (szintaktikailag jó, de érvénytelen adat),
@@ -165,9 +167,9 @@ flowchart BT
   - `429 Too Many Requests` (hívási korlát),
   - `503 Service Unavailable`.
 - **Gyorsítótárazás:** a `Cache-Control`, valamint az `ETag` és az `If-None-Match` (feltételes GET, `304 Not Modified`). Optimista ütközéskezelésre az `If-Match` (`412 Precondition Failed`).
-- **Lapozás és szűrés:** `GET /orders?status=PAID&page=2&size=20`. A szűrés a lekérdezési paraméterekbe kerül, nem az útvonalba.
-- **Verziózás:** az útvonalban (`/v2/orders`), fejlécben vagy médiatípusban. A régi verziót egy ideig párhuzamosan kell üzemeltetni. Az előadás külön diát szán a szolgáltatások verziózására.
-- **Idempotenciakulcs:** a nem idempotens POST biztonságos ismétléséhez a kliens egy egyedi kulcsot küld (`Idempotency-Key` fejléc, ahogy például a Stripe teszi). A szerver ugyanarra a kulcsra ugyanazt az eredményt adja, nem hoz létre második rendelést. Ez éppen a fent leírt „elveszett válasz” problémára megoldás.
+- **Lapozás és szűrés:** `GET /orders?status=PAID&page=2&size=20`. Itt a szűrőt és a lapozást lekérdezési paraméterekkel adjuk meg.
+- **Verziózás:** az útvonalban (`/v2/orders`), fejlécben vagy médiatípusban. Inkompatibilis változásnál az átállást segítheti a párhuzamos üzemeltetés. Az előadás külön diát szán a szolgáltatások verziózására.
+- **Idempotenciakulcs.** Rendelés létrehozásakor a szerver elmentheti a klienshez és az adott művelethez tartozó egyedi kulcsot az eredménnyel együtt. Ha a válasz elveszett, a kliens ugyanazzal a kulccsal és tartalommal próbálkozik újra. A szerver a megőrzési időn belül felismeri az ismétlést. A párhuzamos próbálkozásokat is össze kell hangolnia, eltérő tartalomnál pedig jeleznie kell az ütközést. A fejléc önmagában semmit sem garantál.
 
 ### RPC – melyik eljárást akarom meghívni?
 
@@ -177,6 +179,7 @@ Az **RPC** (Remote Procedure Call) során a kliens egy másik folyamatban, gyakr
 POST /rpc HTTP/1.1
 Host: api.example.com
 Content-Type: application/json
+Content-Length: 68
 
 {"jsonrpc":"2.0","method":"getOrder","params":{"orderId":42},"id":7}
 ```
@@ -188,6 +191,8 @@ A válasz törzse például ilyen lehet.
 ```
 
 A `method` a távoli eljárás neve, a `params` a paramétereket tartalmazza. A **42** a rendelés azonosítója, a **7** a kérésé. A szerver azért küldi vissza a 7-et, hogy a kliens több párhuzamos hívásnál is tudja, melyik kéréshez tartozik a válasz. Sikertelenség esetén a `result` helyén `error` objektum érkezik.
+
+**Mi történik, ha a kérésből elhagyom az `id` mezőt?** Az érvényes JSON-RPC 2.0 kérés ilyenkor értesítés (*notification*). A szerver erre hiba esetén sem küld JSON-RPC-választ. A `getOrder` eredményére váró kliensnek ezért szüksége van az `id` mezőre. Ez az azonosító csak a párosítást szolgálja, az ismételt végrehajtást nem akadályozza meg.
 
 XML-RPC-nél hasonló információ kerül XML-be, például a `methodName` elembe kerül a művelet neve. gRPC-nél egy szerződésből generált kliensoldali helyettesítő objektum (**stub**) végzi a hálózati hívást. A kód helyi metódushívásra hasonlít, de a hálózat késhet vagy megszakadhat. Ha egy rendelés létrehozásakor elvész a válasz, a művelet már végbemehetett. Az ismétlés ilyenkor kettős rendeléshez vezethet.
 
@@ -207,7 +212,7 @@ A végpontok száma, a POST használata vagy a JSON formátum önmagában nem d�
 
 A **SOAP** XML-alapú üzenetküldési protokoll. Meghatározza az üzenet felépítését és feldolgozását. Gyakran HTTP viszi át a SOAP-üzenetet. Távoli művelethívás mellett teljes üzleti dokumentumot, például megrendelést is küldhetünk vele.
 
-**Példa egy SOAP 1.2 kérés üzenettörzsére** a fiktív webshopban.
+**Példa teljes SOAP 1.2 üzenetre** a fiktív webshopban. Az `env` névtér a SOAP-é, az `o` a webshop saját elemeit jelöli.
 
 ```xml
 <env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope"
@@ -226,7 +231,7 @@ A **SOAP** XML-alapú üzenetküldési protokoll. Meghatározza az üzenet felé
 - **Envelope** – a teljes SOAP-üzenetet körülvevő kötelező gyökérelem.
 - **Header** – opcionális fejléc, például a kérés nyomon követéséhez szükséges azonosítóval. A SOAP-fejléc az XML része, különbözik a HTTP fejléceitől.
 - **Body** – kötelező törzs, ebben van a tényleges tartalom, itt a rendelés lekérésére vonatkozó kérés.
-- **Fault** – SOAP-hiba esetén a válasz Body elemében szerepelhet. Géppel értelmezhető hibakódot és embernek szóló indoklást is tartalmaz.
+- **Fault** – SOAP 1.2-ben hibaüzenetnél ez a `Body` egyetlen közvetlen gyermekeleme. A `Code` a géppel értelmezhető hibakód, a `Reason` az embernek szóló indoklás. A `Detail` opcionális alkalmazásspecifikus adatokat adhat.
 
 ### SOAP, WSDL, XSD, UDDI – melyik mire való?
 
@@ -244,13 +249,13 @@ HTTP-alapú API-knál az **OpenAPI** dokumentum leírhatja az útvonalakat, met�
 **Biztonság** (Programozás 4):
 
 - **DMZ** (demilitarizált zóna): a kívülről elérhető szolgáltatás hálózatilag le van választva a belső alkalmazás- és adatbázis-szervertől, köztük tűzfalak állnak.
-- **Hitelesítés:**
-  - felhasználónév és jelszó (HTTP Basic, TLS felett),
-  - munkamenet,
-  - **tanúsítvány** (kölcsönös TLS),
-  - token (OAuth 2.0, JWT), lásd SPECALK-10.
+- **Azonosítás és hozzáférés.** A hitelesítés azt tisztázza, ki a hívó. A jogosultságellenőrzés azt dönti el, milyen műveletet végezhet az adott erőforráson.
+  - A HTTP Basic felhasználónevet és jelszót továbbít, ezért védett csatorna kell hozzá.
+  - Egy munkamenet-azonosító egy korábbi bejelentkezéshez kapcsolhatja a kérést. Szerveroldali munkamenettől függő párbeszédnél külön vizsgálni kell a REST állapotmentességét.
+  - Kölcsönös TLS esetén a kliens is tanúsítvánnyal azonosíthatja magát.
+  - Az OAuth 2.0 hozzáférés engedélyezésére szolgál. A ráépülő OpenID Connect a felhasználó hitelesítését is leírja. A JWT tokenformátum, egy OAuth-hozzáférési token más formátumú is lehet.
 - **Technikai felhasználó vagy végfelhasználó:** a szolgáltatás egy rendszert azonosít („technical user”), vagy a hívó mögötti konkrét felhasználót („user service auth”).
-- **SOAP esetén** a **WS-Security** az üzenetszinten ad aláírást és titkosítást. Így a védelem az üzenettel együtt utazik, közvetítőkön át is. A TLS csak két pont között véd.
+- **SOAP esetén** a **WS-Security** az üzenetszinten tesz lehetővé aláírást és titkosítást. Így a védelem az üzenettel együtt utazik, közvetítőkön át is. A TLS csak két pont között véd.
 
 ## 4. Publikus webszolgáltatások – három valós példa
 
@@ -258,7 +263,7 @@ A **publikus API** külső fejlesztők számára is hozzáférhető, dokumentál
 
 | Szolgáltatás | Mit adok meg? | Mit kapok, mire használom? |
 |---|---|---|
-| [MNB árfolyam-szolgáltatás](https://www.mnb.hu/arfolyamok.asmx?op=GetCurrentExchangeRates) | A SOAP-klienssel meghívom a `GetCurrentExchangeRates` műveletet. | Az aktuálisan közzétett devizaárfolyamokat XML formában. Egy webshop ezekkel tájékoztató forintárat számolhat. |
+| [MNB árfolyam-szolgáltatás](https://www.mnb.hu/letoltes/soap-service-fogyasztasa-php.pdf) | A SOAP-klienssel meghívom a `GetCurrentExchangeRates` műveletet. | A `GetCurrentExchangeRatesResult` mezőben az aktuálisan közzétett árfolyamokat. Egy webshop ezekkel tájékoztató forintárat számolhat. |
 | [GitHub REST API](https://docs.github.com/en/rest/repos/repos#get-a-repository) | `GET https://api.github.com/repos/octocat/Hello-World` | Egy tároló metaadatait JSON-ban, például a nevét és leírását. Egy portfólióoldal megjelenítheti ezeket. |
 | [Open-Meteo](https://open-meteo.com/en/docs) | Földrajzi koordinátákat és a kért időjárási adatot. | Például óránkénti hőmérsékleteket és időpontokat JSON-ban. Egy alkalmazás grafikont rajzolhat belőlük. |
 
@@ -267,7 +272,7 @@ A **publikus API** külső fejlesztők számára is hozzáférhető, dokumentál
 - a **Facebook Graph API** (REST-szerű, JSON),
 - a Google Picasa (megszűnt),
 - **RSS-hírfolyam** (XML, egyszerű „speciális” szolgáltatás),
-- a **NAV Online Számla** (XML, a számlázóprogramok kötelezően küldik be a számlaadatokat),
+- a **NAV Online Számla** (strukturált számlaadatok továbbítása XML-ben),
 - a **KKSzB** állami szolgáltatásbusz,
 - a **bankkártyás fizetés** (fizetési átjáró, például Stripe, Barion, SimplePay).
 
@@ -362,7 +367,7 @@ flowchart TB
     end
 ```
 
-*n rendszer pont–pont összekötéséhez akár n(n−1)/2 egyedi integráció kell (4 rendszernél 6). A busszal n kapcsolat elég, és egy helyen felügyelhető. Ára, hogy a busz központi függőség lesz.*
+*Négy rendszerből az első három másikkal kapcsolódhat, a másodiknak még két új kapcsolata van, a harmadiknak egy. Ez 3 + 2 + 1 = 6. Általánosan n rendszer minden párjához n(n−1)/2 kétirányú kapcsolat kell. A rajzon a buszhoz elég n csatlakozás, de az egyes üzenetek leképezése és az üzleti szabályok összehangolása megmarad.*
 
 ### SOA és mikroszolgáltatások
 
@@ -370,22 +375,22 @@ flowchart TB
 |---|---|---|
 | Cél | vállalati integráció, a meglévő rendszerek szolgáltatásként való újrahasznosítása | egy alkalmazás felbontása önállóan fejleszthető és telepíthető szolgáltatásokra |
 | Kommunikáció | gyakran ESB, SOAP, WS-*-szabványok | Könnyű protokollok: REST, gRPC, üzenetsor. „Okos végpontok, buta csövek”. |
-| Adat | gyakran közös adatbázis | **szolgáltatásonként saját adatbázis** |
+| Adat | meglévő adatforrások integrálása, néha közös tároló | a szolgáltatás a saját adataiért felel, külön fizikai adatbázis-szerver nélkül is |
 | Méret, szemcsézettség | nagyobb, vállalati szolgáltatások | kicsi, egy üzleti képesség (DDD-környezet) |
-| Csapat és telepítés | központi irányítás | Saját csapat, saját életciklus, konténer és Kubernetes (Prog5 06. tétel). Conway törvénye: a rendszer a szervezet kommunikációs szerkezetét tükrözi. |
+| Csapat és telepítés | gyakori a központi koordináció | cél az önálló fejlesztés és telepítés. A konténer és a Kubernetes lehetséges eszközök. |
 
-**Az előadás szerint a mikroszolgáltatások előnyei:**
+**A mikroszolgáltatások lehetséges előnyei**
 
 - telepíthetőség és rövid élesítés,
 - rendelkezésre állás,
 - **egyedi skálázhatóság**,
 - technológiai szabadság,
 - független csapatok,
-- a hiba egy szolgáltatásra korlátozódik.
+- a hibák elszigetelhetők, ha a hívó kezeli a függő szolgáltatás kiesését. Enélkül a hiba továbbterjedhet.
 
 **Ára:**
 
-- elosztott tranzakciók helyett kompenzáció (saga),
+- több szolgáltatáson átívelő folyamatnál szükség lehet kompenzációra (*saga*). Ha a fizetés meghiúsul, a korábban véglegesített foglalást külön művelet oldja fel,
 - hálózati késés,
 - elosztott naplózás és megfigyelés,
 - verziózás,
@@ -408,10 +413,10 @@ flowchart TB
 | Honnan tudja a kliens, hogyan kell hívni a szolgáltatást? | A szerződésből. SOAP esetén gyakori a WSDL, HTTP API-knál az OpenAPI. |
 | Melyik SOA-elv sérül, ha a webshop közvetlenül ír a számlázó tábláiba? | Megkerüli az egységbezárást, szorosan kötődik a belső sémához, és sérülhet a számlázó autonómiája. |
 | Miért nem elég azt mondani, hogy a REST JSON, az RPC XML? | A különbség az erőforrások egységes kezelése és a nevesített műveletek hívása között van. A JSON-RPC rögtön ellenpélda. |
-| Mi a Richardson-féle érettségi modell 0. és 3. szintje? | A 0. szint RPC HTTP felett (egy végpont, csak POST). A 3. szint hipermédiával vezérelt REST. |
-| Hogyan teszed biztonságossá egy rendelés-POST ismétlését? | Idempotenciakulccsal: ugyanarra a kulcsra a szerver ugyanazt az eredményt adja vissza. |
-| Mi a különbség a TLS és a WS-Security között? | A TLS két pont közötti csatornát véd, a WS-Security magát az üzenetet írja alá és titkosítja, közvetítőkön át is. |
-| Miben más a mikroszolgáltatás, mint a SOA? | Saját adatbázis, önálló telepítés, könnyű protokollok, nincs központi ESB-logika. |
+| Mi a Richardson-modell 0. és 3. szintje? | A 0. szinten a HTTP főleg üzenetet továbbít. A 3. szinten a válaszban kapott vezérlők irányítják a következő lépést. |
+| Hogyan kerülhető el az ismételt POST miatti dupla rendelés? | A szerver felismeri az azonos művelethez korábban elmentett idempotenciakulcsot, és az előző eredményt használja fel. |
+| Mi a különbség a TLS és a WS-Security között? | A TLS két pont közötti csatornát véd, a WS-Security az üzenet kiválasztott részeit védheti, közvetítőkön át is. |
+| Mi jellemzi a mikroszolgáltatást? | Önállóan telepíthető, körülhatárolt üzleti képességet valósít meg, és felel a saját adataiért. A SOA általánosabban szolgáltatások köré szervezi a rendszerek együttműködését. |
 | Mikor válasszunk aszinkron üzenetsort? | Ha a küldőnek nem kell megvárnia a feldolgozást, vagy a terhelést ki kell egyenlíteni. |
 
 ## Gyakori tévedések
@@ -423,22 +428,20 @@ Ezek az örökölt jegyzetben és az előadásanyagban is előfordulnak.
   - a PUT létrehozhat is (ha a kliens adja az URI-t),
   - a részleges módosítás a PATCH.
 - **„A legnépszerűbb borítékformátum a HTTP.”** A HTTP **alkalmazási protokoll** saját metódus- és státuszszemantikával, nem csupán boríték. A REST éppen ezt a szemantikát használja ki. Az RPC-stílus „borítéknak” használja, és a valódi műveletet a törzsbe teszi.
-- **„Majdnem minden SOAP-szolgáltatás RPC-stílusú.”** A SOAP-nak van **dokumentum stílusa** is (*document/literal*, ma ez az ajánlott), amely üzleti dokumentumot szállít.
-- **„A SOAP függvényeket lát, a REST erőforrásokat.”** A REST-re igaz. A SOAP egy üzenetformátum, amely RPC-hez és dokumentumcseréhez is jó.
-- **„JAX-RS = JSON, JAX-WS = XML.”** A JAX-RS formátumfüggetlen: JSON, XML, szöveg vagy bináris is lehet. A JAX-WS valóban SOAP-ot, tehát XML-t használ.
-- **„A gRPC általában gyorsabb, mint a REST.”** A gyorsaság oka nem az RPC-stílus, hanem a **bináris kódolás** (Protocol Buffers) és a **HTTP/2** (multiplexelés, fejléctömörítés). Egy JSON-RPC HTTP/1.1 felett nem gyorsabb egy REST-hívásnál.
+- **„Majdnem minden SOAP-szolgáltatás RPC-stílusú.”** A SOAP-nak van **dokumentum stílusa** is (például *document/literal*), amely üzleti dokumentumot szállít.
+- **„A SOAP függvényeket lát, a REST erőforrásokat.”** A REST-re igaz. A SOAP XML-alapú üzenetküldési protokoll, amely RPC-hez és dokumentumcseréhez is jó.
+- **„JAX-RS = JSON, JAX-WS = XML.”** A JAX-RS formátumfüggetlen: JSON, XML, szöveg vagy bináris is lehet. A JAX-WS tipikus felhasználása SOAP-alapú szolgáltatás készítése.
+- **„A gRPC mindig gyorsabb.”** A bináris kódolás és a HTTP/2 multiplexelése előnyös lehet. Egy REST API is használhat HTTP/2-t és bináris reprezentációt. Az adott terhelést kell mérni.
 - **„Az ESB-vel nem lesznek kereszthivatkozások és redundáns kódok.”** A pont–pont kapcsolatokat valóban csillagba rendezi. Ha viszont az üzleti logika a buszba költözik, a busz **szűk keresztmetszet** és egyetlen meghibásodási pont lesz. Ezért szól a mikroszolgáltatások jelszava „buta csövekről”.
 - **„A mikroszolgáltatás 10–100 sor kód, két hét alatt újraírható.”** (Prog4, 9. előadás) Ez szemléletes túlzás. A mérce az **üzleti képesség** és az önálló telepíthetőség, nem a sorok száma.
 - **„A REST nem szabvány.”** Igaz: architekturális **stílus** (Fielding, 2000). Viszont szabványokra épül: HTTP, URI, médiatípusok.
 
-
 ## Források
 
-- [Hivatalos tételsor, SPECALK-2022-5](../../README.md#specalk) és kapott kidolgozás, 1–5. oldal (helyi forrás).
-- Roy Fielding – [A REST megkötései](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm). A HTTP-metódusokhoz és válaszkódokhoz [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html), a részleges módosításhoz [RFC 5789](https://www.rfc-editor.org/rfc/rfc5789).
-- W3C – [Web Services Architecture](https://www.w3.org/TR/ws-arch/) és [SOAP 1.2 Primer](https://www.w3.org/TR/soap12-part0/). HTTP API-k dokumentálásához [OpenAPI Specification](https://spec.openapis.org/oas/latest.html).
-- [JSON-RPC 2.0 specifikáció](https://www.jsonrpc.org/specification) és [Bevezetés a gRPC működésébe](https://grpc.io/docs/what-is-grpc/introduction/).
-- IBM – [SOA, szolgáltatási szerződések és ESB](https://www.ibm.com/think/topics/soa). A három publikus példa dokumentációja a 4. fejezetben található.
-- Programozás 4 – 8. előadás: Alkalmazásoldali interfészek, webszolgáltatások (JAX-WS, JAX-RS, XSD, WSDL, kliensgenerálás, SoapUI, DMZ, ESB, üzenetsor); 9. előadás: SOA (célok, elvek, résztvevők, ESB, KKSzB, NAV, verziózás, mikroszolgáltatások) (helyi forrás).
-- A saját Prog5-kidolgozásod: 09 REST (egységes interfész, HATEOAS, Richardson-modell, `@RestController`) (helyi forrás).
-- L. Richardson: *Richardson Maturity Model* (M. Fowler összefoglalója); [SOA Manifesto](https://www.soa-manifesto.org/) (2009); M. Fowler, J. Lewis: *Microservices* (2014); [GraphQL](https://graphql.org/learn/).
+- [Hivatalos tételsor](../../README.md#specalk) – `spec-alk-2022-hu-221024020330.pdf`, SPECALK-2022-5. Összevetéshez `SPECALK_5.pdf`, 1–5. o.
+- `08.pdf` – Prog4, 3–10., 13–18. o. (webes interfészek, ESB és üzenetkezelés).
+- `09.pdf` – Prog4, 3–16. o. (SOA, állami példák, mikroszolgáltatások).
+- `09_spring_rest.pdf` – Prog5, 2–7. o. (REST, verziózás és szűrés).
+- [Fielding – REST](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm), [JSON-RPC 2.0](https://www.jsonrpc.org/specification), [W3C – SOAP 1.2](https://www.w3.org/TR/soap12-part1/), [RFC 9110 – HTTP](https://www.rfc-editor.org/rfc/rfc9110.html), [RFC 5789 – PATCH](https://www.rfc-editor.org/rfc/rfc5789.html), [IBM – SOA](https://www.ibm.com/think/topics/soa).
+- [OpenAPI](https://spec.openapis.org/oas/latest.html), [gRPC](https://grpc.io/docs/what-is-grpc/introduction/), [Richardson-modell](https://martinfowler.com/articles/richardsonMaturityModel.html), [idempotenciakulcs egy konkrét API-ban](https://docs.stripe.com/api/idempotent_requests), [mikroszolgáltatások](https://martinfowler.com/articles/microservices.html).
+- [OAuth 2.0](https://www.rfc-editor.org/rfc/rfc6749.html), [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html), [JWT](https://www.rfc-editor.org/rfc/rfc7519.html). A három publikus példa dokumentációját a 4. fejezet táblázata tartalmazza.
