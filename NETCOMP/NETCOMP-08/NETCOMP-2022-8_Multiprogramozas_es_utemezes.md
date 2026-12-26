@@ -29,7 +29,7 @@ Az **időosztás** (*time-sharing*) a CPU-időt úgy osztja meg, hogy az interak
 - A **CPU-igényes** (*CPU-bound*) program hosszú löketekben számol.
 - Az **I/O-igényes** (*I/O-bound*) program rövid löketek után sokat vár.
 
-Egy egyszerű valószínűségi modell (Tanenbaum): ha egy processzus ideje *p* hányadában I/O-ra vár, akkor *n* független processzus mellett a CPU kihasználtsága
+**Miért szerepel hatvány a képletben?** Egy CPU-t és elhanyagolható váltási időt feltételezünk. Legyen *p* annak valószínűsége, hogy egy adott feladat éppen I/O-ra vár. Ha a várakozások függetlenek, mind az *n* feladat egyszerre $p^n$ valószínűséggel vár. A fennmaradó időben legalább egy végrehajtható feladat van, így a kihasználtság
 
 $$U = 1 - p^n.$$
 
@@ -41,7 +41,7 @@ $$U = 1 - p^n.$$
 
 A modell durva, mert a processzusok nem függetlenek. A tendencia viszont jól látszik: **több processzus a memóriában, kevesebb tétlen CPU**. A memória azonban véges, és ha túl sok processzus fut, a lapozás miatt **vergődés** lép fel (lásd NETCOMP-07).
 
-**A váltás mechanizmusa:**
+**Példa időzítő által kiváltott váltásra.** Egy megszakítás után az eredeti szál is folytathatja a futást. Kontextusváltás akkor történik, ha másik végrehajtási egység kapja a CPU-t.
 
 1. egy processzus fut,
 2. egy hardvereszköz vagy az időzítő **megszakítást** kér,
@@ -70,7 +70,7 @@ Az operációs rendszer a processzusleíróban (**PCB**, Process Control Block) 
 
 Többszálú folyamatnál az egyes szálak mentett regiszterei és utasításszámlálói szálanként külön nyilvántartásba kerülnek (TCB, *Thread Control Block*).
 
-**Kontextusváltásnál** az operációs rendszer elmenti az egyik végrehajtási egység állapotát, és visszatölti a másikét. Az ütemező kiválasztja a következőt, a diszpécser átadja neki a CPU-t. A váltás **tiszta többletmunka**: közben semmi hasznos nem fut. Ráadásul kiürülnek a gyorsítótárak és processzusváltáskor a TLB is, ezért a váltás után egy ideig lassabb a futás.
+**Kontextusváltáskor** a rendszer elmenti az egyik végrehajtási egység állapotát és visszatölti a másikét. Az ütemező kiválasztja a következőt, a diszpécser átadja neki a CPU-t. Ez időbe kerül. Az új feladat adatai hiányozhatnak a gyorsítótárból, és címtérváltáskor a címfordítási gyorsítótár (TLB) egyes bejegyzéseit érvényteleníteni kellhet. A váltás önmagában nem üríti ki szükségszerűen az összes gyorsítótárat.
 
 ```mermaid
 sequenceDiagram
@@ -110,6 +110,7 @@ flowchart LR
     KF -- visszatöltés --> Kesz
     Blokk -- kicserélés --> BF(["Blokkolt,<br/>felfüggesztett"])
     BF -- "az esemény<br/>bekövetkezett" --> KF
+    BF -- "visszatöltés az esemény előtt" --> Blokk
     classDef susp fill:#eeeeee,stroke:#888,color:#000,stroke-dasharray: 4 3
     class KF,BF susp
 ```
@@ -140,10 +141,10 @@ flowchart LR
 - a felhasználó kérése (parancs, ikon),
 - egy kötegelt feladat indítása.
 
-**UNIX-ban** a létrehozás két lépés:
+**UNIX-példa másik program indítására.** A létrehozás és a program betöltése külön művelet.
 
-- a `fork()` elkészíti a hívó **másolatát** (copy-on-write-tal olcsón),
-- a gyerek `execve()`-vel **lecseréli** a memóriaképét az új programra,
+- A `fork()` új gyerekprocesszust hoz létre. Linuxon a memórialapok kezdetben megoszthatók, íráskor készülhet külön másolat. Többszálú hívó esetén csak a hívó szál kerül át a gyerekbe.
+- A gyerek folytathatja az eredeti kódot, vagy `execve()`-vel új programot tölthet be a saját memóriaképének helyére. Sikeres `execve()` után a PID ugyanaz marad.
 - a szülő `waitpid()`-del megvárhatja a gyerek végét.
 
 Így **szülő–gyerek hierarchia** (processzusfa) alakul ki. Windowsban egyetlen `CreateProcess` hívás hozza létre és tölti be az új programot.
@@ -151,7 +152,7 @@ flowchart LR
 **Befejezés:**
 
 - önkéntes: normál kilépés vagy hibás kilépés (`exit`),
-- kényszerű: végzetes hiba, például SIGSEGV, vagy egy másik processzus kilövi (`kill`).
+- kényszerű befejezés lehet például egy kezeletlen `SIGSEGV`. A `kill()` jelzést küld, a következmény a jelzéstől és annak kezelésétől függ.
 
 ## 3. Processzus és szál
 
@@ -162,8 +163,8 @@ flowchart LR
 | Saját állapot | Például azonosító, címtér és nyitott fájlok nyilvántartása | Saját utasításszámláló, regiszterek, verem és szálállapot |
 | Adatcsere | Például csővezetéken, üzenettel vagy megosztott memóriával | Közös változókon is, megfelelő szinkronizációval |
 | Váltás | Címtérváltással is járhat | Azonos processzuson belül a címtér közös, ezért a váltás gyakran olcsóbb |
-| Létrehozás, megszüntetés | Drága: címtér, táblák, erőforrások | Olcsó: csak verem és regiszterkészlet |
-| Hiba hatása | Egy processzus összeomlása a többit nem érinti | Egy szál végzetes hibája az egész processzust leállítja |
+| Létrehozás | Általában költségesebb, például külön címtér és erőforrás-nyilvántartás kell | Általában olcsóbb, de saját verem és szálankénti állapot így is kell |
+| Hiba hatása | A külön címtér védelmet ad. Kieső szolgáltatás vagy közös erőforrás másokat is érinthet. | Egy szál hibája megállíthatja csak az adott szálat, de a közös állapot sérülése vagy egy végzetes jelzés az egész folyamatot érintheti. |
 
 Röviden: **a processzus az erőforrás-foglalás egysége, a szál az ütemezés (CPU-n végrehajtás) egysége.**
 
@@ -202,7 +203,7 @@ Ha több processzus vagy szál futásra kész, de kevesebb a CPU, az operációs
   - I/O-megszakítás érkezik (egy blokkolt processzus futásra kész lesz),
   - **időzítő-megszakítás** érkezik.
 
-**Preemptív** ütemezéskor az operációs rendszer a futó feladattól visszaveheti a CPU-t, például időzítő vagy sürgősebb feladat miatt. Ehhez **időzítő-megszakítás** kell. **Nem preemptív** ütemezéskor a futó feladat fut, amíg befejeződik, blokkolódik vagy önként átadja a CPU-t. Egy hibás vagy önző program így az egész gépet megfoghatja.
+**Preemptív** ütemezéskor az operációs rendszer elveheti a CPU-t a még futásra kész feladattól. Az időszelet végét időzítő jelezheti. Egy eszközmegszakítás is kiválthat váltást, ha felébred egy fontosabb feladat. **Nem preemptív** esetben a futó feladat kilépésig, blokkolódásig vagy önkéntes átadásig megtarthatja a CPU-t.
 
 ### 4.1 Mérőszámok és célok
 
@@ -260,14 +261,14 @@ $$\tau_{n+1} = \alpha \, t_n + (1-\alpha)\,\tau_n,$$
 
 ### 4.4 Az időszelet megválasztása (RR)
 
-Egy kontextusváltás 1 ms-ig tart. Az elvesztegetett idő aránya:
+Tegyük fel, hogy mindenki kihasználja a teljes időszeletet, és minden szelet után 1 ms a váltás. A többletidő aránya a váltás ideje osztva a szelet és a váltás együttes idejével.
 
 | Időszelet | 4 ms | 20 ms | 100 ms |
 |---|---|---|---|
 | Váltásra elvesztegetett idő | 1/5 = 20% | 1/21 ≈ 4,8% | 1/101 ≈ 1% |
 
 - **Túl kicsi kvantum:** sok váltás, rossz hatékonyság.
-- **Túl nagy kvantum:** 10 interaktív processzus és 100 ms-os szelet mellett az utolsó egy teljes másodpercet vár, az RR FCFS-sé degradálódik.
+- **Túl nagy kvantum.** Tíz egyszerre érkező, egyenként legalább 100 ms-ot igénylő feladatnál a tizedik előtt kilenc teljes 100 ms-os szelet telik el. Váltási költség nélkül 900 ms, kilenc 1 ms-os váltással 909 ms az első indulásig. Ha minden löket belefér a kvantumba, a sorrend FCFS lesz.
 - Szokásos választás: a kvantum legyen nagyobb a tipikus interaktív CPU-löketnél (néhányszor 10 ms). Így a legtöbb interaktív kérés egy szeleten belül elkészül, és önként blokkolódik.
 
 ### 4.5 Prioritásos és többszintű sorok
@@ -280,7 +281,7 @@ Egy kontextusváltás 1 ms-ig tart. Az elvesztegetett idő aránya:
 - **Prioritási osztályok:** az osztályok között prioritásos, az osztályon belül RR ütemezés. Ha egy osztály kiürül, a következő szint jön.
 - **Statikus többszintű sorok** (SMQ): a processzus indításkor kap sort, és élete végéig ott marad. Ez éheztethet.
 - **Visszacsatolt többszintű sorok** (MLFQ):
-  - A processzus a viselkedése alapján vándorol a sorok között.
+  - Az ábra az MLFQ egyik egyszerű változata. Más megvalósítások szintenként összesítik az elhasznált CPU-időt, így egy korai blokkolódás sem nullázza a keretet.
   - Aki **kihasználja** a teljes szeletét (CPU-igényes), **lejjebb** kerül, ahol **ritkábban fut, de nagyobb szeletet** kap. Tanenbaum CTSS-példájában a szelet szintenként duplázódik (1, 2, 4, 8 egység).
   - Aki hamar **blokkolódik** (interaktív), fent marad.
   - Az éheztetést időszakos **prioritásemelés** (*boost*, mindenki vissza a legfelső sorba) akadályozza meg.
@@ -305,12 +306,12 @@ flowchart TB
 - **Determinisztikus változat** (*stride scheduling*): mindenki a súlyával fordítottan arányos „lépésközzel” halad, és mindig a leghátsó fut.
 - **Linux CFS** (2007-től, *Completely Fair Scheduler*):
   - minden feladatnak **virtuális futásideje** (*vruntime*) van, amely a nice-érték szerinti súllyal osztva nő,
-  - mindig a legkisebb vruntime-ú fut, egy piros-fekete fából kiválasztva,
-  - a 6.6-os kerneltől utódja az **EEVDF**, amely határidő-alapú kiválasztással javítja a késleltetést.
+  - a klasszikus CFS az ütemezhető feladatok közül a legkisebb virtuális futásidejűt részesíti előnyben,
+  - Linux 6.6-ban kezdődött az átállás az **EEVDF** eljárásra. A részesedésük alapján jogosult feladatok közül a legkorábbi virtuális határidejűt választja. Ez méltányossági mérőszám, nem valós idejű határidő-garancia.
 - **Windows:**
   - 32 prioritási szint, ebből 16–31 a valós idejű tartomány,
   - minden szinten RR,
-  - az I/O-ból visszatérő vagy előtérben lévő szálak **ideiglenes prioritásemelést** kapnak.
+  - bizonyos szálak például I/O befejezésekor ideiglenes prioritásemelést kaphatnak.
 
 ### 4.7 Valós idejű ütemezés
 
@@ -324,13 +325,13 @@ A valós idejű rendszer **helyessége az időzítéstől is függ**. Nem elég 
   - **dinamikus:** a döntések futás közben születnek.
 - A valós idejű OS tipikusan kicsi, gyors kontextusváltású, rövid megszakítási idejű, és pontos időzítőket kezel.
 
-*m* periodikus feladat: az *i*. periódusa *P_i*, futásideje *C_i*. A kihasználtság szükséges feltétele:
+Egy CPU-n *m* független, periodikus, megszakítható feladattal számolunk. A határidő a periódus vége, nincs blokkolás, a váltási költséget elhanyagoljuk. A $C_i$ legrosszabb futásidőt elosztjuk a $P_i$ periódussal, így megkapjuk az adott feladat processzorigényének arányát. Összegük legfeljebb 1 lehet.
 
 $$U = \sum_{i=1}^{m} \frac{C_i}{P_i} \le 1.$$
 
 | Algoritmus | Elv | Ütemezhetőségi feltétel (egy CPU, független, periodikus feladatok, határidő = periódus) |
 |---|---|---|
-| **RM** (*Rate Monotonic*, állandó arány) | **statikus** prioritás: minél rövidebb a periódus (nagyobb a gyakoriság), annál magasabb a prioritás, preemptív | **elégséges:** U ≤ m(2^{1/m} − 1). m = 3 esetén 0,780, m → ∞ esetén ln 2 ≈ 0,693. Ha U ennél nagyobb, válaszidő-elemzés dönt. |
+| **RM** (*Rate Monotonic*, periódus szerinti prioritás) | **statikus** prioritás: minél rövidebb a periódus (nagyobb a gyakoriság), annál magasabb a prioritás, preemptív | **elégséges:** U ≤ $m(2^{1/m}-1)$. m = 3 esetén 0,780, m → ∞ esetén ln 2 ≈ 0,693. Ha U ennél nagyobb, válaszidő-elemzés dönt. |
 | **EDF** (*Earliest Deadline First*) | **dinamikus:** a legközelebbi abszolút határidejű fut | **szükséges és elégséges:** U ≤ 1 |
 | **LLF** (*Least Laxity First*) | a legkisebb **lazaságú** fut: lazaság = határidő − most − hátralévő futásidő | szintén optimális egy CPU-n, de sok váltást okoz, ha a lazaságok közel vannak egymáshoz |
 
@@ -342,19 +343,21 @@ $$U = \sum_{i=1}^{m} \frac{C_i}{P_i} \le 1.$$
   - R₂ = 30 + 50 = 80 ≤ 200,
   - R₃ = 100 + 4 · 50 + 2 · 30 = 360 ≤ 500.
 
+**Honnan jön a 4 és a 2?** A harmadik feladat saját 100 ms-ából indulunk ki. Minden lépésben az eddigi időablakot elosztjuk a két gyakoribb feladat periódusával, és mindkét hányadost felfelé kerekítjük. Ennyi futásuk eshet az ablakba. Az új becslés $100+50\lceil R/100\rceil+30\lceil R/200\rceil$. Az eredmények 100 → 180 → 230 → 310 → 360 → 360 ms. Amikor már nem nő az érték, megvan a legrosszabb válaszidő. Ez itt a befejezésig tart, az 5. rész interaktív válaszideje viszont az első indulásig.
+
 **Lazaság példa:** egy feladatnak 200 ms futás kell, és 250 ms-on belül el kell készülnie. A lazasága 50 ms: ennyit „késhet” az indulással.
 
 ### 4.8 Többprocesszoros és szálütemezés
 
 - **Közös kész sor:** egyszerű és automatikusan kiegyensúlyozott, de a sor zárolása szűk keresztmetszet, és a szál magról magra vándorol.
 - **CPU-nkénti sorok:**
-  - a mai rendszerek ezt használják,
+  - gyakori megoldás többmagos gépeken,
   - **affinitás:** a szál ott fusson, ahol a cache-ben az adatai vannak,
   - kell hozzá **terheléskiegyenlítés** (*push*/*pull migration*).
 - **Csoportos ütemezés** (*gang scheduling*): az egymással sokat kommunikáló szálak egyszerre, különböző magokon fussanak.
 - **Szálak ütemezése:**
   - **kernelszálaknál** a kernel közvetlenül a szálakat ütemezi,
-  - **felhasználói szálaknál** a kernel a processzust választja ki, és a processzuson belül a szálkönyvtár dönt.
+  - **felhasználói szálaknál** a futtatókörnyezet a rendelkezésére álló kernelszálakra osztja ki a munkát. Sok az egyhez leképezésnél egyetlen kernelszálon váltogatja a felhasználói szálakat.
 - **Heterogén rendszerekben** (például nagy és kis teljesítményű magok) a feladatot a megfelelő magtípusra is el kell helyezni.
 
 ## 5. Számpéldák
@@ -406,12 +409,17 @@ gantt
     P4 :t10, 05, 10
     P1 :t11, 10, 17
     P3 :t12, 17, 26
-    section Prioritás
+    section Prioritás (preemptív)
     P1 :t13, 00, 02
     P3 :t14, 02, 11
     P1 :t15, 11, 17
     P2 :t16, 17, 21
     P4 :t17, 21, 26
+    section Prioritás (nem preemptív)
+    P1 :t26, 00, 08
+    P3 :t27, 08, 17
+    P2 :t28, 17, 21
+    P4 :t29, 21, 26
     section RR q=4
     P1 :t18, 00, 04
     P2 :t19, 04, 08
@@ -427,16 +435,16 @@ gantt
 |---|---|---:|---:|---:|
 | FCFS | P1 0–8, P2 8–12, P3 12–21, P4 21–26 | 8,75 | 15,25 | 8,75 |
 | SJF (nem preemptív) | P1 0–8, P2 8–12, P4 12–17, P3 17–26 | 7,75 | 14,25 | 7,75 |
-| **SRTF** | P1 0–1, P2 1–5, P4 5–10, P1 10–17, P3 17–26 | **6,5** | **13** | 4,25 |
+| **SRTF** | P1 0–1, P2 1–5, P4 5–10, P1 10–17, P3 17–26 | **6,5** | **13** | **4,25** |
 | Prioritásos, nem preemptív | P1 0–8, P3 8–17, P2 17–21, P4 21–26 | 10 | 16,5 | 10 |
 | Prioritásos, preemptív | P1 0–2, P3 2–11, P1 11–17, P2 17–21, P4 21–26 | 10,75 | 17,25 | 8,5 |
-| RR, q = 4 | P1 0–4, P2 4–8, P3 8–12, P4 12–16, P1 16–20, P3 20–24, P4 24–25, P3 25–26 | 11,75 | 18,25 | **4,5** |
+| RR, q = 4 | P1 0–4, P2 4–8, P3 8–12, P4 12–16, P1 16–20, P3 20–24, P4 24–25, P3 25–26 | 11,75 | 18,25 | 4,5 |
 
 **Tanulság:**
 
 - Az **SRTF** adja a legkisebb átlagos várakozást. Ez ebben a modellben bizonyíthatóan a minimum, de csak a futásidők ismeretében érhető el.
-- A **prioritásos** ütemezés a fontosságot követi, nem a hatékonyságot. Itt a legrosszabb átlagot adja, és P4 végig vár.
-- Az **RR** átlagos várakozása a legrosszabb, mert mindenkit „széthúz”, cserébe **mindenki hamar sorra kerül**. Itt 4,5, kvantum = 2-vel 2,0 az átlagos válaszidő. Interaktív rendszerben ez számít.
+- A **prioritásos** változatokban P4 csak a 21. időpontban indul. A 3. időpontban érkezett, így 18 egységet várt. A preemptív változatban a kiemelt P3 az érkezésekor azonnal futhat.
+- A táblázatban **SRTF** mellett legkisebb az átlagos első válaszidő is. Az első indulások P1–P4 sorrendben 0, 1, 17 és 5. Az érkezéseket levonva az átlag (0 + 0 + 15 + 2) / 4 = **4,25**. Az **RR** 4-es kvantummal 4,5-es átlagot ad, viszont legfeljebb 9-et várnak az első indulásig. Ha a kvantum 2, az első indulások 0, 2, 4 és 8, az átlagos válaszidő 2. A váltások idejét itt elhanyagoltuk.
 - RR-ben az az egyezmény, hogy az újonnan érkezők a kvantumát lejárató processzus **elé** kerülnek a sorban.
 
 ## 6. Összehasonlítás
@@ -448,16 +456,16 @@ gantt
 | SRTF | igen | **igen** | **igen** | minimális átlagos várakozás | becslés, sok váltás, éheztetés | kötegelt |
 | RR | igen | nem | nem | jó válaszidő, pártatlan | a kvantum hangolása, nagy átlagos átfutás | interaktív, időosztás |
 | Prioritásos | mindkettő | nem | **igen** (öregítés kell) | a fontos feladat előre kerül | éheztetés, prioritásinverzió | általános, valós idejű |
-| MLFQ | igen | nem (viselkedésből tanul) | csak boost nélkül | interaktív gyors, CPU-igényes is halad | sok paraméter, kijátszható | általános célú OS |
-| Garantált / sorsjáték / CFS | igen | nem | nem | arányos, méltányos részesedés | rövid távon ingadozhat (sorsjáték) | általános célú OS, szerverek |
-| RM | igen | periódus és futásidő | — | egyszerű, statikus prioritás | kihasználtsági korlát kb. 69–78% | szigorú valós idejű |
-| EDF / LLF | igen | határidők és futásidők | — | 100%-os kihasználtságig ütemez | túlterhelésnél kiszámíthatatlan dominóhatás | valós idejű |
+| MLFQ | igen | nem (viselkedésből tanul) | tartós háttérbe szorulás ellen időszakos prioritásemelés | interaktív gyors, CPU-igényes is halad | sok paraméter, kijátszható | általános célú OS |
+| Garantált / sorsjáték / klasszikus CFS | jellemzően igen | nem | sorsjátékban nincs véges várakozási garancia | arányos részesedés | rövid távon ingadozhat | általános célú |
+| RM | igen | prioritáshoz periódus, vizsgálathoz futásidő is | — | rögzített prioritás | az egyszerű korlát csak elégséges feltétel | periodikus feladatok |
+| EDF / LLF | igen | EDF-hez határidő, LLF-hez hátralévő idő is | — | a 4.7. rész feltételeivel akár 100% kihasználtság | túlterheléskor lehet határidő-túllépés | valós idejű rendszerek |
 
 ## 7. Gyakori tévedések
 
 Ezek az örökölt jegyzetekben is előfordulnak.
 
-- **„A nem preemptív ütemezés csak úgy valósítható meg, ha az időintervallum végén az időzítő megszakítást generál.”** Fordítva: az **időzítő-megszakítás a preemptív** ütemezés feltétele. A nem preemptív ütemező csak akkor kap vezérlést, ha a processzus magától blokkolódik, kilép vagy lemond a CPU-ról.
+- **„Minden megszakítás preempció.”** Az időzítő vagy az eszköz megszakítása után az eredeti feladat is folytatódhat. Preempciókor a még futásra kész feladat helyett másik kapja a CPU-t.
 - **„Az SJF bizonyíthatóan optimális.”** Csak akkor, ha **minden munka egyszerre áll rendelkezésre**, és a futásidők ismertek. Később érkező rövid munkáknál az SRTF jobb (lásd 5.2: 7,75 és 6,5).
 - **„SRTF: megvizsgálja, hogy a hátralévő idő kisebb-e, mint az új folyamat CPU-igénye.”** A helyes összevetés: az **új** processzus teljes igénye kisebb-e, mint a **futó** processzus **hátralévő** ideje. Ha igen, átveszi a CPU-t.
 - **„RR: ha a CPU-löket kisebb az időszeletnél, akkor a futó folyamat időszelete újraindul.”** Ha a processzus a szelet vége előtt blokkolódik vagy kilép, **lemond a CPU-ról**, és a **következő** processzus kap egy teljes, új szeletet.
@@ -489,10 +497,9 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – 2022-es kidolgozás (helyi forrás) · Kapott PDF (helyi forrás)
-- Operációs rendszerek előadás, 2. Processzusok és 4. Ütemezés (PTE MIK, 2016/17 tavasz): állapotmodellek, PCB, `fork`/`exec`, ütemezési szintek, algoritmusok, valós idejű példa, többprocesszoros ütemezés (helyi forrás)
-- Arpaci-Dusseau és Arpaci-Dusseau, Operating Systems: Three Easy Pieces – [CPU-ütemezés](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf), [MLFQ](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf), [Sorsjáték-ütemezés](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-lottery.pdf)
-- A. S. Tanenbaum, H. Bos: *Modern operációs rendszerek*, 2. fejezet (Processzusok és szálak, ütemezés)
-- A. Silberschatz, P. B. Galvin, G. Gagne: *Operating System Concepts*, Processes, Threads és CPU Scheduling fejezet (az 5.2 példa terhelése)
-- W. Stallings: *Operating Systems: Internals and Design Principles*, Process Description and Control fejezet (hétállapotú modell)
-- C. L. Liu, J. W. Layland: *Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment*, Journal of the ACM, 1973 (RM-korlát, EDF)
+- [Hivatalos tételsor](../../README.md#netcomp) – `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-8. Összevetéshez `8_NETCOMP-2022-8.pdf`, 1–6. o., valamint `8_2022.docx`.
+- `OS_2016_17_tavasz_EA02_proc.pdf` – 75–79., 96–107. o. (multiprogramozás, állapotok, PCB).
+- `OS_2016_17_tavasz_EA03_szalak_IPC.pdf` – 16–19., 26–31. o. (szálak, megosztás és blokkolás).
+- `OS_2016_17_tavasz_EA04_utemezes.pdf` – 6–17., 22–35., 39–47. o. A periódusok és futásidők a 43. oldali példából származnak.
+- [Linux EEVDF](https://docs.kernel.org/scheduler/sched-eevdf.html), [OSTEP – ütemezés](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf), [OSTEP – MLFQ](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf), [Linux fork](https://man7.org/linux/man-pages/man2/fork.2.html), [Windows-prioritások](https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities).
+- [Buttazzo – RM és EDF összehasonlítása, a legrosszabb válaszidő iterációja](https://www.iris.santannapisa.it/retrieve/dd9e0b31-be44-709e-e053-3705fe0a83fd/rtsj05-rmedf.pdf#page=9).
