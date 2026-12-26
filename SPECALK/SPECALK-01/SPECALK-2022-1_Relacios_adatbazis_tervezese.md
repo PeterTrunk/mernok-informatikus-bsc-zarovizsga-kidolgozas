@@ -14,7 +14,7 @@
 4. funkcionális függőség, kulcsok, Armstrong-axiómák, lezárt;
 5. normálformák és a normalizálás lépései a rendelés példáján, egy 3NF-ben lévő, de BCNF-et sértő ellenpéldával;
 6. PRIMARY KEY, FOREIGN KEY, UNIQUE, INDEX, ugyanerre a példára Oracle DDL-lel;
-7. a B-fa felépítése, beszúrás lépésenként, a B+ fa és az Oracle B*-fa indexe; mikor segít az index, és mikor nem.
+7. a B-fa felépítése, beszúrás lépésenként, a B+ fa, a B\*-fa és az Oracle indexe. Mikor segít az index?
 
 A tétel négy kérdésköre a relációs modell és az egyed–kapcsolat modell leképezése, a függőségek és a normalizálás, az SQL-kulcsok és az index, végül az indexkezelés és a B-fa. A példában egy webáruház rendeléseit tervezzük meg. Ugyanazon a példán látszik, melyik döntés biztosítja az adatok helyességét, és melyik teszi gyorsabbá a keresést.
 
@@ -82,7 +82,7 @@ A webáruház ER-modellje, rögtön a leképezés eredményével (táblák, kulc
 
 ```mermaid
 erDiagram
-    VEVO ||--o{ RENDELES : "lead"
+    VEVO ||..o{ RENDELES : "lead"
     RENDELES ||--|{ RENDELT_TETEL : "tartalmaz"
     TERMEK ||--o{ RENDELT_TETEL : "szerepel"
     VEVO ||--o{ VEVO_TELEFON : "elerheto"
@@ -115,7 +115,7 @@ erDiagram
     }
 ```
 
-*Az ábrán minden szabály megjelenik:*
+A szaggatott vonal jelzi, hogy a vevő kulcsa nem része a rendelés azonosítójának. A folytonos kapcsolatoknál a szülő kulcsa az azonosító része. **Egy végleges rendeléshez legalább egy tétel kell.** A későbbi idegen kulcs csak azt garantálja, hogy minden tételhez van rendelés. A másik irányt külön kell ellenőrizni, például véglegesítéskor és az utolsó tétel törlésekor.
 
 - *a Vevő–Rendelés 1:N kapcsolat idegen kulcsként a „sok” oldalra került,*
 - *a Rendelés–Termék N:M kapcsolatból kapcsolótábla lett (RENDELT_TETEL) a kapcsolat saját adataival,*
@@ -145,9 +145,9 @@ Ugyanez a **rekurzív N:M** kapcsolatra: például „alkatrész része alkatré
 
 | Részvétel | Javasolt leképezés |
 |---|---|
-| mindkét oldal kötelező (totális–totális) | Egyetlen táblába is összevonható, vagy az egyik oldalra NOT NULL UNIQUE idegen kulcs kerül. |
+| mindkét oldal kötelező (totális–totális) | Összevonhatók. Külön tábláknál egy NOT NULL UNIQUE idegen kulccsal minden hivatkozó sornak pontosan egy párja van, de a hivatkozott sor még maradhat pár nélkül. Erre további ellenőrzés kell. |
 | az egyik oldal kötelező | Az idegen kulcs a **kötelező** oldalra kerül, NOT NULL UNIQUE megszorítással. |
-| mindkét oldal opcionális | Bármelyik oldalra kerülhet NULL-ozható UNIQUE idegen kulcs, vagy külön kapcsolótábla, ha sok lenne a NULL. |
+| mindkét oldal opcionális | NULL-t megengedő UNIQUE idegen kulcs, ha az adott rendszer több NULL-t megenged. Külön kapcsolótáblánál mindkét idegen kulcs kötelező és külön-külön egyedi. A pár egyedisége önmagában még N:M-et engedne. |
 
 ## 2. Funkcionális függőség, kulcsok és Armstrong-axiómák
 
@@ -157,8 +157,8 @@ Ugyanez a **rekurzív N:M** kapcsolatra: például „alkatrész része alkatré
 
 - **Triviális:** Y ⊆ X, mindig teljesül. Például (rendelésID, termékID) → rendelésID.
 - **Teljes:** X → Y, és X egyetlen valódi részhalmazától sem függ Y.
-- **Részleges:** Y már X egy valódi részétől is függ. A 2NF ezt tiltja.
-- **Tranzitív:** X → Y és Y → Z, miközben Y nem határozza meg X-et. Ekkor Z tranzitívan függ X-től. A 3NF ezt tiltja.
+- **Részleges:** Y már X egy valódi részétől is függ. A 2NF ezt a kulcsjelöltek és a nem prím attribútumok között tiltja.
+- **Tranzitív:** X → Y és Y → Z, miközben Y nem határozza meg X-et. Ekkor Z tranzitívan függ X-től. Ha X kulcsjelölt, Y nem szuperkulcs és Z egy Y-on kívüli nem prím attribútum, akkor Y → Z sérti a 3NF-et.
 
 **Szuperkulcs** az az attribútumhalmaz, amely a sor minden attribútumát meghatározza. **Kulcsjelölt** a tartalmazásra nézve minimális szuperkulcs. Bármelyik attribútumát elhagyva megszűnik a garantált azonosítás. Egy táblának több kulcsjelöltje is lehet. Közülük egyet választunk elsődleges kulcsnak. **Prímattribútum** bármely kulcsjelölt valamelyik tagja.
 
@@ -170,7 +170,7 @@ Ugyanez a **rekurzív N:M** kapcsolatra: például „alkatrész része alkatré
 - a **helyettesítő kulcs** (*surrogate key*) jelentés nélküli, generált azonosító (szekvencia, IDENTITY),
 - a **természetes kulcs** a szakterületből jön, például cikkszám vagy adóazonosító.
 
-Az idegen kulcs és az indexkulcs **nem** azonosít sort, tehát nem „rekordkulcs”.
+Az idegen kulcs hivatkozik, az indexkulcs a keresést segíti. Egyik szerep sem követel önmagában egyediséget. Például egy 1:1 kapcsolatban ugyanaz az oszlop elsődleges és idegen kulcs is lehet.
 
 | Armstrong-axióma | Szabály | Mire használjuk? |
 |---|---|---|
@@ -197,12 +197,12 @@ Az axiómák helyesek és teljesek a funkcionális függőségekre. Levezethető
 
 - **{R, T} tehát szuperkulcs.**
 - **Minimális is:** {R}⁺ = {R, V, VN} és {T}⁺ = {T, TN}, egyik sem a teljes séma.
-- **{R, T} az egyetlen kulcsjelölt.** A 7 attribútum 32 szuperkulcsa mind tartalmazza. Pythonnal ellenőriztem.
+- **{R, T} az egyetlen kulcsjelölt.** R és T egyik függőség jobb oldalán sem szerepel, ezért mindkettőt eleve fel kell venni. A maradék öt attribútumot egymástól függetlenül hozzáadhatjuk vagy elhagyhatjuk. Így 2⁵ = 32 szuperkulcs van, és csak a legszűkebb minimális.
 
 **Két további fogalom:**
 
 - **A függőséghalmaz lezártja** (F⁺): az F-ből az axiómákkal levezethető összes függőség. Két függőséghalmaz akkor **ekvivalens**, ha a lezártjuk azonos.
-- **Minimális (irreducibilis) fedés:** F-fel ekvivalens, legtömörebb halmaz. A jobb oldalak egyeleműek, a bal oldalak nem szűkíthetők, és egyik függőség sem hagyható el. A 3NF-be bontó szintézis algoritmus ebből indul.
+- **Minimális (irreducibilis) fedés:** F-fel ekvivalens, tovább már nem egyszerűsíthető halmaz. Több ilyen is lehet, a függőségek száma sem feltétlenül a lehető legkisebb. A jobb oldalak egyeleműek, a bal oldalak nem szűkíthetők, és egyik függőség sem hagyható el. A 3NF-be bontó szintézis algoritmus ebből indul.
 
 ## 3. Normalizálás egy rendelés példáján
 
@@ -242,10 +242,10 @@ A kulcsjelöltek ekkor (hallgató, tárgy) és (hallgató, oktató). Pythonnal e
 
 | Normálforma | Követelmény | Mit szüntet meg? |
 |---|---|---|
-| 1NF | atomi mezők, nincs ismétlődő csoport, van kulcs | többértékű mezők |
-| 2NF | 1NF + nincs részleges függés a kulcs valódi részétől | redundancia az összetett kulcs része miatt |
-| 3NF | 2NF + nem kulcs attribútum nem függ tranzitívan a kulcstól (minden X → A-ra X szuperkulcs vagy A prím) | tranzitív függésből eredő redundancia |
-| BCNF | minden nem triviális X → A-ra X szuperkulcs | a kulcs részébe mutató függések |
+| 1NF | minden mezőben egyetlen, a választott tartomány szerint atomi érték | ismétlődő csoportok |
+| 2NF | 1NF + minden nem prím attribútum minden kulcsjelölttől teljesen függ | redundancia az összetett kulcs része miatt |
+| 3NF | minden nem triviális X → A esetén X szuperkulcs vagy A prím (szerepel valamelyik kulcsjelöltben) | nem szuperkulcstól függő nem prím attribútumok okozta redundancia |
+| BCNF | minden nem triviális X → A-ra X szuperkulcs | a 3NF-ben még megengedett, nem szuperkulcsból prím attribútumba mutató nem triviális függések |
 | 4NF | BCNF + minden nem triviális többértékű függés (X ↠ Y) bal oldala szuperkulcs | független többértékű tények keresztszorzata |
 | 5NF | minden nem triviális összekapcsolási függés kulcsjelöltekből következik | csak több táblára bontva megszüntethető redundancia |
 
@@ -257,7 +257,7 @@ A **denormalizálás** tudatos, ellenőrzött visszalépés a teljesítményért
 
 | Fogalom | Jelentés | Példa |
 |---|---|---|
-| PRIMARY KEY | A választott elsődleges azonosító egyedi és minden összetevője kötelező. Táblánként egy ilyen megszorítás van, több oszlopot is tartalmazhat. | RendeltTétel elsődleges kulcsa (rendelésID, termékID). |
+| PRIMARY KEY | A választott elsődleges azonosító egyedi és minden összetevője kötelező. Táblánként legfeljebb egy ilyen megszorítás van, több oszlopot is tartalmazhat. | RendeltTétel elsődleges kulcsa (rendelésID, termékID). |
 | FOREIGN KEY | A megadott hivatkozásnak a céloldalon létező, hivatkozható egyedi kulcsértékhez kell tartoznia. Kötelező kapcsolatnál NOT NULL is kell. | RendeltTétel.termékID a Termék.termékID-re hivatkozik. |
 | UNIQUE | Egy oszlop vagy oszlopkombináció egyediségét írja elő. Több ilyen megszorítás is lehet. A NULL kezelése rendszerfüggő. | Kötelező, egyedi cikkszámhoz UNIQUE és NOT NULL együtt ad alternatív azonosítót. |
 | INDEX | Segéd-adatszerkezet adott oszlopok vagy kifejezések szerinti gyors kereséshez. A közönséges indexben ismétlődhetnek a kulcsértékek. | A vevőID-re létrehozott index segíthet egy adott vevő rendeléseinek listázásakor. |
@@ -266,8 +266,8 @@ Az **indexkulcs** az indexbe rendezett vagy más módon leképezett érték. Tö
 
 **A megszorítások és az index különbsége:**
 
-- A **megszorítás** (*constraint*) **logikai szabály**: megmondja, milyen adat megengedett. Megsértésekor az utasítás hibával leáll.
-- Az **index** **fizikai** objektum: csak gyorsít, a megengedett adatokon nem változtat. Kivétel az egyedi index, amely mellékesen egyediséget is kikényszerít.
+- A **megszorítás** (*constraint*) **logikai szabály**: megmondja, milyen adat megengedett. Az ellenőrzés rendszerint az utasítás végéig megtörténik. Halasztott ellenőrzésnél a COMMIT is meghiúsulhat.
+- Az **index** fizikai hozzáférési út. A hagyományos index az olvasást gyorsíthatja, cserébe helyet foglal és karbantartást igényel. Egyedi indexszel egyediség is kikényszeríthető.
 - A többi megszorítás: **NOT NULL** (kötelező kitöltés), **CHECK** (soron belüli logikai feltétel, például darab > 0).
 
 **A példa Oracle-szintaxissal** (a DB2 előadás „out-of-line”, külön ALTER TABLE-ös stílusában):
@@ -314,29 +314,29 @@ CREATE INDEX tetel_termek_ix        ON rendelt_tetel (termek_id);
 
 **Oracle-sajátosságok** (DB2, 4. előadás):
 
-- A PRIMARY KEY és a UNIQUE megszorításhoz az Oracle **automatikusan egyedi indexet** hoz létre a megszorítás nevén, ha még nincs használható index. A megszorítás eldobásakor az indexet csak akkor törli, ha ő hozta létre.
-- A FOREIGN KEY-hez **nem** hoz létre indexet. Érdemes kézzel indexelni, mert gyorsítja az összekapcsolást. Ráadásul index nélkül a szülősor törlése vagy kulcsmódosítása a gyerektábla teljes bejárásával és szélesebb zárolással jár.
+- Az Oracle a PRIMARY KEY és a UNIQUE érvényesítéséhez használhat megfelelő meglévő, akár nem egyedi indexet is. Ennek hiányában azonnali, nem halasztható megszorításhoz jellemzően egyedi indexet készít. Halasztható megszorításnál a köztes ismétlődések miatt nem egyedi indexre van szükség.
+- A FOREIGN KEY-hez **nem** hoz létre indexet. Érdemes kézzel indexelni, mert gyorsíthatja az összekapcsolást. Ráadásul index nélkül a szülősor törlése vagy kulcsmódosítása a gyerektábla teljes bejárásával és szélesebb zárolással járhat.
 - **ON DELETE CASCADE:** a szülő törlése a gyerekeket is törli. A másik lehetőség az **ON DELETE SET NULL**. Ha egyiket sem adjuk meg, a törlés hibát ad, amíg van hivatkozó sor.
-- A UNIQUE megszorítás Oracle-ben **több csupa-NULL sort megenged**, mert a NULL nem egyenlő semmivel. Ezért kell alternatív kulcsnál a NOT NULL is.
+- Oracle-ben a `UNIQUE(a, b)` mellett több `(NULL, NULL)` sor lehet. Két `(1, NULL)` viszont ütközik, mert a nem NULL részek megegyeznek. Alternatív kulcsnál minden összetevőre kell a NOT NULL.
 
 ## 5. Indexkezelés és a B-fa
 
 A **B-fa** rendezett, kiegyensúlyozott, többágú keresőfa. Egy csomópontban több rendezett kulcs fér el. Egy belső csomópont k kulcsa k+1 gyermektartományt választ el. Minden levél azonos mélységben van. A csomópontokat tipikusan tárolási lapokhoz méretezik. A nagy elágazás miatt sok rekord között is kevés szintet kell bejárni.
 
-**Formálisan** (Bayer–McCreight, 1972), egy *d* rendű B-fában:
+**Az itt használt jelölésben** d ≥ 1 a gyökéren kívüli csomópontok minimális kulcsszáma. A „rend” szó más könyvekben a maximális gyerekszámot is jelölheti.
 
 - minden csomópontban legfeljebb 2d kulcs van,
 - a gyökér kivételével minden csomópontban legalább *d* kulcs van (legalább félig telített),
 - egy *k* kulcsú belső csomópontnak k + 1 gyereke van,
-- az *i*-edik gyerek részfájában minden kulcs az (i−1)-edik és az *i*-edik kulcs közé esik,
+- különböző kulcsoknál az első részfában az első kulcsnál kisebbek, az utolsóban az utolsónál nagyobbak vannak, a többi részfát két szomszédos kulcs határolja,
 - **minden levél azonos mélységben** van.
 
-A magasság ezért log-arányos: *n* kulcsnál O(log_d n). A keresés, a beszúrás és a törlés is csak **egy gyökér–levél utat** érint.
+A belső gyökérnek legalább két, a többi belső csomópontnak legalább d + 1 gyereke van. Rögzített d mellett a magasság O(log n). Kereséskor szintenként egy csomópontot vizsgálunk. Módosításkor a szülő és a szomszédos testvér is szerepet kaphat, de szintenként csak állandó számú csomópontot érintünk.
 
 | Művelet | Mi történik? |
 |---|---|
 | Keresés | A gyökértől indulunk. Ha a gyökérben 30 és 70 választja el a tartományokat, az 52-es kulccsal a középső gyermekbe lépünk. A további csomópontokon ugyanezt ismételjük. |
-| Beszúrás | Megkeressük az érték helyét. Ha a csomópont megtelik, szétválasztjuk, és egy elválasztó kulcs kerül a szülőbe. A szétválás a gyökérig terjedhet, ekkor a fa magassága eggyel nő. |
+| Beszúrás | Megkeressük az érték helyét. Ha a beszúrással túllépnénk a csomópont kapacitását, szétválasztjuk, és egy elválasztó kulcs kerül a szülőbe. A szétválás a gyökérig terjedhet, ekkor a fa magassága eggyel nő. |
 | Törlés | Ha egy csomópont a minimális telítettség alá kerülne, testvércsomópontból átrendezéssel kaphat kulcsot, vagy két csomópont összevonható. A levelek azonos mélysége megmarad. |
 
 ### 5.1 Beszúrás lépésenként
@@ -369,15 +369,15 @@ flowchart TB
     class L1,L2,L3,L4,L5 leaf
 ```
 
-**Keresés:** az 54 keresése a gyökérnél 23 < 54, ezért jobbra. A 67-es csomópontnál 54 < 67, ezért balra. Az [50 | 54] levélben megvan. Ez **3 csomópont-olvasás** 11 kulcs között. Egy valódi indexben egy csomópont egy 8 KB-os blokk, és több száz kulcsot tartalmaz.
+**Keresés:** az 54 keresése a gyökérnél 23 < 54, ezért jobbra. A 67-es csomópontnál 54 < 67, ezért balra. Az [50 | 54] levélben megvan. Ez **3 csomópont-olvasás** 11 kulcs között. A tényleges indexblokk mérete és a kulcsok hossza határozza meg, hány bejegyzés fér el.
 
-**Miért kevés a szint?** Ha egy blokkba ~200 bejegyzés fér, **3 szint** elég **1 millió** kulcshoz, **4 szint** 100 millióhoz (log₂₀₀ n felfelé kerekítve). Egy kulcs megtalálása így 3–4 blokkolvasás, és a gyökér és az ágak általában már a memóriában (buffer cache) vannak.
+**Miért kevés a szint?** Ha egy B+ fa belső blokkjából 200 gyermek érhető el, és egy levélben 200 bejegyzés fér el, akkor három teljes szint kapacitása 200³ = 8 millió, négyé 200⁴ = 1,6 milliárd bejegyzés. A tényleges telítettség ennél kisebb lehet. A bejárt blokkok egy része már a memóriában lehet, így a szintek száma nem adja meg a fizikai lemezolvasások számát.
 
 ### 5.2 B-fa, B+ fa, B*-fa és az Oracle-index
 
 A klasszikus **B-fában** belső csomópont kulcsához is tartozhat rekordhivatkozás, így a keresés ott is véget érhet. A **B+ fában** a belső szintek útjelzőként működnek, az adatbejegyzések a levelekben vannak. Az egymáshoz kapcsolt leveleken a kezdőkulcs megkeresése után sorban folytatható egy tartomány bejárása. Ezért hasznos például egy adott időszak rendeléseinek kereséséhez.
 
-A **B\*-fa** szigorúan véve olyan B-fa-változat, amelyben a csomópontok legalább **kétharmadig** telítettek. A hasítás előbb a testvérrel való kiegyenlítéssel próbálkozik, és két teli csomópont három kétharmados csomóponttá válik. Az Oracle a saját indexét **„B\*-tree”**-nek nevezi, de szerkezetében ez **B+ fa**.
+A **B\*-fa** túlcsorduláskor először a testvérrel próbálja újraosztani a kulcsokat. Ha az is tele van, két csomópontból hármat képez. Ezzel a gyökér körüli kivételektől és a kerekítéstől eltekintve legalább körülbelül kétharmados telítettséget biztosít. A B+ jelölés az adatok elhelyezésére, a B\* az újraelosztás szabályára utal.
 
 ```mermaid
 flowchart TB
@@ -393,15 +393,15 @@ flowchart TB
 
 *A „◀ lánc ▶” jelölés: a levélblokkok kétirányú láncolt listát alkotnak, ezen halad a tartománykeresés.*
 
-**Az Oracle B\*-fa indexe:**
+**Az Oracle hagyományos B-tree indexe halomtáblán** a levelek szerepe alapján a B+ fához hasonlít.
 
 - **Gyökér- és ágblokkok** (*root*, *branch*) a kulcstartományokkal.
-- **Levélblokkok:** minden indexelt értékhez a **kulcsot és a ROWID-t** tárolják. A ROWID a sor fizikai címe: objektum, fájl, blokk, soron belüli sorszám.
+- **Levélblokkok:** minden indexelt értékhez a **kulcsot és a ROWID-t** tárolják. A ROWID a sor fizikai címe: objektum, fájl, blokk, blokkon belüli sorhely.
 - A **levelek kétirányú láncolt listát** alkotnak, így a tartománykeresés a leveleken végighaladva folytatható.
 - **Index alapú keresés:**
   1. a gyökértől a levélig olvas,
   2. kiolvassa a ROWID-t,
-  3. a ROWID alapján **egyetlen blokkolvasással** eléri a táblasort.
+  3. ha további oszlopok kellenek, a ROWID alapján közvetlenül megkeresi a táblablokkot. Gyorsítótárból ez lemezolvasás nélkül is sikerülhet. Láncolt sornál több blokk is kellhet.
 - **IOT** (*index-organized table*): maga a tábla tárolódik az elsődleges kulcs B-fájában. Ilyenkor nincs külön ROWID-ugrás.
 
 **Egyéb indextípusok (Oracle):**
@@ -423,27 +423,27 @@ flowchart TB
 
 **Mikor érdemes indexet létrehozni?** Ha gyakran kérjük le egy vevő rendeléseit időrendben, a (vevőID, dátum) összetett index megfelelő lehet. Először a vevő szerinti tartományt találjuk meg, azon belül már dátum szerinti a sorrend. A kizárólag dátum szerinti kereséshez más oszlopsorrend lehet célszerű. A lekérdezéstervező a szelektivitás és a költség alapján akár teljes táblabejárást is választhat. Minden index tárhelyet igényel, és a beszúrás, törlés vagy indexelt érték módosítása közben az adatbázis-kezelőnek fenn kell tartania. A hasznát a releváns lekérdezések végrehajtási tervével és mérésével ellenőrizzük.
 
-**Mikor nem segít az index?**
+**Mikor maradhat el a várt gyorsulás?**
 
-- **A lekérdezés nem a vezető oszlopra szűr.** A (vevőID, dátum) index egy csak dátumra szűrő lekérdezésnél legfeljebb kerülőúton (*skip scan*) használható.
-- **Függvény vagy konverzió van az oszlopon.** A `WHERE UPPER(nev) = 'KISS'` mellett egy sima `nev` index nem használható, függvényalapú index kell.
+- **A lekérdezés nem a vezető oszlopra szűr.** A (vevőID, dátum) index egy csak dátumra szűrő lekérdezésnél nem ad egyetlen szűk kulcstartományt. Az optimalizáló választhat például *skip scan* műveletet vagy teljes bejárást.
+- **Függvény vagy konverzió van az oszlopon.** A `WHERE UPPER(nev) = 'KISS'` mellett egy sima `nev` index általában nem ad közvetlen kulcskeresést. Erre az `UPPER(nev)` kifejezésen létrehozott index lehet alkalmas.
 - **A LIKE minta jokerrel kezdődik**, például `'%alma'`.
-- **Kicsi a szelektivitás.** Ha a sorok nagy részét úgyis vissza kell adni, a teljes bejárás olcsóbb.
-- **A keresett érték NULL.** Egy egyoszlopos B-fa index a csupa-NULL kulcsokat nem tárolja, ezért az `IS NULL` feltételt nem gyorsítja.
-- **Írásigényes táblánál** minden index lassítja az INSERT, UPDATE és DELETE műveletet.
+- **Kicsi a szelektivitás.** Ha a sorok nagy részét úgyis vissza kell adni, a teljes bejárás olcsóbb lehet.
+- **A keresett érték NULL.** Oracle-ben egy hagyományos egyoszlopos B-fa index a csupa-NULL kulcsokat nem tárolja, ezért az `IS NULL` feltételt nem gyorsítja.
+- **Írásigényes táblánál** egy új index többletköltsége különösen beszúrásnál, törlésnél és az indexelt értékek módosításánál jelentkezik.
 
-**Az összetett index oszlopsorrendje:** elöl azok az oszlopok legyenek, amelyekre **egyenlőséggel** és **gyakran** szűrünk, utánuk a tartományra szűrt vagy rendezett oszlopok. Az előadás „nagyobb kardinalitású oszlop előre” ökölszabálya csak akkor helyes, ha mindkét oszlopra egyenlőséggel szűrünk. A lekérdezések mintája fontosabb.
+**Oszlopsorrend.** A `WHERE vevo_id = 7 AND datum >= DATE '2026-01-01'` feltételhez a `(vevo_id, datum)` indexben a 7-es vevő keresett időszaka egybefüggő tartomány. Fordított sorrendben az időszakon belül más vevők sorai is közéjük esnek. Ha gyakran csak dátumra keresünk, az már más igény. Az oszlopok különböző értékeinek száma önmagában nem dönt. Garantált eredménysorrendhez `ORDER BY` kell.
 
 ## 6. Gyakori tévedések
 
 Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak.
 
 - **„Az indexelés denormalizálás.”** Nem az: a **denormalizálás** a *logikai* sémába bevitt redundancia. Az index *fizikai* hozzáférési út, a séma és a lekérdezések eredménye nem változik tőle. Igaz viszont, hogy mindkettő az olvasást gyorsítja az írás rovására.
-- **„Az előadás »B\* fa« diája.”** A 11 kulcsból (17, 14, 19, …, 9) rajzolt ábra csomópontonként **egy kulcsot** és két gyereket tartalmaz, a levelei **különböző mélységben** vannak, és az 54-nek csak jobb gyereke van. Ez egy **kiegyensúlyozott bináris keresőfa** (a rendezett kulcsokból, mediánt választva), nem B-fa. A valódi B-fa ugyanerre a sorozatra az 5.1 pontban látható.
+- **A „B\* fa” feliratú dia** (4. előadás, 24. oldal) 50-es gyökerű bináris keresőfát mutat. Az 54-nek csak jobb gyereke van, a levelek különböző mélységűek. A kulcsok sorrendje jó, de a B-fa azonos levélmélységét ezen az ábrán nem lehet szemléltetni. Ugyanezeket a kulcsokat az 5.1. pontban 2–3 fába szúrjuk be.
 - **„B-fa: az adatok a fa külső csúcsaiban, a levelekben helyezkednek el.”** Ez a **B+ fára** (és az Oracle-indexre) igaz. A klasszikus B-fában a belső csomópontok kulcsaihoz is tartozik adat.
-- **„Beszúrásnál és törlésnél újra kell építeni / számolni az egész fát.”** Nem kell: csak a gyökér–levél **úton** történik hasítás vagy összevonás, O(log n) lépésben. Ez a B-fa lényege.
-- **„Rekordkulcs fajtái: … idegen kulcs, index kulcs.”** Az idegen kulcs és az indexkulcs **nem azonosít** sort, ismétlődhet. Rekordot azonosító kulcs a szuperkulcs, a kulcsjelölt és az elsődleges kulcs.
-- **„Az index automatikusan létrejön az egyedi oszlopokra.”** A **PRIMARY KEY és a UNIQUE megszorításhoz** jön létre automatikusan, de az **idegen kulcshoz nem**. Azt érdemes kézzel indexelni.
+- **„Módosításkor az egész fát újra kell építeni.”** A változás a gyökérig terjedhet, közben szintenként néhány csomópontot érint. Ez rögzített kapacitás mellett O(log n) munka.
+- **„Minden idegen kulcs azonosítja a sort.”** Egy vevőnek több rendelése is lehet. A vevő azonosítója a rendelésben ismétlődhet akkor is, ha indexet készítünk rá.
+- **„Az Oracle minden idegen kulcsot automatikusan indexel.”** Az idegen kulcs létrehozása ezt nem garantálja. A tételsorok elsődleges kulcsának indexe már a rendelésazonosítóval kezdődik, ezért a példában csak a termék szerinti kereséshez kellett új index a tételsorokra.
 - **„BCNF: minden függőség csak jelölt kulcsból indul ki.”** Pontosabban: minden **nem triviális** függőség bal oldala **szuperkulcs**. A triviális függések (például RT → R) mindig megengedettek.
 - **„4NF: minden nem triviális többértékű függőség egyben FD is, A → B és A → C.”** A helyes megfogalmazás: minden nem triviális X ↠ Y többértékű függésben **X szuperkulcs**.
 - **„A 3NF-et célszerű BCNF-fel helyettesíteni.”** Nem mindig lehet: a BCNF-be bontás elveszítheti a **függőségmegőrzést**. Lásd a hallgató–tárgy–oktató példát. A 3NF-be bontás mindig elvégezhető veszteségmentesen és függőségmegőrzően.
@@ -460,21 +460,16 @@ Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak.
 7. Számítsd ki az {R, T}⁺ lezártat a példa függőségeiből, és mutasd meg, hogy {R} és {T} külön nem kulcs!
 8. Mondj példát olyan relációra, amely 3NF-ben van, de nem BCNF-ben! Mit veszítünk a BCNF-be bontással?
 9. Építsd fel a 17, 14, 19, 23, 67, 76, 54 sorozatból a legfeljebb 2 kulcsos B-fát! Hol nő a fa magassága?
-10. Miben különbözik a B-fa, a B+ fa és az Oracle „B\*-tree” indexe? Mit tárol az Oracle-index levele?
+10. Miben különbözik a B-fa, a B+ fa és a B\*-fa? Mit tárol az Oracle-index levele?
 11. Milyen indexet hoz létre magától az Oracle, és melyiket nem? Miért érdemes az idegen kulcsot indexelni?
 12. Mondj három esetet, amikor egy létező index nem gyorsít egy lekérdezést!
 
-## Helyi források
+## Források
 
-- A követelmény és az eredeti kidolgozás. A PDF 1–4. oldalán a modell és a leképezések, 4–7. oldalán a függőségek, kulcsok és indexek szerepelnek. [Hivatalos tételsor](../../README.md#specalk) · Kapott SPECALK 1 (helyi forrás)
-- A saját Adatbázisok 1 előadásaid a logikai tervezéshez. Relációs adatmodell (helyi forrás) · Adatstruktúra helyessége (helyi forrás) · Normalizálás (helyi forrás)
-- Adatbázisok 2 – Oracle adatbázis a gyakorlatban, 1. előadás (alapfogalmak, Oracle logikai felépítése, index), 2. előadás (SQL nyelv, relációs algebra, normalizálás), 4. előadás (táblák, nézetek, indexek, megszorítások, a „B\* fa” dia) (helyi forrás)
-- Adatbázis vizsgatételkészítés diaanyagokból – Adatbázisok 2 összefoglaló (normálformák, B-fa és bitmap index, index-hozzáférési módok, IOT) (helyi forrás)
-
-## További források
-
-- E. F. Codd: *A Relational Model of Data for Large Shared Data Banks*, Communications of the ACM, 1970
-- P. P. Chen: *The Entity-Relationship Model – Toward a Unified View of Data*, ACM TODS, 1976
-- R. Bayer, E. McCreight: *Organization and Maintenance of Large Ordered Indexes*, Acta Informatica, 1972
-- R. Elmasri, S. B. Navathe: *Fundamentals of Database Systems* (ER-leképezés, funkcionális függőség, normálformák, B- és B+ fák)
-- Oracle Database Concepts – *Indexes and Index-Organized Tables*; Oracle Database SQL Language Reference – *constraint*
+- [Hivatalos tételsor](../../README.md#specalk) – `spec-alk-2022-hu-221024020330.pdf`, SPECALK-2022-1. Összevetéshez `SPECALK_1.pdf`, 1–7. o.
+- `Adatbazisok1_Ea02_LA (1).pdf` – 15–36. o. (ER-modell).
+- `Adatbazisok1_Ea03_LA.pdf` – 15–37. o. (relációs leképezés).
+- `Adatbazisok1_Ea04_LA.pdf` – 3–14. o. (függőségek és kulcsok).
+- `Adatbazisok1_Ea10_LA.pdf` – 63–73. o. (indexek és B-fák).
+- `04_oracle_adatbazis_4_ora_v2.pdf` – 21–31. o. (indexek és a 24. oldal kulcssorozata).
+- [PostgreSQL – megszorítások](https://www.postgresql.org/docs/current/ddl-constraints.html), [Összetett indexek](https://www.postgresql.org/docs/current/indexes-multicolumn.html), [Oracle – B-tree és ROWID](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/indexes-and-index-organized-tables.html), [Oracle – kulcsok és NULL](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/constraint.html).
