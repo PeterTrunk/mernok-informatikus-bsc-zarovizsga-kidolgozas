@@ -17,7 +17,7 @@ Az útválasztási tábla (**RIB**) az útvonalak kezelését szolgálja. A kiv�
 
 **További feladatok és tulajdonságok**
 
-- **Szórási tartományokat választ el:** a broadcastot nem továbbítja, minden interfésze külön hálózat (lásd a [NETCOMP-2](../NETCOMP-02/NETCOMP-2022-2_Passziv_es_aktiv_halozati_elemek.md) tételt).
+- **Szórási tartományokat választ el:** a helyi Ethernet-szórást nem viszi át másik útválasztott hálózatra. Egy otthoni eszköz több LAN-portja ugyanahhoz a beépített switchhez is tartozhat (lásd a [NETCOMP-2](../NETCOMP-02/NETCOMP-2022-2_Passziv_es_aktiv_halozati_elemek.md) tételt).
 - **Csomagszűrés (ACL), címfordítás (NAT), DHCP-szerver vagy DHCP relay, QoS, VPN-végpont.**
 - Egy otthoni router ezenfelül switch és vezeték nélküli hozzáférési pont szerepét is elláthatja.
 
@@ -57,10 +57,10 @@ flowchart LR
 | **Flash** | nem | az operációs rendszer képfájlja (IOS) |
 | **NVRAM** | nem | **startup-config** (mentett konfiguráció) |
 
-**Interfészek:** LAN (Ethernet, RJ45 vagy optikai SFP), WAN (serial, DSL, optika), valamint **konzolport** (rollover kábellel, kezdeti beállításhoz) és AUX port.
+**Interfészek.** Az Ethernet-port lehet réz- vagy optikai csatlakozású, és LAN- vagy WAN-oldalon is használható. A konzolport helyi felügyeletre szolgál. Az AUX egyes régebbi típusokon külön menedzsmentport.
 **Típusok:** szolgáltatói (ISP) gerincrouter, vállalati router, SOHO / otthoni router.
 
-**Indulás (Cisco IOS)**
+**Indulási példa klasszikus Cisco IOS-eszközön** – a betöltési sorrend az eszköztől és a beállításoktól függ. A hálózati betöltéshez előzetes konfiguráció és elérhető szerver kell.
 
 ```mermaid
 flowchart TD
@@ -98,7 +98,7 @@ Az A gép címe 192.168.1.10/24, az alapértelmezett átjárója 192.168.1.1. A 
 
 Az **alapértelmezett útvonal** IPv4-ben 0.0.0.0/0. Nulla kezdőbit egyezését követeli meg, ezért minden címre illeszkedik, és csak konkrétabb találat hiányában nyer. Beállítható statikusan, illetve dinamikusan is hirdethető. Ha semmilyen illeszkedő út nincs, a router eldobja a csomagot, és adott esetben ICMP elérhetetlenségi üzenetet küld.
 
-A **lebegő statikus útvonal** (*floating static route*) olyan statikus tartalék út, amelynek szándékosan nagy az adminisztratív távolsága. Csak akkor kerül a táblába, ha a dinamikus fő útvonal kiesik.
+A **lebegő statikus útvonal** (*floating static route*) tartalék. Ugyanahhoz a prefixhez az elsődleges útvonalénál nagyobb adminisztratív távolságot állítunk be. Például egy 110-es OSPF-út mellett a 130-as statikus út csak az elsődleges út kiesésekor nyerhet, ha a következő ugrása elérhető és nincs nála jobb jelölt.
 
 **Így néz ki egy útválasztási tábla** (Cisco, `show ip route`, rövidítve):
 
@@ -112,7 +112,7 @@ O     10.20.0.0/16 [110/20] via 192.168.1.2, 00:12:31, GigabitEthernet0/0
 R     10.20.30.0/24 [120/3] via 192.168.1.3, 00:00:17, GigabitEthernet0/0
 ```
 
-Az első betű a **forrás**: C = közvetlen, L = az interfész saját címe, S = statikus (S\* = alapértelmezett), R = RIP, O = OSPF, D = EIGRP, B = BGP. A szögletes zárójelben **[adminisztratív távolság / metrika]** áll, a „via” után a következő ugrás.
+Az első betű a **forrás**: C = közvetlen, L = az interfész saját címe, S = statikus (a csillag alapértelmezett útvonalra jelölt bejegyzést jelent), R = RIP, O = OSPF, D = EIGRP, B = BGP. A szögletes zárójelben **[adminisztratív távolság / metrika]** áll, a „via” után a következő ugrás.
 
 ## 4. Az útválasztó algoritmusok osztályozása
 
@@ -120,8 +120,8 @@ Az első betű a **forrás**: C = közvetlen, L = az interfész saját címe, S 
 
 ```mermaid
 flowchart TD
-  ALG["Útválasztó algoritmusok"] --> NA["Nem adaptív (statikus):<br/>az utakat előre, offline számolják,<br/>nem figyelik az aktuális állapotot"]
-  ALG --> AD["Adaptív (dinamikus):<br/>a topológia és a terhelés<br/>változását követik"]
+  ALG["Útválasztó algoritmusok"] --> NA["Nem adaptív:<br/>a döntéshez nem használnak<br/>friss hálózati állapotot"]
+  ALG --> AD["Adaptív:<br/>a topológia vagy a költségek<br/>változására reagálnak"]
   NA --> NA1["Statikus táblák"]
   NA --> NA2["Elárasztás"]
   NA --> NA3["Véletlen továbbítás"]
@@ -138,7 +138,7 @@ flowchart TD
 | **Statikus** | rögzített táblák, kézi beállítás | egyszerű, kiszámítható / nem követi a változást |
 | **Elárasztás** (*flooding*) | a csomagot minden kimenetre továbbküldi, a bejövő kivételével. A végtelen sokszorozódást ugrásszámlálóval vagy sorszámmal (a már látott csomagot eldobja) kell korlátozni. | mindig célba ér, és az egyik példány biztosan a legrövidebb úton megy. Robusztus, ezért katonai célra és az OSPF LSA-terjesztésére is használják. / Óriási többletforgalom. |
 | **Véletlen** | véletlen kimenetre küld | egyszerű / kiszámíthatatlan, lassú |
-| **Központosított adaptív** | egy központ gyűjti az állapotot, számol, és szétküldi a táblákat | globálisan optimális lehet / a központ kiesése mindent megbénít, nagy vezérlőforgalom a központ körül |
+| **Központosított adaptív** | egy vezérlő gyűjti az állapotot, számol, és elosztja a szabályokat | átfogó kép áll rendelkezésre / kiesésekor az új döntések elmaradhatnak, a meglévő szabályok még működhetnek |
 | **Elszigetelt adaptív** | csak a saját megfigyelései alapján dönt. *Forró krumpli:* a legrövidebb sorú kimenetre. *Fordított tanulás:* a beérkező csomag forráscíméből és ugrásszámából tanulja meg, merre van a feladó (a switchek MAC-tanulása is ilyen). | nincs vezérlőforgalom / nem lát rá az egész hálózatra |
 | **Elosztott adaptív** | a routerek rendszeresen információt cserélnek a szomszédaikkal, mindegyik maga számol | **ez a mai gyakorlat**, skálázható és hibatűrő |
 
@@ -150,14 +150,14 @@ Az **autonóm rendszer (AS)** egységes útválasztási politika szerint működ
 
 A router a szomszédaitól megtudja, hogy azok milyen költséggel érik el az egyes hálózatokat. Egy szomszédon át vezető út költségéhez hozzáadja a szomszéd elérésének költségét, majd a legkisebb összeget választja. Ez a **Bellman–Ford-elv**: *d(cél) = min (c(szomszéd) + d_szomszéd(cél))*. Ha két szomszéd 2, illetve 4 ugrást hirdet, és hozzájuk egy-egy ugrás az út, akkor 3 és 5 közül a 3-at választjuk. A router a topológiát nem ismeri, csak azt, hogy „merre, milyen messze” (*routing by rumor*).
 
-A RIP metrikája az **ugrásszám**. **A legnagyobb elérhető távolság 15, a 16 már elérhetetlent jelent.** Ezért a RIP csak kis hálózatokba való. A frissítést **30 másodpercenként** küldi, és ilyenkor a **teljes táblát** elküldi a szomszédoknak (UDP 520-as port). A **RIPv1 osztályos**: nem továbbítja a maszkot, broadcastként hirdet, és nincs hitelesítése. A **RIPv2 osztály nélküli**: a maszkot is hirdeti, így VLSM-et és CIDR-t is kezel, multicastként (224.0.0.9) hirdet, és hitelesítést is támogat.
+A RIP metrikája az **ugrásszám**. **A legnagyobb elérhető távolság 15, a 16 már elérhetetlent jelent.** Ezért a RIP csak kis hálózatokba való. Az időszakos frissítés névleg **30 másodpercenként** az adott interfészen hirdethető összes útvonalat tartalmazza (UDP 520-as port). A **RIPv1 osztályos**: nem továbbítja a maszkot, broadcastként hirdet, és nincs hitelesítése. A **RIPv2 osztály nélküli**: a maszkot is hirdeti, így VLSM-et és CIDR-t is kezel, multicastként (224.0.0.9) hirdet, és hitelesítést is támogat.
 
-**A végtelenig számolás problémája (count-to-infinity).** A fő hátrány, hogy hiba után a szomszédok átmenetileg egymás elavult információira támaszkodhatnak. Példa (ellenszerek nélkül): A – B – C láncban az X hálózat C mögött van. Ha a B–C kapcsolat megszakad, B a régi hirdetés alapján azt hiheti, hogy A-n keresztül eléri X-et, pedig A útja éppen B-n át vezetett.
+**A végtelenig számolás problémája (count-to-infinity).** A fő hátrány, hogy hiba után a szomszédok átmenetileg egymás elavult információira támaszkodhatnak. Legyen a lánc A – B – X, mindkét szakasz költsége 1. A cél X, és most nem használunk hurokmegelőzést. Ha a B–X kapcsolat megszakad, B a régi hirdetés alapján azt hiheti, hogy A-n keresztül eléri X-et, pedig A útja éppen B-n át vezetett.
 
 | Lépés | A távolsága X-hez | B távolsága X-hez |
 |---|---|---|
-| a hiba előtt | 2 (B-n át) | 1 (C-n át) |
-| a B–C kapcsolat kiesik, B meghallja A hirdetését | 2 | **3 (A-n át!)** |
+| a hiba előtt | 2 (B-n át) | 1 (közvetlen) |
+| a B–X kapcsolat kiesik, B meghallja A hirdetését | 2 | **3 (A-n át!)** |
 | A meghallja B új értékét | 4 | 3 |
 | B meghallja A új értékét | 4 | 5 |
 | … | … | … |
@@ -169,8 +169,8 @@ Közben a csomagok A és B között **körbejárnak**, amíg a TTL el nem fogy.
 
 - **Split horizon:** a router az adott interfészen tanult útvonalat ugyanarra az interfészre nem hirdeti vissza.
 - **Poison reverse:** visszahirdeti, de elérhetetlenként (16).
-- **Route poisoning és kiváltott frissítés** (*triggered update*): a kiesett utat azonnal 16-tal hirdeti, nem várja meg a 30 másodpercet.
-- **Hold-down időzítő:** egy ideig nem fogad el rosszabb hírt a frissen kiesett útról.
+- **Route poisoning és kiváltott frissítés** (*triggered update*). A megszűnt elérhetőséget a router 16-os metrikával jelzi. A változás külön frissítést válthat ki, amelyhez rövid késleltetés tartozhat.
+- **Hold-down.** Egyes megvalósítások átmenetileg korlátozzák a kiesett célra vonatkozó, bizonytalan információ elfogadását.
 
 ### 5.2 Kapcsolatállapot – OSPF
 
@@ -179,14 +179,14 @@ A router felderíti a szomszédait, és a saját kapcsolatainak állapotáról, 
 ```mermaid
 flowchart LR
   H["1. Hello-csomagok:<br/>szomszédok felderítése"] --> LSA["2. LSA-k elárasztása:<br/>a saját kapcsolatok<br/>állapota és költsége"]
-  LSA --> DB["3. LSDB: azonos<br/>topológiai térkép<br/>minden routerben"]
+  LSA --> DB["3. LSDB: közös topológiai kép<br/>területenként, konvergencia után"]
   DB --> SPF["4. SPF (Dijkstra):<br/>legrövidebbút-fa<br/>saját magától"]
   SPF --> T["5. A legjobb utak<br/>a RIB-be, FIB-be"]
 ```
 
-- **Hello-csomagok** (alapból 10 másodpercenként): ezekkel tartják a kapcsolatot a szomszédok. Ha 40 másodpercig nem jön Hello, a szomszéd halottnak számít.
-- **LSA** (*Link State Advertisement*): csak **változáskor** (és ritka, időszakos frissítéskor) terjed, és csak a változást írja le, nem a teljes táblát. Ezért gyorsan konvergál, és kevés a vezérlőforgalom.
-- **Metrika: költség** (*cost*), Cisco-n alapból 10⁸ / sávszélesség (b/s). Például 10 Mb/s → 10, 100 Mb/s → 1. Gyorsabb vonalakhoz a referencia-sávszélességet növelni kell.
+- **Hello-üzenetek.** A szomszédok felderítését és az elérhetőség figyelését szolgálják. Például 10 másodperces Hello és 40 másodperces Dead időzítőnél 40 másodperc üzenetkimaradás után a szomszédot kiesettnek tekintjük. Az értékek beállítás- és hálózattípus-függők.
+- **LSA** (*Link State Advertisement*). Az új példány az általa leírt állapotot tartalmazza. Egy kapcsolat kiesésekor például a router a kapcsolatait felsoroló leírást frissíti, így a többi router újraszámolhatja az útvonalakat. Van időszakos frissítés és kezdeti adatbázis-szinkronizálás is.
+- **Költség** (*cost*). Egy 100 Mb/s referencia-sávszélességű Cisco-példában a referencia és a vonali sebesség hányadosából, legalább 1-es értékkel számolunk. A 10 Mb/s-os kapcsolat költsége 10, a 100 Mb/s-osé és az 1 Gb/s-osé egyaránt 1. Nagyobb referenciaértékkel a két gyorsabb kapcsolat is megkülönböztethető.
 - **Területek** (*area*): nagy hálózatban a területekre bontás korlátozza a részletes topológiai információ terjedését. A **0-s terület a gerinc**, a többi terület a területhatár-routereken (ABR) át kapcsolódik hozzá. Ez csökkenti az LSDB méretét és az SPF-számítások számát.
 - Nyílt szabvány (RFC 2328), osztály nélküli, közvetlenül IP fölött fut (protokollszám 89). Közös közegen (például Ethernet) a forgalom csökkentésére kijelölt routert (DR) és tartalékát (BDR) választanak.
 
@@ -205,9 +205,9 @@ Az **IS-IS** szintén kapcsolatállapot-alapú protokoll, nagy szolgáltatói h�
 
 ### 5.3 EIGRP és BGP
 
-Az **EIGRP** fejlett távolságvektor-alapú belső protokoll, amelyet a Cisco fejlesztett (2016 óta tájékoztató RFC 7868 írja le). A **DUAL** algoritmussal választ hurokmentes utakat. A legjobb út (*successor*) mellett előre számon tart egy hurokmentes tartalékot (*feasible successor*), így hiba esetén azonnal átválthat. Csak változáskor küld frissítést. Alapbeállításban a metrikájában az út legkisebb sávszélessége és az összesített késleltetés is szerepet kap. Régen „hibrid” protokollnak is nevezték.
+Az **EIGRP** fejlett távolságvektor-alapú belső protokoll, amelyet a Cisco fejlesztett (2016 óta tájékoztató RFC 7868 írja le). A **DUAL** algoritmussal választ hurokmentes utakat. A legjobb út (*successor*) mellett lehet előre igazolt hurokmentes tartalék (*feasible successor*). Ha van ilyen, gyorsan átválthat rá. Ha nincs, a DUAL a szomszédokat is bevonhatja a keresésbe. A kezdeti útvonalcsere után a módosult útvonalakról részleges frissítés küldhető. Alapbeállításban a metrikájában az út legkisebb sávszélessége és az összesített késleltetés is szerepet kap. Régen „hibrid” protokollnak is nevezték.
 
-A **BGP** útvonalvektor-alapú. A meghirdetett prefix mellett útvonaljellemzőket is küld, köztük az érintett autonóm rendszerek sorozatát (**AS_PATH**). A saját AS számának felismerése segít a hurkok megelőzésében. A választást az üzemeltető szabályai is befolyásolják. Egy hálózat például előnyben részesítheti egyik szolgáltatóját akkor is, ha rajta keresztül több AS-t érint az út. **TCP-n** (179-es port) fut. Az AS-ek közötti változata az **eBGP**, az AS-en belüli az **iBGP**. Ez az Internet egyetlen AS-ek közötti útválasztó protokollja.
+A **BGP** útvonalvektor-alapú. A meghirdetett prefix mellett útvonaljellemzőket is küld, köztük az érintett autonóm rendszerek sorozatát (**AS_PATH**). A saját AS számának felismerése segít a hurkok megelőzésében. A választást az üzemeltető szabályai is befolyásolják. Egy hálózat például előnyben részesítheti egyik szolgáltatóját akkor is, ha rajta keresztül több AS-t érint az út. **TCP-n** (179-es port) fut. Az AS-ek közötti változata az **eBGP**, az AS-en belüli az **iBGP**. Az interneten ez az AS-ek közötti útvonalcsere meghatározó protokollja.
 
 **Konvergencia** során egy változás után az érintett routerek frissítik információikat, amíg ismét egymással összhangban lévő, stabil útvonalakat használnak. Az egyes routerek más helyen vannak, ezért a tábláik tartalma eltérhet. Az átmenetben rövid kiesés vagy továbbítási hurok is felléphet.
 
@@ -218,9 +218,9 @@ A **BGP** útvonalvektor-alapú. A meghirdetett prefix mellett útvonaljellemző
 | Típus | IGP, távolságvektor | IGP, kapcsolatállapot | IGP, fejlett távolságvektor | EGP, útvonalvektor |
 | Algoritmus | Bellman–Ford | Dijkstra (SPF) | DUAL | szabályalapú legjobbút-választás |
 | Metrika | ugrásszám (max. 15) | költség (sávszélesség alapján) | sávszélesség + késleltetés | útvonaljellemzők (AS_PATH, szabályok) |
-| Frissítés | teljes tábla 30 másodpercenként | változáskor, LSA | változáskor, részleges | változáskor, TCP-kapcsolaton |
-| Konvergencia | lassú | gyors | nagyon gyors | lassú, de stabil |
-| Erőforrásigény | kicsi | nagyobb (CPU, memória) | közepes | nagy (az Internet teljes táblája) |
+| Frissítés | időszakos és kiváltott | LSA-k elárasztása és frissítése | kezdeti csere, majd részleges frissítés | kezdeti hirdetés, majd változások TCP-n |
+| Hiba utáni döntés | elavult hírek lassíthatják | hibafelismerés és új SPF-számítás | gyors váltás, ha van megfelelő tartalék | szabályok és alternatív utak függvénye |
+| Mit kell tárolni? | elérhetőség és távolság | területi topológia | szomszédok és útjelöltek | elfogadott prefixek és attribútumaik |
 | Alapértelmezett AD (Cisco) | 120 | 110 | 90 (belső), 170 (külső) | 20 (eBGP), 200 (iBGP) |
 | Szabvány | nyílt (RFC 2453) | nyílt (RFC 2328) | Cisco (RFC 7868, tájékoztató) | nyílt (RFC 4271) |
 
@@ -260,7 +260,7 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 - A **RIPv1 osztályos**, nem támogatja a CIDR-t. A CIDR- és a VLSM-támogatás a RIPv2 újdonsága.
 - Az EIGRP nem vált „nyílt szabvánnyá” a szó szoros értelmében. A Cisco 2013-ban nyilvánosságra hozta, a leírása tájékoztató (*informational*) RFC.
 - A split horizon nem a hiba példája, hanem az egyik **ellenszere** a végtelenig számolásnak.
-- A „routerek 10 másodpercenként kérnek információt a szomszédjaiktól” állításnak nincs általános érvényű alapja. Az időzítés protokollfüggő: RIP 30 másodperc, OSPF Hello 10 másodperc, az EIGRP és a BGP csak változáskor frissít.
+- **Szomszédfigyelés és útvonalfrissítés.** A RIP időszakos útvonalhirdetése és az OSPF Hello más célt szolgál. Az EIGRP Hello és a BGP KEEPALIVE útvonalváltozás nélkül is megjelenhet.
 - Két közvetlenül csatlakozó hálózat közötti forgalomhoz **nem kell útválasztó protokoll**.
 
 ## Szóbeli próba
@@ -271,16 +271,14 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 4. Magyarázd el, miért lehet egy alapértelmezett útvonal statikus vagy dinamikus is. Mi a lebegő statikus útvonal?
 5. Osztályozd az útválasztó algoritmusokat. Mi az elárasztás előnye és hátránya?
 6. Játszd le a végtelenig számolást egy háromrouteres láncon. Mi segít ellene?
-7. Írd le az OSPF működésének öt lépését. Miért konvergál gyorsabban, mint a RIP?
+7. Írd le az OSPF működésének öt lépését. Mitől lehet gyorsabb a konvergencia, mint RIP esetén?
 8. Hasonlítsd össze, mit hirdet a RIP, az OSPF és a BGP. Mondj olyan esetet, amikor két protokoll eltérő utat választana.
 9. Takard le a táblázat alatti megoldást. Merre menne a 10.99.1.2 és a 192.0.2.8 címre küldött csomag? Az első R2, a második R1 felé.
 10. Mit jelent egy táblabejegyzésben az `O 10.20.0.0/16 [110/20]`?
 
 ## Források
 
-- [Hivatalos NETCOMP-tételsor](../../README.md#netcomp) · Kapott Word – felépítés és protokollok (helyi forrás) · Kapott PDF – 1–4. oldal (helyi forrás)
-- Hálózati és számítógépes ismeretek – régebbi (2018-as tételsorhoz készült) kidolgozás, „Routerek” fejezet: algoritmusok osztályozása (helyi forrás)
-- A RIP metrikája, a 16 jelentése és a maszk hirdetése. [RFC 2453 – RIP Version 2](https://www.rfc-editor.org/rfc/rfc2453.html)
-- [RFC 2328 – OSPF Version 2](https://www.rfc-editor.org/rfc/rfc2328.html) · [RFC 4271 – BGP-4](https://www.rfc-editor.org/rfc/rfc4271.html) · [RFC 7868 – EIGRP](https://www.rfc-editor.org/rfc/rfc7868.html)
-- A. S. Tanenbaum, D. J. Wetherall: *Számítógép-hálózatok*, 5.2 (útválasztó algoritmusok: elárasztás, távolságvektor, kapcsolatállapot, végtelenig számolás)
-- J. F. Kurose, K. W. Ross: *Computer Networking: A Top-Down Approach*, 4.2 (a router felépítése) és 5. fejezet (útválasztó algoritmusok, OSPF, BGP)
+- [Hivatalos tételsor](../../README.md#netcomp) – `netcomp-2022-hu-221024020330.pdf`, NETCOMP-2022-5. Összevetéshez `5_NETCOMP-2022-5.pdf`, 1–4. o., valamint `5_2022.docx`.
+- `HÁLÓ_TÉTEL_KIDOLGOZÁS.pdf` – 8/A, 105–108. o. (router, forgalomirányítás, algoritmusok).
+- [RIPv2 – RFC 2453](https://www.rfc-editor.org/rfc/rfc2453.html), [OSPFv2 – RFC 2328](https://www.rfc-editor.org/rfc/rfc2328.html), [BGP – RFC 4271](https://www.rfc-editor.org/rfc/rfc4271.html), [IPv4-továbbítás – RFC 1812](https://www.rfc-editor.org/rfc/rfc1812.html), [EIGRP – RFC 7868](https://www.rfc-editor.org/rfc/rfc7868.html).
+- [Cisco – adminisztratív távolság és azonos prefixek](https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html).
