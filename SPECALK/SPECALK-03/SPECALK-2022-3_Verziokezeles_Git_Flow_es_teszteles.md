@@ -14,17 +14,17 @@
 5. tesztelés: szintek, fekete és fehér doboz, tesztesettervezés, TDD, tesztpiramis, JUnit;
 6. a forráskód életciklusa: Maven (POM, függőségek, életciklus), CI/CD.
 
-## A hivatalos tétel kérdései
+## Rövid szóbeli indítás
 
-1. Milyen verziókezelő rendszerek léteznek? Nevezz meg programokat, és hasonlítsd össze a központi és az elosztott működést!
-2. Mutasd be gyakorlati példán a **branch, tag, commit, merge, rebase, fetch** fogalmát és a **Git Flow** folyamatát!
-3. Hogyan tesztelhető a program, és hogyan kezeljük a forráskód életciklusát?
+A verziókezelő megőrzi a projekt változásait, és segít összehangolni a fejlesztők munkáját. Az RCS helyi, az SVN központi, a Git elosztott rendszer. SVN-ben a közös szerverre rögzítek, Gitben hálózat nélkül is tudok helyi commitot készíteni.
+Ha új funkciót készítek, külön ágat (**branch**) nyitok, és az előkészített állapotokat **commitokban** rögzítem. A többiek munkáját a **fetch** tölti le. A **merge** egyesíti a történeteket, a **rebase** a saját változtatásaimat új alapra helyezi. A kiadási állapotot címkével (**tag**) jelölöm.
+A Git Flow-ban a funkció a fejlesztési ágról kiadási ágon át jut a főágra. A tesztek azt ellenőrzik, hogy működik-e a változás önmagában és a rendszer többi részével együtt. A Maven lefordítja, teszteli és csomagolja a projektet. A CI minden integrációnál visszajelzést ad, a kiadási folyamat pedig az ellenőrzött csomagot viszi tovább a telepítésig.
 
 ## 1\. Mire való a verziókezelés?
 
 A **verziókezelő** a fájlok egymást követő állapotait és a változások történetét tartja nyilván. Kideríthető, ki, mikor, milyen módosítást rögzített, összehasonlítható két állapot, visszakereshető egy hibát bevezető változtatás. Több fejlesztő párhuzamos munkáját is segíti.
 
-A **repository** (tároló) a verziózott tartalmat és annak történetét őrzi. A **munkapéldány** az a fájlkészlet, amelyet éppen szerkesztünk. A kettő különbsége magyarázza, hogyan lehet egy fejlesztő gépén az összes aktuális forrásfájl úgy, hogy a teljes előzmény csak a szerveren áll rendelkezésre.
+A **repository** (tároló) a verziózott tartalmat és a történetét őrzi. A **munkapéldány** az a fájlkészlet, amelyet éppen szerkesztünk. Egy SVN-munkapéldány mellett a teljes előzmény rendszerint a központi szerveren van. Egy teljes Git-klónban helyben is elérhető a letöltött ágak története, így hálózat nélkül is összehasonlíthatunk két korábbi verziót.
 
 |Szempont|Helyi|Központosított (CVCS)|Elosztott (DVCS)|
 |-|-|-|-|
@@ -48,7 +48,7 @@ A Git köré épülő platform például a GitHub, a GitLab, a Bitbucket és az 
 
 **Két együttműködési modell:**
 
-- **Zárolás – módosítás – feloldás:** egy fájlt egyszerre csak egy fejlesztő szerkeszthet. Régi rendszerekben volt jellemző, ma bináris fájloknál fordul elő, például SVN lock vagy Git LFS lock.
+- **Zárolás – módosítás – feloldás.** Egy fájl változtatásának közzétételéhez előbb zárolást kérünk. Ez különösen hasznos nehezen egyesíthető bináris állományoknál. A zárolás érvényesítése a szerver és a kliens beállításaitól függ.
 - **Lemásolás – módosítás – összefésülés:** mindenki párhuzamosan dolgozik, az ütközést a beküldéskor vagy az egyesítéskor kell feloldani. Ezt követi az SVN és a Git is.
 
 **Munkafolyamatok elosztott rendszerben** (a kapott jegyzet és a Pro Git alapján):
@@ -60,15 +60,14 @@ A Git köré épülő platform például a GitHub, a GitLab, a Bitbucket és az 
   - a GitHubon a fork és a pull request is ezt a mintát követi.
 - **Diktátor és hadnagyok:** többszintű integráció nagy projekteknél, például a Linux-kernelnél.
 
-**Mit teszünk verziókezelésbe?** A Programozás 4 előadás „aranyszabálya”: **csak a forráskódot**. Ide tartozik a build-leíró is (pom.xml) és a dokumentáció.
+**Mit teszünk verziókezelésbe?** A Programozás 4 előadás a forráskódot helyezi előtérbe. A cél, hogy a csapat a tárolóból elő tudja állítani és ellenőrizni tudja a programot. Ezért a forrás mellett a teszteket, a build leírását (`pom.xml`) és a dokumentációt is követjük.
 
-- Nem kerülnek be:
-  - a fordított fájlok (target/, *.class, *.jar),
-  - a generált kód,
-  - a fejlesztőkörnyezet saját beállításai,
-  - a jelszavak és más titkos adatok.
-- Ezeket a `.gitignore` fájl zárja ki.
-- Kivétel lehet a projekthez tartozó kép vagy hang, ha máshol nem érhető el.
+- A példaprojektben általában kihagyjuk
+  - a build kimenetét (`target/`, `*.class`, a létrehozott JAR),
+  - az újra előállítható generált kódot,
+  - a fejlesztőkörnyezet felhasználóspecifikus fájljait.
+- **A `.gitignore` a még nem követett fájloknál segít.** Ha például már követjük a `local.properties` fájlt, a szabály későbbi felvétele után is látni fogjuk a módosításait. A jelszavakat eleve a tárolón kívül kezeljük.
+- A projekthez szükséges, újra elő nem állítható képek és más erőforrások is lehetnek verziózottak.
 
 **SVN-példa.** A fejlesztő munkapéldányt kér le (`checkout`), módosít, frissít (`update`), szükség esetén feloldja az ütközést, majd a szerverre rögzít (`commit`). Előnye az egy helyen kezelhető közös állapot és jogosultság. Hátránya a szerverfüggőség.
 
@@ -78,7 +77,7 @@ A Git köré épülő platform például a GitHub, a GitLab, a Bitbucket és az 
 
 ## 2\. A hat Git-fogalom egy fejlesztésen keresztül
 
-Egy nyelvtanuló alkalmazásban a napi cél 1 és 100 közötti egész szám lehet. A feladat a beállítás és az ellenőrzés megvalósítása. A példában létezik egy naprakész helyi `develop` ág, a közös tároló neve `origin`.
+Egy nyelvtanuló alkalmazásban a napi cél 1 és 100 közötti egész szám lehet. A feladat a beállítás és az ellenőrzés megvalósítása. A példában létezik egy naprakész helyi `develop` ág, a közös tároló neve `origin`. A Git-parancsok a projekt gyökeréből indulnak. A példában egyelőre a két Java-fájl is itt van, az 5. részben már a Maven könyvtárszerkezetét használjuk.
 
 ### Branch – külön fejlesztési ág
 
@@ -114,28 +113,29 @@ git commit -m "A napi cél csak 1 és 100 között menthető"
 
 A `git diff --staged` megmutatja, mi kerülne be az előző állapothoz képest. Ha az előkészítés után újra szerkesztem a fájlt, a sima commit az előkészített változatot rögzíti. A későbbi szerkesztés a munkakönyvtárban marad. Külön `add` parancs nem mindig kell, a `git commit -am "Javítás"` a már követett fájlok módosítását és törlését is előkészíti. Új, követetlen fájlt így nem vesz fel.
 
-**A Git belső modellje.** A Git **pillanatképeket** tárol, nem fájlonkénti különbségeket. Négyféle objektum van, mindegyiket a tartalmából számított hash azonosítja:
+**A Git belső modellje.** A történetet pillanatképek sorozataként kezeljük. A háttérben a Git a tárhely csökkentésére az objektumok közötti különbségeket is tárolhatja. Az objektumokat a tartalmukból számított azonosítóval érjük el.
 
 - **blob:** egy fájl tartalma,
 - **tree:** egy könyvtár, benne fájlnevek és blob- vagy tree-hivatkozások,
 - **commit:** egy gyökér-tree, a szülő(k), a szerző, az időpont és az üzenet,
-- **annotált tag:** egy commitra mutat, saját üzenettel.
+- **tagobjektum:** például az annotált kiadási címke adatai, köztük a célobjektum azonosítója és a címke üzenete.
 
-Az ágak és a könnyű címkék csak **hivatkozások** (*ref*) egy commitra.
+Egy ág csúcsa egy commitra mutat. A könnyű címke közvetlenül a megjelölt objektumra, az annotált címke hivatkozása előbb egy tagobjektumra mutat. **Az alábbi egyszerűsített példában** a `main` ágat látjuk a kiadás beolvasztása után, a címke és az ág ugyanazt a commitot jelöli. A Git Flow tényleges beolvasztásait a 3. rész ábrája mutatja.
 
 ```mermaid
 flowchart LR
-    BR["develop<br/>(ág = mozgó ref)"] --> C2["commit E<br/>üzenet, szerző"]
+    BR["main<br/>(ág)"] --> C2["kiadási commit"]
     HEAD["HEAD"] --> BR
-    C2 -- "szülő" --> C1["commit D"]
+    C2 -- "első szülő" --> C1["main korábbi csúcsa"]
+    C2 -- "második szülő" --> R["release ág csúcsa"]
     C2 --> T["tree (gyökér)"]
     T --> B1["blob<br/>DailyGoal.java"]
-    T --> T2["tree src/test"]
-    T2 --> B2["blob<br/>DailyGoalTest.java"]
-    TAG["v1.2.0<br/>(annotált tag)"] --> C2
+    T --> B2["blob<br/>DailyGoalTest.java"]
+    TAG["refs/tags/v1.2.0"] --> OBJ["tagobjektum<br/>üzenet, készítő"]
+    OBJ -- "cél" --> C2
 ```
 
-Mivel az azonosító a tartalomból és a szülőkből számolódik, egy commit **nem módosítható**. Az „átírás” (rebase, `commit --amend`) mindig **új** commitot hoz létre új azonosítóval. A commit csak a **szüleit** ismeri, a gyerekeit nem.
+**Miért változhat az azonosító?** A commit objektum a szülőket is tartalmazza. Ha azonos fájlokat más szülővel rögzítünk, másik commit jön létre. A régi objektum változatlan marad. A commit a szüleire hivatkozik, a későbbi gyerekeit a történet bejárásával találjuk meg.
 
 ### Fetch – mi változott a többieknél?
 
@@ -144,9 +144,9 @@ git fetch origin
 git log --oneline HEAD..origin/develop
 ```
 
-A **fetch** letölti a hiányzó Git-objektumokat, és a szokásos beállítások mellett frissíti a távoli ágakat helyben követő hivatkozásokat. Az `origin/develop` a közös ág utoljára lekért állapotát jelzi. A helyi `develop`, az aktuális feature ág, az index és a szerkesztett fájlok ettől még nem változnak. A második parancs azokat a commitokat listázza, amelyek az `origin/develop` felől elérhetők, a jelenlegi commitból viszont nem.
+A **fetch** letölti a hiányzó Git-objektumokat, és a szokásos beállítások mellett frissíti a távoli ágakat helyben követő hivatkozásokat. Az `origin/develop` a közös fejlesztési ág utoljára ismert állapotát jelzi. A helyi `develop`, az aktuális feature ág, az index és a szerkesztett fájlok ettől még nem változnak. A második parancs azokat a commitokat listázza, amelyek az `origin/develop` felől elérhetők, a jelenlegi commitból viszont nem.
 
-A **pull** lekérés után megkísérli az integrálást is, a választott beállítástól függően például merge vagy rebase útján. A **push** a másik irányban kezdeményezi a távoli hivatkozások frissítését.
+A **pull** először lekéri a változásokat, majd a beállítások szerint megpróbálja beépíteni őket. A `git pull --ff-only` szétvált történeteknél megáll. A `git pull --rebase` új alapra helyezheti a helyi commitokat, a `git pull --no-rebase` egyesítést kér. A **push** a távoli hivatkozás frissítését kezdeményezi a helyi állapotból.
 
 ### Merge és rebase – ugyanaz a kiindulás, két lehetséges megoldás
 
@@ -154,19 +154,19 @@ A közös kiindulópont B. A csapattárs időközben elkészítette C-t, mi a sa
 
 ```text
 A──B──C       origin/develop
-    ╲
-     D──E     feature/napi-cel
+   ╲
+    D──E      feature/napi-cel
 ```
 
 **Merge – a történetek egyesítése.** A `git merge origin/develop` az aktuális feature ágba hozza be a közös fejlesztés változásait. Git a közös őst (B) és a két végpontot (C, E) használja az összeolvasztáshoz. A két történet szétvált, ezért sikeres egyesítéskor M két szülője E és C lesz.
 
 ```text
 A──B──C─────╮   origin/develop továbbra is C
-    ╲       │
-     D──E───M   feature/napi-cel
+   ╲        │
+    D──E────M   feature/napi-cel
 ```
 
-**Mikor nincs szükség egyesítő commitra?** Ha az aktuális ág B-n áll, a másik pedig közvetlenül B-ből jutott C-be, az aktuális mutató egyszerűen előreléptethető C-re. Ez a **fast-forward**. A `--no-ff` kapcsoló ilyen előreléptetés helyett is külön egyesítő commitot kér.
+**Mikor nincs szükség egyesítő commitra?** Ha az aktuális csúcs a másik ág csúcsának őse, a mutatót előreléptethetjük. A példában a B-n álló helyi `develop` így utolérheti a C-n álló `origin/develop` ágat. Ez a **fast-forward**. A `--no-ff` kapcsoló ilyen előreléptetés helyett is külön egyesítő commitot kér.
 
 **Rebase – a saját változtatások új alapra helyezése.** Az eredeti helyzetből a `git rebase origin/develop` a D és E által bevezetett változtatásokat sorban újrajátssza C után. A feature ág végül E′-re mutat.
 
@@ -185,23 +185,23 @@ D′ szülője már C, ezért más az azonosítója. E′ is új szülőt kap. A
 | Parancs | Mire való? |
 |---|---|
 | `git log --oneline --graph --all` | az ágak és az egyesítések szöveges rajza |
-| `git stash` / `git stash pop` | A nem commitolt változásokat félreteszi, így tiszta munkakönyvtárral lehet ágat váltani vagy rebase-elni, majd visszaveszi őket. |
-| `git cherry-pick <commit>` | egy másik ág **egyetlen** commitjának változását alkalmazza az aktuális ágon (új commitként) |
-| `git revert <commit>` | **Új** commitot készít, amely visszafordítja egy korábbi hatását. A történet megmarad, közös ágon is biztonságos. |
-| `git reset [--soft\|--mixed\|--hard] <commit>` | Az ágmutatót visszaállítja. A `--hard` a munkakönyvtár változásait is eldobja. Közös ágon kerülendő, mert a történetet írja át. |
+| `git stash push` / `git stash pop` | A követett fájlok helyi módosításait félreteszi, illetve visszaalkalmazza. Új, még nem követett fájlokhoz `git stash push -u` kell. Ütközéskor a `pop` megtartja a mentést. |
+| `git cherry-pick <commit>` | Egy kiválasztott commit változását alkalmazza az aktuális ágon, rendszerint új commitként. |
+| `git revert <commit>` | Új commitban fordítja vissza a módosítást. A régi commit elérhető marad, az ellenkező változtatás közben keletkezhet konfliktus. |
+| `git reset <commit>` | A megadott commitra állítja az aktuális ágat. A `--soft` meghagyja az indexet és a munkafájlokat, az alapértelmezett `--mixed` az indexet is a célhoz igazítja. A `--hard` a követett munkafájlokat is felülírhatja, így helyi munka veszhet el. |
 | `git blame <fájl>` | soronként megmutatja, melyik commit és ki módosította utoljára |
 | `git bisect` | Bináris kereséssel megtalálja a hibát bevezető commitot egy jó és egy rossz állapot között. |
-| `git pull --rebase` | `fetch` + `rebase` (a sima `pull` alapesetben `fetch` + `merge`) |
+| `git restore --staged <fájl>` | Visszavonja a fájl előkészítését, a munkapéldányban megmarad a szerkesztés. |
 
-*A fenti fogalmakat egy eldobható próbatárolóban ki is próbáltam:*
+**Mit figyelj meg a példában?**
 
-- *a fetch után csak az `origin/develop` lépett előre, a helyi `develop` nem,*
-- *a merge-commitnak két szülője lett,*
-- *a rebase után D és E új azonosítót kapott, és D′ szülője C lett,*
-- *a `merge --no-ff` két szülős commitot hozott,*
-- *a `commit -am` a követetlen fájlt kihagyta,*
-- *az előkészítés utáni szerkesztés a munkakönyvtárban maradt,*
-- *a címke helyben maradt, miközben az ág továbblépett.*
+- A lekérés után az `origin/develop` C-re mutat, a helyi `develop` továbbra is B-re.
+- A merge-commit két szülője E és C. Ebben a konfliktusmentes példában a merge és a rebase végén ugyanaz a fájltartalom is előállhat, miközben más a történet.
+- A rebase után D és E új azonosítót kapott, D′ szülője C lett.
+- A `merge --no-ff` két szülős commitot hozott létre.
+- A `commit -am` a követetlen fájlt kihagyta.
+- Az előkészítés utáni szerkesztés a sima commit után a munkakönyvtárban maradt.
+- A kiadási címke helyben maradt, miközben az ág továbblépett.
 
 ### Tag – hogyan találjuk meg később a kiadást?
 
@@ -297,20 +297,20 @@ gitGraph
 | M4 · `v1.2.1` | main | a javítás kiadása és címkézése | 5. |
 | M5 | develop | a javítás visszavezetése, hogy a következő kiadásban se legyen benne a hiba | 5. |
 
-*Az üres karikák a beolvasztó (merge) commitok, a teli karikák a közönséges commitok.*
+*A beolvasztásokat az M jelöléseknél keresd. Az M4 a kiadott hibajavítás, az M5 ugyanennek a beemelése a fejlesztési ágba.*
 
-**A verziószám** a szemantikus verziózás (*SemVer*) szerint FŐ.MELLÉK.JAVÍTÓ, például 1.2.1:
+**A verziószám és az ág neve két külön döntés.** A szemantikus verziózás (*SemVer*) a nyilvános API változásához köti a `FŐ.MELLÉK.JAVÍTÓ` számokat. Az 1.0.0 utáni stabil API-nál az alábbi szabályok érvényesek.
 
-- a **javító** szám (1.2.**1**) a hibajavító kiadásnál nő, ez a hotfix,
-- a **mellék** szám (1.**2**.0) új, visszafelé kompatibilis funkciónál, ez a release,
-- a **fő** szám nem kompatibilis változásnál.
+- `1.2.0 → 1.2.1` – kizárólag visszafelé kompatibilis hibajavítás. A példában ez a hotfix.
+- `1.2.1 → 1.3.0` – új, visszafelé kompatibilis funkció. A nyilvános API egy elemének elavulttá jelölése is legalább mellékverzió-emelést igényel.
+- `1.3.0 → 2.0.0` – a nyilvános API korábbi használatát megtörő változás. A kiadási ág bármelyik fajta verziót előkészítheti.
 
 **Alternatív elágazási modellek:**
 
 | Modell | Lényege | Mikor jó? |
 |---|---|---|
 | **Git Flow** | main + develop + feature/release/hotfix ágak | ütemezett, verziózott kiadások, több támogatott verzió (például dobozos szoftver, mobilalkalmazás) |
-| **GitHub Flow** | Egyetlen mindig kiadható `main`. Rövid feature ágak, pull request, beolvasztás után azonnali telepítés. | webes szolgáltatások folyamatos élesítéssel |
+| **GitHub Flow** | Rövid életű ág, pull request, ellenőrzés és beolvasztás egy kiadható főágba. Az élesítés időzítését a csapat határozza meg. | gyakori változtatások, egyszerű kiadási folyamat |
 | **Trunk-based development** | Mindenki naponta (akár többször) a fő ágba integrál, nagyon rövid életű ágakkal. A félkész funkciókat kapcsolók (*feature flags*) rejtik el. | erős CI/CD, gyakori kiadás |
 
 A Git Flow szerzője, Driessen 2020-as kiegészítésében maga is a GitHub Flow-szerű, egyszerűbb modellt ajánlja folyamatosan élesített webalkalmazásokhoz.
@@ -322,6 +322,10 @@ A **tesztelés** célja hibák feltárása és annak ellenőrzése, hogy a rends
 * **Statikus ellenőrzéskor** a vizsgált program futtatása nélkül keresünk hibákat. Ilyen a kód átolvasása (code review), a lintelés és a statikus kódelemzés.
 * **Dinamikus teszteléskor** futtatjuk a programot vagy egy részét, majd összevetjük a tényleges és az elvárt eredményt. Történhet kézzel vagy automatizálva.
 
+**Verifikáció és validáció.** A verifikáció kérdése, hogy a program a specifikáció szerint működik-e. Például valóban csak 1 és 100 közötti célt enged-e menteni? A validáció azt vizsgálja, hogy a megoldás megfelel-e a felhasználói igénynek. Ha a tanulók pihenőnapot is szeretnének beállítani, lehet, hogy a pontosan megvalósított szabály mellől hiányzik egy külön szüneteltetési lehetőség.
+
+**Tesztszintek.** Az egyetemi előadás négy csoportja alapján az alábbi példákat érdemes megjegyezni.
+
 |Tesztszint|Mi a vizsgálat tárgya?|Példa|
 |-|-|-|
 |Egységteszt (unit)|Egy kis egység viselkedése elkülönítve|Az ellenőrző függvény elfogadja az 1-et és elutasítja a 0-t.|
@@ -329,7 +333,9 @@ A **tesztelés** célja hibák feltárása és annak ellenőrzése, hogy a rends
 |Rendszerteszt|A teljes összeépített alkalmazás|A felhasználó böngészőben beállítja a célt, újra belép, és a helyes értéket látja.|
 |Átvételi teszt|Az üzleti igény teljesülése|A megrendelő elfogadási feltétele alapján a diák maga módosíthatja a célját, és hibás értéknél érthető visszajelzést kap.|
 
-A **funkcionális teszt** a szolgáltatás viselkedését, a **nem funkcionális teszt** például a válaszidőt vagy terhelhetőséget vizsgálja. A **regressziós tesztelés** célja, hogy változtatás után észrevegyük a korábban működő funkciók elromlását. Ez több tesztszinten is végezhető.
+Az ISTQB CTFL 4.0.1 az integrációt két szintre bontja. A **komponensintegráció** példája a szolgáltatás és az adatelérési komponens együttműködése. A **rendszerintegráció** példája a nyelvtanuló alkalmazás és egy külön működő értesítési szolgáltatás adatcseréje. Így jön ki az öt szint.
+
+A **funkcionális teszt** az elvárt működést, a **nem funkcionális teszt** például a válaszidőt vagy terhelhetőséget vizsgálja. A javítás után a hibát előidéző 0-s kérést megismételjük (**megerősítő teszt**). A korábban működő 1 és 100 mentését is ellenőrizzük, hogy észrevegyük a javítás mellékhatásait (**regressziós teszt**).
 
 ### Hogyan lesz a követelményből teszteset?
 
@@ -371,18 +377,18 @@ Az **assert** egy elvárt feltételt ellenőriz. Ez a teszt sikeres lehet akkor 
   - **Állapotátmenet-tesztelés.**
 - **Fehér doboz** (*white-box*, struktúra alapú): a kód szerkezetéből indulunk, és a **lefedettséget** mérjük:
   - **utasításlefedettség:** minden utasítás lefutott-e,
-  - **áglefedettség:** minden elágazás mindkét ága lefutott-e.
+  - **áglefedettség:** a vezérlés lehetséges ágai közül mennyit jártunk be. Egy `if` esetén az igaz és a hamis kimenet is számít. Egy `switch` kettőnél több ágat is adhat.
   - A 100% utasításlefedettség sem jelenti, hogy minden ágat kipróbáltunk. Például egy `if` igaz ága lefut, de a hamis ágát sosem próbáltuk. Ezért erősebb mérőszám az áglefedettség.
   - Java-eszköz például a JaCoCo.
 - **Szürke doboz:** a kettő keveréke, például az API-teszt, amely ismeri az adatbázis szerkezetét.
 
 **A tesztek elkülönítése:**
 
-- Egy egységtesztben a függőségeket (adatbázis, külső szolgáltatás) **tesztduplikátummal** helyettesítjük:
+- Egy egységtesztben a vizsgált kód függőségeit szükség esetén **tesztduplával** helyettesítjük.
   - **stub:** előre megadott választ ad,
-  - **mock:** azt is ellenőrzi, hogyan hívták meg,
+  - **mock:** rögzíti a hívásokat, így a teszt ellenőrizheti az együttműködést,
   - **fake:** egyszerűsített működő változat, például memóriabeli adatbázis.
-- Java-eszköz a **Mockito**. A Spring Boot tesztjei (`@SpringBootTest`, `@WebMvcTest`, `@DataJpaTest`) az integrációs szinthez adnak keretet.
+- A **Mockito** segítségével a példában ellenőrizzük, kapott-e mentési hívást az adattár. Spring Bootban a `@WebMvcTest` a webes rétegre, a `@DataJpaTest` a JPA-adatelérésre szűkíti a vizsgálatot. A `@SpringBootTest` a teljes alkalmazáskontextust is betöltheti. A teszt szintjét az dönti el, mely valódi komponensek működnek együtt.
 
 ```java
 @Test
@@ -394,13 +400,13 @@ void ervenytelenCelNemKerulAdatbazisba() {
 }
 ```
 
-*Ez a teszt a korábbi gyengeséget is lefedi: azt ellenőrzi, hogy érvénytelen értéknél a szolgáltatás valóban nem ment.*
+**Mit bizonyít?** A 0-ra a szolgáltatásnak kivételt kell dobnia, és nem hívhatja meg a `save` metódust. A valódi HTTP-végpontot és az adatbázist ez a teszt nem érinti. A szerveroldali ellenőrzés teljes útját a fenti mentési és visszaolvasási próbával vizsgáljuk.
 
 **JUnit 5 életciklus:**
 
-- `@BeforeAll` és `@AfterAll`: egyszer, az osztály elején és végén,
-- `@BeforeEach` és `@AfterEach`: minden teszt előtt és után,
-- `@Test`, és a `@ParameterizedTest` egy tesztet több bemenettel futtat:
+- A `@BeforeAll` és az `@AfterAll` osztályonként egyszer fut. Az alapértelmezett példányosítás mellett Javában ezek `static` metódusok. A `@TestInstance(PER_CLASS)` beállítással példánymetódusok is lehetnek.
+- A `@BeforeEach` és az `@AfterEach` minden tesztfutást külön vesz körül, a paraméterezett teszt minden bemeneti sorát is.
+- A `@Test` egy tesztmetódust jelöl. A `@ParameterizedTest` itt a `@CsvSource` négy sorából négy önálló futást hoz létre.
 
 ```java
 @ParameterizedTest
@@ -415,7 +421,7 @@ void hatarertekek(int ertek, boolean ervenyes) {
 ```mermaid
 flowchart LR
     R["PIROS<br/>Megírjuk a tesztet,<br/>amely még elbukik"] --> G["ZÖLD<br/>A legegyszerűbb kód,<br/>amitől átmegy"]
-    G --> RF["REFAKTOR<br/>Szépítjük a kódot,<br/>a tesztek zöldek maradnak"]
+    G --> RF["REFAKTOR<br/>Egyszerűsítjük a szerkezetet,<br/>a viselkedés változatlan"]
     RF --> R
     classDef red fill:#f8d7da,stroke:#c0392b,color:#000
     classDef green fill:#d4edda,stroke:#1e8449,color:#000
@@ -445,18 +451,18 @@ Ha a piramis megfordul (sok kézi és UI-teszt, kevés egységteszt), a visszaje
 **A tesztelés hét alapelve (ISTQB), röviden:**
 
 - a tesztelés a hibák **jelenlétét** mutatja ki, a hiányukat nem,
-- teljes körű tesztelés nem lehetséges,
+- a kimerítő tesztelés a legegyszerűbb eseteket leszámítva nem megvalósítható,
 - korai tesztelés,
 - a hibák csoportosulnak,
-- a „féregirtó-paradoxon”: ugyanazok a tesztek idővel nem találnak új hibát,
+- ugyanazok a tesztek idővel kevesebb új hibát tárnak fel, de regressziós ellenőrzésre továbbra is hasznosak,
 - a tesztelés környezetfüggő,
 - a hibamentesség téveszméje: egy hibátlan, de rossz igényt kielégítő rendszer sem jó.
 
-**Fogalmak** (a kapott jegyzet szerint):
+**Tévedés, hiba és hibás működés egyetlen példán**
 
-- **hiba** (*failure*): a program futás közbeni, elvárttól eltérő viselkedése,
-- **programhiba** (*defect, bug*): a kódbeli ok,
-- **tévedés** (*error*): az emberi tévedés, amely a hibát okozta.
+- **Tévedés** (*error*) történik, ha a fejlesztő félreérti az alsó határt, és a nullát is érvényesnek hiszi.
+- **Hiba** (*defect, bug*) kerül a kódba, amikor az elutasítás feltételében `value < 1` helyett `value < 0` áll.
+- **Hibás működés** (*failure*) figyelhető meg, amikor a rendszer elmenti a 0-t. Ha csak 20-szal próbáljuk, a hiba rejtve marad.
 
 A tesztesetek és a követelmények kapcsolatát a **követhetőségi mátrix** (*traceability matrix*) rögzíti.
 
@@ -488,9 +494,11 @@ A `mvn clean verify` először takarít, majd a default életciklust a verify f�
 
 - a projekt **koordinátái**: `groupId`, `artifactId`, `version`. Ezek azonosítják a csomagot a Maven-tárolóban,
 - a csomagolás módja (`jar`, `war`, `pom`),
-- a függőségek, a bővítmények és a szülő-POM. A Spring Boot projektek például a `spring-boot-starter-parent`-et öröklik.
+- a függőségek, a bővítmények és az esetleges szülő-POM. Spring Boot esetén az egyik lehetőség a `spring-boot-starter-parent` használata.
 
-A **-SNAPSHOT** végű verzió (1.2.0-SNAPSHOT) fejlesztés alatt álló, változó állapotot jelöl. A kiadáskor kerül le a végéről, így lesz 1.2.0.
+A `-SNAPSHOT` végű verzió (például `1.2.0-SNAPSHOT`) fejlesztés alatt álló, változó állapotot jelöl. A hozzá tartozó kiadás verziója `1.2.0` lehet.
+
+**Kiegészítés a gyakorláshoz.** A következő POM-mal a 4. rész mindhárom tesztmetódusa futtatható. A JUnit mellett a Mockito is tesztfüggőség. A példában Java 17-et és Maven 3.9-et használunk.
 
 ```xml
 <project>
@@ -499,28 +507,101 @@ A **-SNAPSHOT** végű verzió (1.2.0-SNAPSHOT) fejlesztés alatt álló, válto
   <artifactId>napi-cel</artifactId>
   <version>1.2.0-SNAPSHOT</version>
   <packaging>jar</packaging>
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
-      <version>5.10.2</version>
-      <scope>test</scope>              <!-- csak a tesztek fordításához és futtatásához -->
+      <version>5.12.2</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
+      <version>5.20.0</version>
+      <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.1</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+      </plugin>
+    </plugins>
+  </build>
 </project>
 ```
 
-**Függőségek:**
+<details>
+<summary>A kipróbáláshoz szükséges két Java-fájl és a várt eredmény</summary>
 
-- A Maven a függőségeket a **központi tárolóból** (Maven Central) tölti le a helyi tárolóba (`~/.m2/repository`), a **tranzitív** függőségekkel együtt.
-- A **hatókör** (*scope*) dönti el, mikor kell a függőség:
+A projekt gyökerébe kerüljön a fenti `pom.xml`. A `src/main/java/DailyGoal.java` tartalma a következő.
 
-| Scope | Fordításkor | Teszteléskor | Futáskor (a csomagban) | Példa |
+```java
+final class DailyGoal {
+    static boolean isValid(int value) {
+        return value >= 1 && value <= 100;
+    }
+}
+
+interface GoalRepository {
+    void save(DailyGoalEntry entry);
+}
+
+record DailyGoalEntry(long userId, int value) {}
+
+final class GoalService {
+    private final GoalRepository repo;
+    GoalService(GoalRepository repo) { this.repo = repo; }
+
+    void setDailyGoal(long userId, int value) {
+        if (!DailyGoal.isValid(value)) throw new IllegalArgumentException();
+        repo.save(new DailyGoalEntry(userId, value));
+    }
+}
+```
+
+A `src/test/java/DailyGoalTest.java` fájlban az alábbi osztály törzsébe másold a 4. rész három tesztmetódusát az annotációikkal együtt.
+
+```java
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class DailyGoalTest {
+    // napiCelHatarai, ervenytelenCelNemKerulAdatbazisba és hatarertekek
+}
+```
+
+A projekt gyökerében futtasd a `mvn verify` parancsot. A két egyszerű teszt és a négy paraméterezett eset összesen **hat futást** ad. Az első teszt négy ellenőrzése egyetlen futás.
+
+**Ellenpróba.** Ha csak a szolgáltatásban az elutasítás feltételét `value < 0 || value > 100` kifejezésre cseréljük, az ellenőrző függvény továbbra is helyes. Az azt vizsgáló öt futás sikerül. Az `ervenytelenCelNemKerulAdatbazisba` tesztben az `assertThrows` jelzi, hogy a 0-ra elmaradt a kivétel. Ilyenkor a végrehajtás már nem ér el a `verify` sorig. Így látszik, miért számít, hol ellenőrizzük a követelményt.
+
+</details>
+
+**Függőségek**
+
+- A Maven a helyi tárolót használja, és a hiányzó elemeket a beállított távoli tárolókból kérheti le. Ilyen például a Maven Central. A függőségek saját függőségeit tranzitív függőségeknek nevezzük.
+- A **hatókör** (*scope*) az elérhetőséget és a tranzitivitást befolyásolja. A táblázat azt mutatja, mikor kerül egy közvetlen függőség a Maven által összeállított osztályútra (*classpath*).
+
+| Scope | Alkalmazáskód fordítása | Teszt fordítása és futtatása | Alkalmazás futási osztályútja | Példa |
 |---|---|---|---|---|
 | `compile` (alapértelmezett) | ✓ | ✓ | ✓ | Spring, Jackson |
 | `provided` | ✓ | ✓ | ✗ (a futtatókörnyezet adja) | Servlet API Tomcatben |
 | `runtime` | ✗ | ✓ | ✓ | JDBC-meghajtó |
-| `test` | csak a teszt fordításakor | ✓ | ✗ | JUnit, Mockito |
+| `test` | ✗ | ✓ | ✗ | JUnit, Mockito |
+
+**Külön kérdés, mi kerül a JAR-ba.** A szokásos Maven JAR a projekt saját osztályait és erőforrásait tartalmazza. A `runtime` függőségre futáskor szükség van, de az önálló terjesztéshez külön mellé kell tenni, vagy olyan csomagolást kell választani, amely a függőségeket is beépíti. A fenti tesztprojektben nincs `main` belépési pont, így a létrejött JAR nem önállóan indítható alkalmazás.
 
 **Szabványos könyvtárszerkezet:**
 
@@ -533,16 +614,16 @@ A **konvenció a konfiguráció helyett** elv miatt ezt nem kell beállítani, d
 
 **Tesztek a buildben:**
 
-- az egységteszteket a **Surefire** bővítmény futtatja a `test` fázisban (`*Test.java`),
-- az integrációs teszteket a **Failsafe** az `integration-test` és a `verify` fázisban (`*IT.java`).
+- A **Surefire** a `test` fázisban futtatja a teszteket. Az egyik alapértelmezett névminta a `*Test.java`.
+- A külön beállított **Failsafe** az `integration-test` fázisban futtatja az integrációs teszteket (például `*IT.java`), majd a `verify` fázisban értékeli ki az eredményt. A kettő között lezárható a tesztkörnyezet. A fenti POM nem állít be Failsafe-et, ezért a hat futás mind a Surefire-hez tartozik.
 
 **Csomagtípusok** (Programozás 4):
 
-- **JAR:** Java-osztályok és metaadatok, a `META-INF/MANIFEST.MF` fájllal,
-- **WAR:** webalkalmazás. Benne a `WEB-INF/web.xml`, a `WEB-INF/classes` és a `WEB-INF/lib` könyvtár. Servlet-konténerbe (például Tomcat) telepítjük,
+- **JAR** – Java-osztályok és erőforrások archívuma. A Maven-példában `META-INF/MANIFEST.MF` is készül.
+- **WAR** – webalkalmazás, amelyet például Tomcatbe telepítünk. Jellemző helyek a `WEB-INF/classes` és a `WEB-INF/lib`. A `WEB-INF/web.xml` telepítési leíró is itt lehet.
 - **EAR:** több modult (WAR, EJB-JAR) összefogó vállalati archívum, Java EE alkalmazásszerverre (például WildFly).
 
-A Spring Boot általában **futtatható JAR**-t készít beágyazott Tomcattel.
+Egy Spring Boot webalkalmazás például beágyazott Tomcattel és a függőségeket is tartalmazó futtatható JAR-ként terjeszthető.
 
 ### CI/CD – mikor történjen mindez?
 
@@ -560,16 +641,16 @@ Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak.
 
 - **„A commit parancs futtatása csakis az add parancs kiadása után lehetséges.”** (kapott PDF) Nem így van:
   - a `git commit -a` a követett fájlokat maga készíti elő,
-  - a `git commit <fájl>` a megnevezett fájlt,
+  - a `git commit <fájl>` egy már ismert fájl munkapéldányának tartalmát rögzítheti a többi előkészített módosítás kihagyásával,
   - a `--allow-empty` üres commitot is enged.
-  - Az igaz, hogy **új, követetlen** fájl csak `add` után kerül be. A próbatárolóban ellenőriztem.
+  - egy új, követetlen fájlt a szokásos munkamenetben előbb a `git add` paranccsal veszünk fel.
 - **„A commitnak van parent és child azonosítója.”** A commit csak a **szülei** azonosítóját tárolja. A gyerekeit nem ismeri, hiszen azok később jönnek létre, és a commit tartalma (így az azonosítója) nem változhat.
 - **„A rebase után a projekt története teljesen lineáris, nincsenek elágazások.”** A rebase csak az **adott ág** commitjait helyezi új alapra. A projekt többi ága, és a később szükséges merge-ök attól még elágazó történetet adnak.
 - **„Maven projekt életciklusai: validate, …, deploy, assembly.”** (kapott PDF) Ezek a **default életciklus fázisai**, nem életciklusok. Három életciklus van: clean, default, site. Az „assembly” nem fázis, hanem egy bővítmény (maven-assembly-plugin). A listából a verify és az integration-test is hiányzik.
 - **„A CI/CD a folyamatos integráció és a folyamatos szállítás egyesítése.”** A CD jelenthet **folyamatos szállítást** (kézi élesítési döntéssel) és **folyamatos élesítést** (automatikus élesítéssel) is. A kettőt meg kell különböztetni.
-- **„A fetch frissíti a helyi ágat.”** Csak a távoli követő ágat (`origin/develop`) frissíti. A helyi ág és a munkakönyvtár a merge-ig vagy rebase-ig változatlan. Ezt a pull végzi el egy lépésben.
+- **„A fetch rögtön átírja az aktuális ágat.”** A példában a `git fetch origin` az `origin/develop` helyi követő hivatkozást frissíti. A saját águnkra csak külön integráláskor kerül át a változás.
 - **„Elosztott rendszerben nincs központi tároló.”** Technikailag nincs kitüntetett tároló, de a csapat **megállapodás szerint** kijelöl egyet (GitHub, GitLab). Ez a különbség az eszköz és a munkafolyamat között.
-- **„A revert és a reset ugyanaz.”** A **revert** új, ellentétes commitot ad hozzá, ezért biztonságos megosztott ágon. A **reset** visszaállítja a mutatót, ezzel **átírja** a történetet, ezért közös ágon kerülendő.
+- **„A revert és a reset ugyanaz.”** A `revert` alaphelyzetben új commitban von vissza egy változást. A `reset <commit>` ágcsúcsot mozgathat. A `git reset -- fájl` csak az index megfelelő bejegyzését állítja vissza, és nem mozgatja az ágat.
 - **„A sikeres tesztelés bizonyítja, hogy a program hibátlan.”** A tesztelés csak a hibák **jelenlétét** mutathatja ki, a hiányukat nem (Dijkstra, ISTQB 1. alapelv).
 - **„A 100%-os kódlefedettség teljes tesztelést jelent.”** A lefedettség azt méri, mi **futott le**, nem azt, hogy az eredményt ellenőriztük-e. Egy assert nélküli teszt is növeli.
 
@@ -589,22 +670,27 @@ Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak.
 |Miért kell a hotfix a fejlesztési ágba is?|Különben a következő kiadás újra tartalmazhatja ugyanazt a hibát.|
 |Mi a különbség a Git Flow és a CI/CD között?|Az első az ágak és kiadások rendjét írja le, a második az integráció, ellenőrzés és szállítás gyakorlatát.|
 |Mit bizonyít egy sikeres build?|A beállított lépések sikerültek. A kimaradt tesztekről és az összes lehetséges bemenetről nem ad garanciát.|
-|Mi a különbség a revert és a reset között?|A revert új, ellentétes commitot ad hozzá. A reset visszaállítja a mutatót és átírja a történetet.|
+|Mi a különbség a revert és a reset között?|A `revert` alapesetben új, ellentétes commitot készít. A `reset <commit>` az ágat mozdítja, a fájlra korlátozott `reset` csak az indexet módosítja.|
 |Miért nem módosítható egy commit?|Az azonosítója a tartalomból és a szülőkből számolódik. A „módosítás” új commitot jelent.|
 |Mi a különbség a stub és a mock között?|A stub előre megadott választ ad. A mock azt is ellenőrzi, hogyan hívták meg.|
 |Miért nem jelent hibátlanságot a 100%-os lefedettség?|Csak azt méri, mi futott le, azt nem, hogy az eredményt ellenőriztük-e.|
-|Mit jelent a provided scope?|Fordításkor kell, de a futtatókörnyezet adja, ezért nem kerül a csomagba (például a Servlet API).|
+|Mit jelent a provided scope?|Fordításhoz és teszthez elérhető. Futáskor a környezet biztosítja, például a Servlet API-t a Tomcat.|
 |Mikor jobb a GitHub Flow a Git Flow-nál?|Ha folyamatosan élesítünk, és nem kell több kiadott verziót párhuzamosan támogatni.|
 
 ## Források és további olvasás
 
-* [Hivatalos tételsor, SPECALK-2022-3](../../README.md#specalk) és kapott kidolgozás, 1–6. oldal (helyi forrás).
+* [Hivatalos tételsor](../../README.md#specalk) – `spec-alk-2022-hu-221024020330.pdf`, 1. o., SPECALK-2022-3. Az összevetés alapja a `SPECALK_3.pdf`, 1–3. o. (verziókezelés), 4–6. o. (tesztelés, Maven és CI/CD).
 * Pro Git – [verziókezelési modellek](https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control), [távoli tárolók](https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes), [ágak egyesítése](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging), [rebase](https://git-scm.com/book/en/v2/Git-Branching-Rebasing). A commit pontos működéséhez lásd a [Git kézikönyvét](https://git-scm.com/docs/git-commit).
 * Vincent Driessen – [A successful Git branching model](https://nvie.com/posts/a-successful-git-branching-model/). Az eredeti Git Flow ábra és a kiadási szabályok.
 * Apache Maven – [Introduction to the Build Lifecycle](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html). A fázisok sorrendje és a bővítmények szerepe.
 * Red Hat – [What is CI/CD?](https://www.redhat.com/en/topics/devops/what-is-ci-cd). A kétféle CD összehasonlítása.
-* Programozás 4 – Verziókezelés, Maven, Tomcat előadás (Git-parancsok, merge/rebase/fast-forward ábrák, stash, cherry-pick, revert, POM, scope-ok, JAR/WAR/EAR) (helyi forrás).
+* `03_mavengit2.pdf` – 2–3. dia (modellek és a követett fájlok), 6–18. dia (Git és ágműveletek), 20–25. dia (Maven, POM, hatókörök), 31–34. dia (csomagolás).
+* `Szoftvertechnológiák 8.óra.pptx` – 5–10. és 12–14. dia (alapelvek, verifikáció, validáció, V-modell és szintek), 22–26. és 31–37. dia (technikák, piramis, TDD, CI/CD és lefedettség).
+* `hu_11_object_relation_frameworks_unittests.pptx` – 26–35. dia (Maven és projektszerkezet), 37–49. dia (JUnit, lefedettség, Mockito).
 * Pro Git – [elosztott munkafolyamatok](https://git-scm.com/book/en/v2/Distributed-Git-Distributed-Workflows), [Git-objektumok](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects).
 * Apache Maven – [Introduction to the Dependency Mechanism](https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html) (scope-ok).
-* ISTQB Certified Tester Foundation Level Syllabus (a tesztelés alapelvei, tesztszintek, tesztelési technikák); M. Cohn: *Succeeding with Agile* (tesztpiramis); K. Beck: *Test-Driven Development by Example*.
-* [Semantic Versioning 2.0.0](https://semver.org/).
+* [ISTQB CTFL 4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) – 1.2–1.3. fejezet (hibák és alapelvek), 2.2. fejezet (szintek, megerősítő és regressziós teszt), 4.2–4.3. fejezet (technikák és lefedettség).
+* [JUnit 5.12.2 – tesztpéldányok és paraméterezés](https://docs.junit.org/5.12.2/user-guide/index.html), [Mockito – a hívások ellenőrzése](https://site.mockito.org/javadoc/current/org/mockito/Mockito.html), [Spring Boot – tesztelhető alkalmazásrészek](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html).
+* [SemVer 2.0.0, 6–8. pont](https://semver.org/), [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow).
+* Git kézikönyv – [pull](https://git-scm.com/docs/git-pull), [stash](https://git-scm.com/docs/git-stash), [reset](https://git-scm.com/docs/git-reset), [gitignore](https://git-scm.com/docs/gitignore), [címkék](https://git-scm.com/book/en/v2/Git-Basics-Tagging), [objektumok tömörítése](https://git-scm.com/book/en/v2/Git-Internals-Packfiles).
+* Apache Maven – [Surefire](https://maven.apache.org/plugins/maven-surefire-plugin/examples/inclusion-exclusion.html), [Failsafe](https://maven.apache.org/surefire/maven-failsafe-plugin/), [függőségeket tartalmazó JAR](https://maven.apache.org/plugins/maven-assembly-plugin/descriptor-refs.html#jar-with-dependencies).
