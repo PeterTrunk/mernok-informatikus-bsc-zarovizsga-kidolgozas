@@ -26,8 +26,8 @@ Egy réteg **interfésze** a kívülről igénybe vehető műveleteket és az az
 
 | Felépítés | Hol mi fut? | Jellemző |
 |---|---|---|
-| **Egyszintű** (*1-tier*) | minden egy gépen: felület, logika, adat (például egy asztali alkalmazás helyi fájllal) | egyszerű, de nem többfelhasználós, és a munkaállomás meghibásodása adatvesztést okoz |
-| **Kétszintű** (*2-tier*, kliens–szerver) | **vastag kliens** (felület + üzleti logika) és adatbázis-szerver; vagy terminál és központi gép | Minden kliensre telepíteni kell a logikát, a változás nehezen terjed. Az adatbázis közvetlenül a kliensnek nyitott. |
+| **Egyszintű** (*1-tier*) | minden egy gépen: felület, logika, adat (például egy asztali alkalmazás helyi fájllal) | egyszerűen telepíthető, közös használatnál nehezebb az adatmegosztás, mentés hiányában a géphiba adatvesztést okozhat |
+| **Kétszintű** (*2-tier*, kliens–szerver) | **vastag kliens** (felület + üzleti logika) és adatbázis-szerver; vagy terminál és központi gép | Vastag kliensnél minden kliensre telepíteni kell a logikát, a változás nehezen terjed. Az adatbázis közvetlenül a kliensnek nyitott. |
 | **Háromszintű** (*3-tier*) | **vékony kliens** (böngésző) – alkalmazásszerver (üzleti logika) – adatbázis-szerver | a ma tipikus webes felépítés: a logika központi, a kliens nem éri el közvetlenül az adatbázist |
 | **N-szintű** | további szintek: terheléselosztó, webszerver, alkalmazásszerver, gyorsítótár, üzenetsor, külső szolgáltatások | skálázható, de bonyolultabb üzemeltetés |
 | **Mikroszolgáltatások** | Sok, önállóan telepíthető szolgáltatás, mindegyik saját rétegekkel és saját adattárral, hálózaton (REST, üzenetek) kommunikálnak. | független fejlesztés és skálázás, cserébe elosztott rendszer minden nehézségével |
@@ -49,7 +49,7 @@ flowchart LR
     D -- "JDBC / SQL" --> DB
 ```
 
-*A keretek a telepítési szintek (tier), bennük a logikai rétegek (layer). A középső szinten a három réteg ugyanabban a folyamatban fut, a hívás közöttük egyszerű metódushívás. A szintek között hálózati protokoll (HTTP, JDBC) van.*
+*A keretek a telepítési szintek (tier), bennük a logikai rétegek (layer). A középső szinten a három réteg ugyanabban a folyamatban fut, a hívás közöttük egyszerű metódushívás. A böngésző HTTP-n kommunikál. A szerveren a JDBC egy Java API, az illesztőprogram beszéli az adatbázis hálózati protokollját.*
 
 A Programozás 4 összefoglaló ábrája ugyanezt négy elemmel rajzolja:
 
@@ -87,13 +87,12 @@ Nagyobb alkalmazásban az üzleti réteg tovább bontható. Az **alkalmazási sz
 
 **Keresztmetszeti szempontok** (*cross-cutting concerns*):
 
-- mindegyik rétegben szükség van rájuk: **naplózás, jogosultságkezelés, tranzakciókezelés, gyorsítótár, hibakezelés**,
-- ezeket nem érdemes minden metódusba kézzel beírni.
-- A Spring ezeket **AOP-vel** (proxykkal) a rétegek köré teszi:
-  - `@Transactional` a szolgáltatáson,
-  - `@PreAuthorize` vagy `@Secured` a metóduson,
-  - `@ControllerAdvice` a webes hibakezeléshez.
-- Lásd Prog5 00. és 07. tétel: **a tranzakcióhatár a service rétegen** húzódik. Így minden belépési pont (web, REST, Vaadin, ütemezett job) ugyanazt az atomi műveletet kapja.
+- A naplózás, a jogosultságkezelés és a hibakezelés több réteget érinthet. Egy üzleti művelethez viszont érdemes egyértelmű tranzakcióhatárt választani.
+- Springben egy proxy a célobjektum hívása elé és mögé további műveleteket illeszthet.
+  - A `@Transactional` a tranzakció kezelését írja elő.
+  - A `@PreAuthorize` az engedélyezett metódusvédelem mellett a belépés előtt ellenőrzi a jogosultságot.
+- A `@ControllerAdvice` másként működik. A Spring MVC a regisztrált `@ExceptionHandler` metódusok között keres a kivételhez illő hibakezelőt.
+- **Miért a szolgáltatásnál induljon a tranzakció?** Ha a könyv és a hozzá tartozó naplóbejegyzés mentése összetartozik, ugyanabban az adatbázis-tranzakcióban kell sikerülniük. Két külön véglegesített repository-hívásnál a második hibája után az első változtatás megmaradna. Alapértelmezett `REQUIRED` esetén a szolgáltatás csatlakozik a már futó tranzakcióhoz, vagy újat nyit. Proxyalapú működéskor a saját objektumon belüli `this.ment()` hívás elkerüli a proxyt, így a belső metódus annotációja önmagában nem indít új tranzakciót.
 
 **Milyen objektumok mennek át a réteghatárokon?** A Programozás 4 adatbázis-előadás ábrája szerint:
 
@@ -104,8 +103,8 @@ A gyakorlatban:
 
 | Objektum | Hol él? | Miért külön? |
 |---|---|---|
-| **Entitás** (`@Entity Book`) | adatelérés és üzleti réteg | A táblaszerkezetet tükrözi, a JPA kezeli (lusta betöltés, változáskövetés). |
-| **DTO** (*Data Transfer Object*, például `BookDto`) | megjelenítés és API | Csak azt a mezőt adja ki, amit a kliensnek látnia kell (például jelszó-hash nélkül), és validációs annotációkat hordoz. Az API-szerződés nem változik, ha a tábla igen. |
+| **Entitás** (`@Entity Book`) | adatelérés és üzleti réteg | Perzisztens állapotot képez le. A JPA az általa kezelt példányok módosításait követi. |
+| **DTO** (*Data Transfer Object*, például `BookDto`) | megjelenítés és API | Csak azt a mezőt adja ki, amit a kliensnek látnia kell (például jelszó-hash nélkül), és validációs annotációkat hordoz. Az API-szerződés változatlan maradhat, ha a tábla igen. |
 | **Nézetmodell, űrlap-objektum** | felület | A képernyőhöz igazított adat, például egy legördülő lista elemei. |
 
 A DTO és az entitás közötti átalakítás (*mapping*) kézzel vagy eszközzel (MapStruct) történik, jellemzően a szolgáltatásban vagy a controllerben.
@@ -155,7 +154,7 @@ Az MVC és a háromrétegű architektúra együtt használható. A View és a Co
 Az MVC architekturális minta. Trygve Reenskaug írta le 1979-ben a Smalltalk-80 grafikus felületeihez.
 
 - Fő újítása, hogy **egy modellhez több nézet** tartozhat.
-- A modell változásáról a nézetek a **megfigyelő** (*Observer*) minta szerint értesülnek.
+- A klasszikus interaktív MVC-ben a modell értesítheti a nézeteket a **megfigyelő** (*Observer*) mintával. Webes MVC-ben elegendő lehet egy kérésre egyszer előállítani a nézetet.
 
 | Minta | Ki beszél a nézettel? | Jellemző hely |
 |---|---|---|
@@ -172,11 +171,11 @@ Az MVC architekturális minta. Trygve Reenskaug írta le 1979-ben a Smalltalk-80
 
 A **Spring MVC** ugyanezt egységesíti:
 
-- a **DispatcherServlet** az egyetlen front controller,
+- a **DispatcherServlet** a hozzá irányított kérések központi belépési pontja (*front controller*),
 - a `@Controller` metódusok kezelik a kéréseket,
 - a `Model` hordozza az adatot,
 - a **ViewResolver** választ nézetet (JSP, Thymeleaf).
-- REST esetén nincs nézet: a `@RestController` a választestbe JSON-t ír (Prog5 01. és 09. tétel).
+- `@RestController` esetén általában nincs sablonfeldolgozás. A visszaadott objektumból egy üzenetkonverter állítja elő a választestet, például JSON-t.
 
 ## 5. Vizsgán bemutatható példa – könyv mentése a Prog5 könyvtári alkalmazásában
 
@@ -190,15 +189,15 @@ Kezelő → BookFormView → BookService.save → BookRepository.save
 ```
 
 1. **Felhasználói szándék.** A kezelő kitölti a könyvűrlapot, majd a Mentés gombra kattint. A BookFormView eseménykezelője elindítja a mentést. A Binder ellenőrzi a mezőkhöz megadott feltételeket, és érvényes űrlapnál a Book objektumba írja az értékeket. Sikertelen ellenőrzésnél a nézet nem hívja meg a szolgáltatást.
-2. **Szolgáltatáshívás.** A nézet átadja a könyvet a BookService.save műveletnek. A BookServiceImpl mentési metódusán előírt MANAGE szerepkört a szolgáltatáshatáron ellenőrzik. Ennek azért van jelentősége, mert egy felületi gomb elrejtése csak azt szabályozza, mit lát a felhasználó. A mentés engedélyezésének minden, a szolgáltatáson keresztül érkező hívásra érvényesülnie kell.
+2. **Szolgáltatáshívás.** A nézet átadja a könyvet a BookService.save műveletnek. A `SecurityConfig` bekapcsolja a metódusvédelmet (`@EnableMethodSecurity`). A `BookServiceImpl.save` előtti `@PreAuthorize("hasRole('MANAGE')")` a proxyn át érkező hívást ellenőrzi. Ennek azért van jelentősége, mert egy felületi gomb elrejtése csak azt szabályozza, mit lát a felhasználó. A mentés engedélyezésének minden, a szolgáltatáson keresztül érkező hívásra érvényesülnie kell.
 3. **Tárolás.** Engedélyezett mentéskor a szolgáltatás meghívja a BookRepository.save műveletet. A gyakorlatban a bekötött InMemoryBookRepository másolatot készít, új könyvnél azonosítót oszt ki, majd az azonosítóhoz rendeli a könyvet egy memóriabeli gyűjteményben.
 4. **Visszajelzés.** A sikeres szolgáltatáshívás után az űrlap a BookListView nézetre navigál. A felület dönt a következő képernyőről, a repository feladata a tárolással véget ért.
 
-**Mit mutat meg ez a példa az architektúráról?** A forráskódban a szolgáltatás a BookRepository interfészt kapja meg, és a kiválasztott implementáció a „mock” nevű memóriabeli tároló. Ezért a mentett adatok az alkalmazás újraindításával elvesznek. A projektben a DbBookRepository műveletei még megvalósításra várnak. Tartós tárolásra áttéréskor ezeket kellene megírni, tesztelni és ezt a megvalósítást bekötni. Az űrlap továbbra is ugyanazt a BookService.save műveletet hívhatná. Így konkrétan megmondható, hol jelentkezik a rétegezés előnye és mennyi munka marad a cserénél.
+**Mit mutat meg ez a példa az architektúráról?** A forráskódban a szolgáltatás a BookRepository interfészt kapja meg, és a kiválasztott implementáció a konstruktor `@Qualifier("mock")` jelölése alapján a memóriabeli tároló. Ezért a mentett adatok az alkalmazás újraindításával elvesznek. Az űrlap megnyitásakor is másolatot kapunk. Ha átírjuk a címet és mentés nélkül visszalépünk, a tárolt cím változatlan marad. A `DbBookRepository.save` jelenleg `UnsupportedOperationException` kivételt dob. Tartós tárolásra áttéréskor ezeket kellene megírni, tesztelni és ezt a megvalósítást bekötni. Az űrlap továbbra is ugyanazt a BookService.save műveletet hívhatná. Így konkrétan megmondható, hol jelentkezik a rétegezés előnye és mennyi munka marad a cserénél.
 
 ### Ugyanez Spring Boot REST-tel, adatbázissal
 
-A Prog5 REST- és JPA-tételek mintájára a könyvmentés háromrétegű Spring Boot változata:
+A következő változat **külön tervezési példa** új könyv felvételére. A fenti gyakorlatban nincs ISBN-mező vagy ilyen REST-végpont. Itt egy ISBN-hez egy könyvleírás tartozik, a fizikai példányokat külön kezelnénk. A kódrészletekből az importok, a konfiguráció és a hibakezelők kimaradtak. Feltételezzük, hogy a metódusvédelem és a kérésellenőrzés aktív, az adatbázisban pedig ténylegesen létezik az ISBN egyediségi megszorítása.
 
 ```text
 hu.pte.konyvtar
@@ -214,10 +213,19 @@ public class Book {
     @Id @GeneratedValue private Long id;
     @Column(nullable = false) private String title;
     @Column(nullable = false, unique = true) private String isbn;
-    // konstruktor, getterek ...
+    protected Book() {} // JPA
+    public Book(String title, String isbn) { this.title = title; this.isbn = isbn; }
+    public Long getId() { return id; }
+    public String getTitle() { return title; }
+    public String getIsbn() { return isbn; }
 }
 
-public record BookDto(Long id, @NotBlank String title, @NotBlank String isbn) {}
+public record CreateBook(@NotBlank String title, @NotBlank String isbn) {}
+public record BookDto(Long id, String title, String isbn) {}
+public interface BookService { BookDto save(CreateBook dto); }
+public class DuplicateIsbnException extends RuntimeException {
+    public DuplicateIsbnException(String isbn) { super(isbn); }
+}
 
 public interface BookRepository extends JpaRepository<Book, Long> {   // Spring Data JPA
     boolean existsByIsbn(String isbn);                                // a metódusnévből lesz a lekérdezés
@@ -231,7 +239,7 @@ public class BookServiceImpl implements BookService {
     @Override
     @Transactional                                   // a tranzakcióhatár a szolgáltatáson
     @PreAuthorize("hasRole('MANAGE')")               // a jogosultság a szolgáltatáshatáron
-    public BookDto save(BookDto dto) {
+    public BookDto save(CreateBook dto) {
         if (repo.existsByIsbn(dto.isbn()))           // üzleti szabály
             throw new DuplicateIsbnException(dto.isbn());
         Book saved = repo.save(new Book(dto.title(), dto.isbn()));
@@ -246,7 +254,7 @@ public class BookController {
     public BookController(BookService service) { this.service = service; }
 
     @PostMapping
-    public ResponseEntity<BookDto> create(@Valid @RequestBody BookDto dto) {   // formai ellenőrzés
+    public ResponseEntity<BookDto> create(@Valid @RequestBody CreateBook dto) {   // formai ellenőrzés
         BookDto saved = service.save(dto);
         return ResponseEntity.created(URI.create("/api/books/" + saved.id())).body(saved);
     }
@@ -263,35 +271,41 @@ sequenceDiagram
     participant DB as Adatbázis
     K->>SEC: POST /api/books + JSON
     SEC->>C: hitelesített kérés
-    C->>C: @Valid: üres cím → 400
+    Note over C: A sikeres ágon a bemenet érvényes
     C->>S: save(dto)
-    Note over S: proxy: jogosultság (403),<br/>tranzakció indul
+    Note over S: A proxy engedélyezi a hívást,<br/>ebben a példában új tranzakció indul
     S->>R: existsByIsbn / save(book)
-    R->>DB: SELECT / INSERT
-    DB-->>R: új azonosító
-    R-->>S: Book
-    Note over S: COMMIT
+    R->>DB: SELECT ISBN ellenőrzéshez
+    DB-->>R: Nincs ütközés
+    R-->>S: Mentett Book azonosítóval
+    Note over S,DB: INSERT legkésőbb a flush során,<br/>sikeres COMMIT a válasz előtt
     S-->>C: BookDto
     C-->>K: 201 Created + Location
 ```
 
-**Melyik hiba hol keletkezik?**
+A `save` új entitásnál általában `persist`, meglévőnél `merge` művelethez vezet. A visszaadott példányt használjuk, mert `merge` esetén eltérhet az átadott objektumtól. A mentési hívás visszatérése még nem jelenti a tranzakció véglegesítését.
+
+**Mi történik két egyidejű kéréssel?** Mindkettő kaphat `false` választ az `existsByIsbn` hívásra. A `UNIQUE` megszorítás zárja ki a két azonos ISBN-t. Az ütközés az SQL végrehajtásakor, akár csak a tranzakció végén derül ki. Az alkalmazásnak ezt az egyedi ütközést kell felismernie, más adatbázishibákat külön kezelve.
+
+**Melyik hiba hol keletkezik?** A táblázat a tervezett HTTP-válaszokat mutatja.
 
 | Hiba | Réteg | Válasz |
 |---|---|---|
 | hiányzik a cím | megjelenítés (`@Valid`) | 400 Bad Request |
-| nincs MANAGE szerepkör | üzleti réteg határa (`@PreAuthorize`) | 403 Forbidden |
-| már létező ISBN | üzleti szabály a szolgáltatásban | a `@ControllerAdvice` 409 Conflict-ra fordítja |
-| adatbázishiba | adatelérés | a tranzakció visszagördül, 500 |
+| hitelesített felhasználó MANAGE szerepkör nélkül | üzleti réteg határa (`@PreAuthorize`) | 403 Forbidden |
+| már létező ISBN | előzetes ellenőrzés vagy adatbázis-megszorítás | mindkét hibához külön beállított hibakezelés ad 409 Conflict választ |
+| váratlan adatbázishiba | adatelérés | a hibát naplózzuk, a kliens általános 500-as választ kap |
+
+Alapértelmezésben a tranzakciós metódusból kilépő `RuntimeException` (így a fenti üzleti kivétel) vagy `Error` visszagörgetést vált ki. Ellenőrzött kivételre szükség esetén külön szabályt adunk meg, például `rollbackFor` segítségével.
 
 **Rétegenkénti tesztelés** (Spring Boot):
 
 - **egységteszt** a szolgáltatásra, mockolt repositoryval (Mockito): az ISBN-ütközés szabálya adatbázis nélkül ellenőrizhető,
 - **`@WebMvcTest(BookController.class)`:** csak a webréteg töltődik be, a szolgáltatás `@MockitoBean` helyettesítő. Itt a JSON, a 400-as válasz és a státuszkódok ellenőrizhetők,
-- **`@DataJpaTest`:** csak a JPA-réteg, beágyazott vagy Testcontainers-adatbázissal. A lekérdezésszármaztatás és a megszorítások ellenőrizhetők,
+- **`@DataJpaTest`:** csak a JPA-réteg, beágyazott vagy Testcontainers-adatbázissal. A lekérdezésszármaztatás és a megszorítások ellenőrizhetők. A halasztott SQL miatt az ütközés próbájában kérjünk `flush()`-t,
 - **`@SpringBootTest`:** a teljes alkalmazás, integrációs teszt.
 
-A rétegezés éppen ezt teszi lehetővé: mindegyik szelet önállóan, gyorsan tesztelhető.
+A webes tesztben a szolgáltatást helyettesítjük, ezért ebből nem derül ki, hogy a valódi szolgáltatás visszautasítja-e a jogosulatlan mentést. Ezt a Spring által létrehozott proxyn át, megfelelő szerepkörrel és nélküle is tesztelni kell.
 
 ### A Programozás 4 előadás nagyvállalati szemszöge
 
@@ -301,8 +315,8 @@ Az „Architektúra, többrétegű rendszerek és a Java” előadás a rétegez
 
 | Szabály | Mit jelent a könyvtári példában? |
 |---|---|
-| **Üzleti logika a megjelenítési rétegen tilos.** | A „kölcsönzött példány nem törölhető” szabály a szolgáltatásban van, nem a Vaadin-nézetben vagy a JavaScriptben. |
-| **Az adatellenőrzés csak a megjelenítési rétegen tilos.** | A böngésző jelezheti a hiányzó címet (kényelem), de a szerver **újra ellenőriz**. A SPECALK-03 hotfix-példája éppen ezt mutatja: a 0-t a böngésző tiltotta, az API-n át mégis bejutott. |
+| **Üzleti logika a megjelenítési rétegen tilos.** | A „kölcsönzött példány nem törölhető” szabály a szolgáltatásba kerülne, nem a Vaadin-nézetben vagy a JavaScriptben. |
+| **Az adatellenőrzés csak a megjelenítési rétegen tilos.** | A böngésző jelezheti a hiányzó címet (kényelem), de a szerver **újra ellenőriz**. |
 | **Az erőforrásréteg közvetlen kiajánlása tilos.** | A kliens nem kap adatbázis-kapcsolatot vagy táblát. Minden a szolgáltatáson (webszolgáltatáson) keresztül megy, lásd SPECALK-05. |
 | **A központi és az erőforrásréteg skálázható legyen.** | Az alkalmazásszerverből több példány futhat terheléselosztó mögött, az adatbázis fürtözhető vagy replikálható. |
 | **A megjelenítési réteg replikálható legyen.** | Az állapotmentes webréteg tetszőleges számú példányban futhat. Ezért nem szabad a munkamenet-állapotot egyetlen szerver memóriájába zárni. |
@@ -311,14 +325,14 @@ Az „Architektúra, többrétegű rendszerek és a Java” előadás a rétegez
 
 - **Front-end:** a felhasználói felület. Ideális esetben kevés üzleti logika van benne, ergonomikus elrendezés, „3 kattintás” szabály: minden funkció legfeljebb három kattintással elérhető.
 - **Back-end:** a perzisztens tár (többnyire relációs adatbázis) és az üzleti logika. Ez lehet Java (EJB, Spring-szolgáltatás) vagy **adatbázisban tárolt eljárás** (PL/SQL, lásd SPECALK-02).
-- **Middleware:** jellemzően webszolgáltatás, amely a back-endet hívja, és a front-end mellett más back-endek is használják.
+- **Middleware** a különböző komponensek együttműködését támogató szoftver, például üzenetközvetítő vagy távoli hívást megvalósító keretrendszer.
 
 **Rendszerkapcsolati elemek egy Java alkalmazásszerverben:**
 
-- **DataSource és kapcsolatkészlet** (*connection pool*): az alkalmazásszerver előre megnyitott, paraméterezett számú adatbázis-kapcsolatot ad kölcsön az adatelérési rétegnek. Spring Bootban ez a HikariCP.
+- **DataSource és kapcsolatkészlet** (*connection pool*): az alkalmazásszerver előre megnyitott, paraméterezett számú adatbázis-kapcsolatot ad kölcsön az adatelérési rétegnek. Spring Bootban gyakori megvalósítás a HikariCP.
 - **JNDI:** névszolgáltatás, amelyen az alkalmazás név szerint kéri el például a DataSource-t.
-- **JAAS:** az alkalmazásszerverbe integrált hitelesítés és jogosultságkezelés (Prog4 11. előadás).
-- **Az alkalmazásszerver** (Tomcat, WildFly, WebLogic) több WAR, JAR vagy EAR alkalmazást futtat, kérésenként külön szálon. Az előadás szerint saját szálat indítani tilos, mert a szálkezelés a konténeré.
+- **JAAS** a Java hitelesítési és jogosultságkezelési keretrendszere.
+- A **Tomcat** szervletkonténer, például WAR formátumú webalkalmazást futtat. Teljes vállalati alkalmazásszerver, például a WildFly, EAR csomagot is kezel. A szinkron kérések gyakran szálkészletből kapnak kiszolgáló szálat. Háttérfeladathoz a környezet által kezelt végrehajtót célszerű használni.
 
 **Környezetek** – ugyanaz a rétegzett alkalmazás több példányban fut, egyre szigorúbb ellenőrzéssel:
 
@@ -334,7 +348,7 @@ flowchart LR
 
 **További szempontok az előadásból:**
 
-- **Kötegelt** (*batch*) feldolgozás: éjszakai zárás, tükörrendszerek, indítás utáni bedolgozás, szinkron és aszinkron folyamatok. Ezek is az üzleti réteget használják, nem közvetlenül a táblákat.
+- **Kötegelt** (*batch*) feldolgozás: éjszakai zárás, tükörrendszerek, indítás utáni bedolgozás, szinkron és aszinkron folyamatok. Ugyanazokat az üzleti szabályokat érdemes itt is érvényesíteni.
 - **Adatbázis-verziókezelés:** a sémát létrehozó és módosító szkriptek kerülnek a verziókezelőbe (az adatok nem, kivéve a paraméter- és konfigurációs táblákat). Eszköz például a Flyway és a Liquibase.
 - **Architektúratervezéskor** a kérdések:
   - milyen adatokra épül az alkalmazás, és milyen saját adatai lesznek,
@@ -355,7 +369,7 @@ flowchart LR
 | Mi bizonyítja a példában, hogy az adatelérés külön feladat? | A szolgáltatás a BookRepository műveleteit ismeri. A tároláshoz használt gyűjteményt és az azonosító kiosztását a konkrét repository kezeli. |
 | Mi a különbség a layer és a tier között? | A layer logikai felelősségi egység, a tier telepítési (futtatási) egység. Egy tieren több layer is futhat. |
 | Miért nem az entitást adjuk vissza az API-n? | A DTO elrejti a belső mezőket, rögzíti az API-szerződést, és elkerüli a lusta betöltés okozta hibákat. |
-| Hol a helye a `@Transactional`-nek és miért? | A szolgáltatáson: így minden belépési pont ugyanazt az atomi műveletet kapja, és a tranzakció nem marad nyitva a nézet előállítása alatt. |
+| Hol lehet a tranzakcióhatár? | A teljes üzleti műveletet szervező szolgáltatásnál. Meglévő külső tranzakcióhoz csatlakozva a véglegesítés a külső határon történik. |
 | Mi a különbség az MVC és az MVVM között? | Az MVVM-ben a nézet adatkötéssel kapcsolódik a nézetmodellhez, és nincs controller, amely a nézetet frissítené. |
 | Hogyan teszteled csak a webréteget? | `@WebMvcTest` mockolt szolgáltatással: a JSON, a validáció és a státuszkódok ellenőrizhetők adatbázis nélkül. |
 
@@ -369,17 +383,18 @@ Ezek az örökölt jegyzetben is előfordulnak.
 - **„MVC: a modell része az adatbázis is.”** A modell az alkalmazás állapota és logikája (objektumok). Az adatbázis a tartós tár, amelyet az adatelérési réteg ér el. Az MVC a **megjelenítési** réteg mintája, nem a teljes architektúráé.
 - **„Az MVC talán az első tervezési minta.”** Az MVC **architekturális** minta (1979, Smalltalk). A „tervezési minta” kifejezés a GoF-könyvhöz (1994) kötődik, amely az MVC-t több mintából (Observer, Strategy, Composite) felépülőként elemzi.
 - **„Middleware = web service.”** A middleware tágabb fogalom: alkalmazásszerver, üzenetsor (JMS, Kafka, RabbitMQ), RPC-keretrendszer, API-átjáró. A webszolgáltatás csak egy formája.
-- **„Konkurens műveletek: a szerver értesíti a vesztes klienst.”** Ez az **optimista zárolás** (verziómező, például JPA `@Version`) eredménye. Nem jár automatikusan a rétegezéssel, külön meg kell valósítani.
+- **„A rétegezés megoldja az egyidejű szerkesztést.”** Külön megoldás kell. Optimista zárolásnál például a JPA `@Version` segítségével felismerheti az elavult módosítást. Az alkalmazás feladata jelezni az ütközést a kliensnek.
 - **„Minél több réteg, annál jobb.”** A pusztán továbbító rétegek („anemikus” szolgáltatások, felesleges absztrakciók) a kód követését nehezítik. Kis CRUD-alkalmazásnál a laza rétegezés is elég lehet.
-
 
 ## Források
 
-- A tétel szövege és az eredeti áttekintés. A kapott PDF 1–3. oldala az előnyöket és a rétegeket, 3–5. oldala az MVC-t és az architektúraábrákat tárgyalja. [Hivatalos tételsor](../../README.md#specalk) · Kapott SPECALK 4 (helyi forrás)
-- A mentési útvonal a saját Prog5 gyakorlatban. A nézetben a save metódust, a szolgáltatásban a jogosultsági feltételt és a repository kiválasztását keresd. BookFormView (helyi forrás) · BookServiceImpl (helyi forrás)
-- Az adattárolás szerződése és megvalósításai. BookRepository (helyi forrás) · InMemoryBookRepository (helyi forrás) · DbBookRepository (helyi forrás)
-- Programozás 4 – 5. előadás: Architektúra, többrétegű rendszerek és a Java (környezetek, front-end/back-end/middleware, rendszerkapcsolati elemek, a rétegek elválasztásának szabályai) (helyi forrás)
-- Programozás 4 – Összefoglaló („Logikai rétegek” ábra), Adatbázis-kezelés („Az adatbázis réteg elhelyezkedése”: üzleti és perzisztens objektumok), Servlet és JSP előadás (alkalmazásszerverek, JAR/WAR/EAR) (helyi forrás)
-- A saját Prog5-kidolgozásaid: 00 Spring (sztereotípia-annotációk, AOP, tranzakciós proxy), 01 Spring MVC (DispatcherServlet), 07 Spring JDBC (a tranzakcióhatár a service rétegen), 08 JPA, 09 REST (DTO, ResponseEntity) (helyi forrás)
-- M. Fowler: *Patterns of Enterprise Application Architecture* (Layering, Service Layer, Data Transfer Object, Repository); A. Cockburn: *Hexagonal Architecture* (2005); T. Reenskaug: *MVC* (1979)
-- Spring Boot Reference – *Testing* (`@WebMvcTest`, `@DataJpaTest`, `@SpringBootTest`)
+- [Hivatalos tételsor](../../README.md#specalk) – `spec-alk-2022-hu-221024020330.pdf`, SPECALK-2022-4. Összevetéshez `SPECALK_4.pdf`, 1–5. o.
+- `05_session.pdf` – Prog4, 5–9., 18–20. o. (architektúra, réteghatárok).
+- `10_db.pdf` – Prog4, 6. és 18. o. (tranzakció és adatelérés).
+- `13_összefoglaló.pdf` – Prog4, 9. o. (logikai rétegek).
+- `00_spring.pdf` – Prog5, 9–18. o. (IoC, AOP).
+- `01_spring.pdf` – Prog5, 7. o. (MVC).
+- `08_sping_jpa.pdf` – Prog5, 2–7. o. (JPA és repository).
+- [Spring – tranzakciós proxy](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html), [Visszagörgetés](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html), [Spring Data JPA – save](https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html), [Fowler – rétegek](https://martinfowler.com/bliki/PresentationDomainDataLayering.html).
+- Prog5, könyvtárgyakorlat – `BookFormView.java` (85–90. sor), `SecurityConfig.java` (`@EnableMethodSecurity`), `BookServiceImpl.java` (konstruktor és `save`), `BookRepository.java`, `InMemoryBookRepository.java` (19–35. sor), `DbBookRepository.java` (`save`), `Book.java` (mezők és másoló konstruktor).
+- [Spring Security – metódusvédelem](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html), [Spring MVC – hibakezelés](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html).
