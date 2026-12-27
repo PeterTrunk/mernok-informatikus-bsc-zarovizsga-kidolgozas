@@ -100,6 +100,8 @@ Az **alapértelmezett útvonal** IPv4-ben 0.0.0.0/0. Nulla kezdőbit egyezését
 
 A **lebegő statikus útvonal** (*floating static route*) tartalék. Ugyanahhoz a prefixhez az elsődleges útvonalénál nagyobb adminisztratív távolságot állítunk be. Például egy 110-es OSPF-út mellett a 130-as statikus út csak az elsődleges út kiesésekor nyerhet, ha a következő ugrása elérhető és nincs nála jobb jelölt.
 
+A **szabályalapú útválasztás** (*policy-based routing*, PBR) kivétel a célcím alapú döntés alól. Az üzemeltető által megadott szabály a forráscím, a protokoll vagy a port alapján is választhat következő ugrást. Például a vendéghálózat forgalmát másik internetkijáraton küldheti ki, mint a vállalati forgalmat. Ami egyik szabálynak sem felel meg, az a szokásos táblakeresés szerint halad tovább.
+
 **Így néz ki egy útválasztási tábla** (Cisco, `show ip route`, rövidítve):
 
 ```text
@@ -142,6 +144,8 @@ flowchart TD
 | **Elszigetelt adaptív** | csak a saját megfigyelései alapján dönt. *Forró krumpli:* a legrövidebb sorú kimenetre. *Fordított tanulás:* a beérkező csomag forráscíméből és ugrásszámából tanulja meg, merre van a feladó (a switchek MAC-tanulása is ilyen). | nincs vezérlőforgalom / nem lát rá az egész hálózatra |
 | **Elosztott adaptív** | a routerek rendszeresen információt cserélnek a szomszédaikkal, mindegyik maga számol | **ez a mai gyakorlat**, skálázható és hibatűrő |
 
+Az adaptív algoritmus sem a hálózat pillanatnyi állapotát látja, hanem azt, amit a legutóbbi üzenetek hoztak. A gyakoribb frissítés frissebb képet ad, de több sávszélességet és feldolgozást igényel. A frissítési gyakoriság ezért kompromisszum.
+
 ## 5. Dinamikus útválasztó protokollok
 
 Az **autonóm rendszer (AS)** egységes útválasztási politika szerint működő hálózatok együttese, saját AS-számmal. A belső útválasztó protokollok (**IGP**: RIP, OSPF, EIGRP, IS-IS) egy AS-en belül működnek, és a legjobb (legolcsóbb) utat keresik. Az autonóm rendszerek közötti útvonalcserét (**EGP**) az interneten a **BGP** végzi, ahol a **szabályok** (üzleti politika) is számítanak. A protokollokat az alapján is megkülönböztetjük, hogy a router mit tud meg a szomszédaitól, és ebből hogyan dönt.
@@ -150,7 +154,7 @@ Az **autonóm rendszer (AS)** egységes útválasztási politika szerint működ
 
 A router a szomszédaitól megtudja, hogy azok milyen költséggel érik el az egyes hálózatokat. Egy szomszédon át vezető út költségéhez hozzáadja a szomszéd elérésének költségét, majd a legkisebb összeget választja. Ez a **Bellman–Ford-elv**: *d(cél) = min (c(szomszéd) + d_szomszéd(cél))*. Ha két szomszéd 2, illetve 4 ugrást hirdet, és hozzájuk egy-egy ugrás az út, akkor 3 és 5 közül a 3-at választjuk. A router a topológiát nem ismeri, csak azt, hogy „merre, milyen messze” (*routing by rumor*).
 
-A RIP metrikája az **ugrásszám**. **A legnagyobb elérhető távolság 15, a 16 már elérhetetlent jelent.** Ezért a RIP csak kis hálózatokba való. Az időszakos frissítés névleg **30 másodpercenként** az adott interfészen hirdethető összes útvonalat tartalmazza (UDP 520-as port). A **RIPv1 osztályos**: nem továbbítja a maszkot, broadcastként hirdet, és nincs hitelesítése. A **RIPv2 osztály nélküli**: a maszkot is hirdeti, így VLSM-et és CIDR-t is kezel, multicastként (224.0.0.9) hirdet, és hitelesítést is támogat.
+A RIP metrikája az **ugrásszám**. **A legnagyobb elérhető távolság 15, a 16 már elérhetetlent jelent.** Ezért a RIP csak kis hálózatokba való. Az időszakos frissítés névleg **30 másodpercenként** az adott interfészen hirdethető összes útvonalat tartalmazza (UDP 520-as port). Ha egy útvonalról 180 másodpercig nem érkezik frissítés, a router érvénytelennek tekinti (16-os metrika), és további 120 másodperc múlva törli a táblából. A **RIPv1 osztályos**: nem továbbítja a maszkot, broadcastként hirdet, és nincs hitelesítése. A **RIPv2 osztály nélküli**: a maszkot is hirdeti, így VLSM-et és CIDR-t is kezel, multicastként (224.0.0.9) hirdet, és hitelesítést is támogat.
 
 **A végtelenig számolás problémája (count-to-infinity).** A fő hátrány, hogy hiba után a szomszédok átmenetileg egymás elavult információira támaszkodhatnak. Legyen a lánc A – B – X, mindkét szakasz költsége 1. A cél X, és most nem használunk hurokmegelőzést. Ha a B–X kapcsolat megszakad, B a régi hirdetés alapján azt hiheti, hogy A-n keresztül eléri X-et, pedig A útja éppen B-n át vezetett.
 
@@ -186,8 +190,10 @@ flowchart LR
 
 - **Hello-üzenetek.** A szomszédok felderítését és az elérhetőség figyelését szolgálják. Például 10 másodperces Hello és 40 másodperces Dead időzítőnél 40 másodperc üzenetkimaradás után a szomszédot kiesettnek tekintjük. Az értékek beállítás- és hálózattípus-függők.
 - **LSA** (*Link State Advertisement*). Az új példány az általa leírt állapotot tartalmazza. Egy kapcsolat kiesésekor például a router a kapcsolatait felsoroló leírást frissíti, így a többi router újraszámolhatja az útvonalakat. Van időszakos frissítés és kezdeti adatbázis-szinkronizálás is.
+- **Három részfolyamat.** A *Hello* felépíti és figyeli a szomszédságot. Az *adatbázis-csere* (Exchange) egy új szomszédsággal szinkronizálja az LSDB-t. Az *elárasztás* (Flooding) nyugtázással terjeszti a megváltozott LSA-kat.
 - **Költség** (*cost*). Egy 100 Mb/s referencia-sávszélességű Cisco-példában a referencia és a vonali sebesség hányadosából, legalább 1-es értékkel számolunk. A 10 Mb/s-os kapcsolat költsége 10, a 100 Mb/s-osé és az 1 Gb/s-osé egyaránt 1. Nagyobb referenciaértékkel a két gyorsabb kapcsolat is megkülönböztethető.
 - **Területek** (*area*): nagy hálózatban a területekre bontás korlátozza a részletes topológiai információ terjedését. A **0-s terület a gerinc**, a többi terület a területhatár-routereken (ABR) át kapcsolódik hozzá. Ez csökkenti az LSDB méretét és az SPF-számítások számát.
+- **Wildcard maszk** (Cisco-konfiguráció). Az OSPF `network` parancsában a hálózatot a maszk bitenkénti inverzével adjuk meg. A 0 bit egyezést követel, az 1 bit bármi lehet. A /24-hez 0.0.0.255, a /30-hoz 0.0.0.3 tartozik, tehát nem csak egész oktettek jelölhetők ki.
 - Nyílt szabvány (RFC 2328), osztály nélküli, közvetlenül IP fölött fut (protokollszám 89). Közös közegen (például Ethernet) a forgalom csökkentésére kijelölt routert (DR) és tartalékát (BDR) választanak.
 
 **Példa – metrika és döntés.** Ha a közvetlen kapcsolat költsége 20, a két köztes szakaszé 5 és 5, az OSPF a 10 összköltségű kerülőt választja. Ugyanebben a helyzetben az ugrásszámot figyelő RIP a rövidebb ugrásszámú (közvetlen) utat részesítené előnyben.
