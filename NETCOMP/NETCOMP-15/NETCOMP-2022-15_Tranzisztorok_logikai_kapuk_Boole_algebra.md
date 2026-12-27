@@ -18,7 +18,7 @@
 
 **Miért tartományokról beszélünk?** A feszültség fizikai mennyiség, folytonosan változik. Egy kapu meghatározott határok között alacsonynak vagy magasnak érzékeli a bemenetét. Ezért egy kisebb zavar még megőrizheti a logikai értéket. A konkrét határok a tápfeszültségtől és az alkalmazott logikai családtól függenek.
 
-- **Szemléltető példa.** Ha egy képzeletbeli kapu 1 V-ig biztosan 0-t, 2 V-tól biztosan 1-et ismer fel, akkor a 0,7 V érvényes alacsony szint. Az 1,5 V a két határ közé esik, a logikai eredmény nem garantált.
+- **Szemléltető példa.** Ha egy képzeletbeli kapu 1 V-ig biztosan 0-t, 2 V-tól biztosan 1-et ismer fel, akkor a 0,7 V érvényes alacsony szint. Az 1,5 V a két határ közé esik, a logikai eredmény nem garantált. A `15_NETCOMP-2022-15.pdf` 1. oldala tipikus értékként 0–1 V-ot ad a 0-ra és 2–5 V-ot az 1-re. A példa ehhez igazodik, de a pontos határ eszközfüggő.
 - A **zajtartalék** megmutatja, mennyit változhat a jel a következő kapu helyes értelmezésének veszélyeztetése nélkül. Ha a meghajtó legfeljebb 0,3 V-ot ad ki alacsony szintként, a fenti bemenetig 1 − 0,3 = 0,7 V tartalékunk van.
 
 A kapcsolásnak terjedési késleltetése is van, vagyis a helyes kimenet a bemenet változása után kis idővel áll be.
@@ -42,6 +42,15 @@ A tranzisztor **vezérlőjellel kapcsolható vezető és lezárt állapot közé
 | **Kicsi, integrálható** | Nagy számú tranzisztor és rövid összeköttetések alakíthatók ki egy lapkán. |
 | **Energiafelhasználás** | A statikus CMOS-kapu állandósult állapotban ideálisan nem vezet át a táptól a földig. A valóságban szivárgási áram is van. |
 | **Komplementer MOS-tranzisztorok** | A pMOS felhúzó és az nMOS lehúzó hálózat egymást kiegészítve állítja elő a logikai szinteket. |
+
+**Az elődhöz, az elektroncsőhöz képest** a `15_2022.docx` ezeket az előnyöket sorolja fel:
+
+- sokkal kisebb méret, kisebb fogyasztás és üzemi feszültség;
+- bekapcsolás után azonnal üzemkész, nem kell bemelegednie;
+- hosszabb élettartam és nagyobb mechanikai stabilitás;
+- gyártható komplementer párja (npn–pnp, nMOS–pMOS), ami egyszerűbb kapcsolásokat tesz lehetővé.
+
+Ezek tették lehetővé, hogy egyetlen gépben milliószámra használjunk kapcsolókat.
 
 ### 1.2 Az előadás egyszerűsített bipoláris kapui
 
@@ -167,14 +176,22 @@ A digitális logikában a **kétértékű Boole-algebra** a {0, 1} halmazon ért
 
 **De Morgan a rajzon:** a NAND rajzolható úgy is, mint egy **VAGY kapu negált bemenetekkel**, a NOR pedig mint egy **ÉS kapu negált bemenetekkel**. Ez a „buborék-áttolás”: a negálás áttolható a kapu túloldalára, ha közben az ÉS és a VAGY felcserélődik.
 
-**Igazságtáblából kapuhálózat.** A kapott PDF 2. oldalának példája egy háromváltozós többségi függvény: akkor 1 a kimenet, ha legalább két bemenet 1.
+**Igazságtáblából kapuhálózat.** A `15_NETCOMP-2022-15.pdf` 2. oldalának példája egy háromváltozós többségi függvény: akkor 1 a kimenet, ha legalább két bemenet 1.
 
 - Az 1-et adó sorok 011, 101, 110 és 111.
 - Minden ilyen sorhoz írj egy ÉS-tagot: az 1-es bemenetet önmagában, a 0-st negálva használd.
 - A négy tagot VAGY-gyal összekötve **M = ¬A·B·C + A·¬B·C + A·B·¬C + A·B·C**.
 - Ugyanezt rövidebben **M = AB+AC+BC** adja: legalább egy bemenetpár mindkét tagja 1.
 
-Ez megmutatja, hogyan lesz a szöveges feladatból igazságtábla, abból képlet, majd kapcsolási rajz.
+Ez megmutatja, hogyan lesz a szöveges feladatból igazságtábla, abból képlet, majd kapcsolási rajz. A PDF rajzolási lépései:
+
+1. felírjuk az igazságtáblát;
+2. inverterekkel előállítjuk a bemenetek komplemenseit;
+3. minden M = 1 sorhoz felveszünk egy ÉS kaput;
+4. az ÉS kapukat a megfelelő bemenetekkel vagy komplemensekkel kötjük össze;
+5. az ÉS kapuk kimenetét egy VAGY kapuba vezetjük.
+
+A kanonikus alakhoz így 8 kapu kell: 3 NEM, 4 hárombemenetű ÉS és 1 négybemenetű VAGY. Az egyszerűsített `AB + AC + BC` alakhoz 4 kapu elég: 3 kétbemenetű ÉS és 1 hárombemenetű VAGY. Ez már a 4. rész témája, az áramköri ekvivalencia.
 
 - A **négy, egyenként három változót tartalmazó tag** VAGY-a a kanonikus diszjunktív normálforma. Minden 1-et adó sornak külön minterm felel meg. Az `AB + AC + BC` már egyszerűsített alak.
 - A **kanonikus konjunktív normálformát** a 0-t adó sorokból képezzük. A 001 sorhoz például az `A + B + ¬C` tag tartozik, mert ez pontosan ezen a soron 0. A teljes alak `M = (A+B+C)(A+B+¬C)(A+¬B+C)(¬A+B+C)`.
@@ -261,7 +278,7 @@ Ezek az örökölt jegyzetekben is előfordulnak.
 
 - **„Mind a négy kapu önmagában teljes.”** A felsorolt AND, OR, NAND és NOR közül csak a NAND és a NOR használható önmagában tetszőleges függvényhez. Az ÉS és VAGY műveletekből tetszőlegesen építkezve a bemenet 0-ról 1-re növelése nem csökkentheti a kimenetet. A negálás éppen ezt tenné.
 - **A tranzisztorszám a kapcsolástól függ.** Az előadás ellenállásos modelljében a kétbemenetű NAND és NOR 2, az inverterrel kiegészített AND és OR 3 tranzisztoros. A fenti statikus CMOS-megvalósításban egy inverterhez 2, a kétbemenetű NAND vagy NOR kapuhoz 4, az utánuk kapcsolt inverterrel együtt 6 tranzisztor kell.
-- **„A kapuknak három kapcsolatuk van a külvilággal: kollektor, bázis, emitter.”** (kapott PDF) Ez a **bipoláris tranzisztor** három kivezetése, nem a kapué. A kapunak bemenetei és kimenete van, plusz tápfeszültség és föld.
+- **„A kapuknak három kapcsolatuk van a külvilággal: kollektor, bázis, emitter.”** (`15_NETCOMP-2022-15.pdf`, 1. o.) Ez a **bipoláris tranzisztor** három kivezetése, nem a kapué. A kapunak bemenetei és kimenete van, plusz tápfeszültség és föld.
 - **„A tranzisztor 3 rétegű félvezető, a bázisfeszültség hatására a p–n átmenet kinyit.”** Ez csak a **bipoláris** tranzisztorra igaz (npn vagy pnp). A mai processzorok **MOSFET**-jeiben a gate feszültsége **csatornát** nyit a source és a drain között. Nincs bázisáram, a vezérlés feszültséggel, szinte áram nélkül történik.
 - **A logikai szintek nem univerzális feszültségértékek.** A határokat az eszköz adatlapja adja meg. A köztes sávban nem garantált a bemenet logikai értelmezése.
 - **„Az ekvivalens áramkörök ugyanúgy viselkednek.”** Csak **funkcionálisan**, a beállt kimeneteikben. Időzítésben, fogyasztásban és hazárdokban eltérhetnek.
