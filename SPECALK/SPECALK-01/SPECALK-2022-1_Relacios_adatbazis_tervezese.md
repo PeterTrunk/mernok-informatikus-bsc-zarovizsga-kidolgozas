@@ -38,7 +38,7 @@ A **szemantikai modell** a szakterület fogalmait írja le. Megmondja például,
 - **Matematikai alapon áll:** a reláció halmaz, a műveletek a relációs algebrából jönnek.
 - Az adatbázis **egyenrangú táblákból** áll. Nincs rögzített hozzáférési út vagy szülő–gyerek hierarchia, mint a hierarchikus és a hálós modellben.
 - **A kapcsolatok az adatértékeken keresztül** valósulnak meg (kulcs és idegen kulcs). Nincsenek mutatók.
-- **Halmazorientált műveletek:** egy utasítás sorok egész halmazán dolgozik.
+- **Halmazorientált műveletek:** egy utasítás sorok egész halmazán dolgozik. Soronkénti, rekordorientált feldolgozás is lehetséges, például kurzorral.
 - **Adatfüggetlenség:** a logikai séma nem függ a fizikai tárolástól. Egy index felvétele nem változtatja meg a lekérdezéseket.
 - **Szabványos, deklaratív nyelv** (SQL): azt írjuk le, *mit* kérünk, a *hogyan*-t a lekérdezéstervező dönti el.
 
@@ -132,7 +132,7 @@ A szaggatott vonal jelzi, hogy a vevő kulcsa nem része a rendelés azonosító
 | Gyenge egyed | Az azonosításhoz a tulajdonos kulcsa és egy helyi részazonosító együtt kell. Ha tételsorszámot használunk, a kulcs lehet (rendelésID, sorszám). |
 | Rekurzív kapcsolat | A szerepek ugyanahhoz az egyedtípushoz tartoznak. Egy vezető több dolgozójához a Dolgozó.vezetőID a Dolgozó saját kulcsára hivatkozhat. |
 
-**Az általános szabály, amiből a fentiek következnek** (a kapott jegyzet szerint):
+**Az általános szabály, amiből a fentiek következnek** (`SPECALK_1.pdf`, 4. o.):
 
 1. A kapcsolathoz felveszünk egy relációt, amelynek attribútumai a résztvevő egyedek kulcsai és a kapcsolat saját tulajdonságai.
 2. Ha ennek a relációnak a kulcsa megegyezik valamelyik résztvevő egyed kulcsával, a kapcsolatreláció **beolvasztható** abba az egyedtáblába.
@@ -170,7 +170,7 @@ Ugyanez a **rekurzív N:M** kapcsolatra: például „alkatrész része alkatré
 - a **helyettesítő kulcs** (*surrogate key*) jelentés nélküli, generált azonosító (szekvencia, IDENTITY),
 - a **természetes kulcs** a szakterületből jön, például cikkszám vagy adóazonosító.
 
-Az idegen kulcs hivatkozik, az indexkulcs a keresést segíti. Egyik szerep sem követel önmagában egyediséget. Például egy 1:1 kapcsolatban ugyanaz az oszlop elsődleges és idegen kulcs is lehet.
+Az idegen kulcs hivatkozik, az indexkulcs a keresést segíti. Egyik szerep sem követel önmagában egyediséget. Egy oszlop több szerepet is betölthet. Egy 1:1 kapcsolatban például ugyanaz az oszlop elsődleges és idegen kulcs is lehet, ilyenkor az egyediséget az elsődleges kulcs adja.
 
 | Armstrong-axióma | Szabály | Mire használjuk? |
 |---|---|---|
@@ -315,6 +315,7 @@ CREATE INDEX tetel_termek_ix        ON rendelt_tetel (termek_id);
 **Oracle-sajátosságok** (DB2, 4. előadás):
 
 - Az Oracle a PRIMARY KEY és a UNIQUE érvényesítéséhez használhat megfelelő meglévő, akár nem egyedi indexet is. Ennek hiányában azonnali, nem halasztható megszorításhoz jellemzően egyedi indexet készít. Halasztható megszorításnál a köztes ismétlődések miatt nem egyedi indexre van szükség.
+- Az elsődleges kulcshoz automatikusan létrehozott index alapértelmezésben a megszorítás nevét kapja. A megszorítás eldobásakor az Oracle csak a saját maga által létrehozott indexet törli, a már meglévőt megtartja.
 - A FOREIGN KEY-hez **nem** hoz létre indexet. Érdemes kézzel indexelni, mert gyorsíthatja az összekapcsolást. Ráadásul index nélkül a szülősor törlése vagy kulcsmódosítása a gyerektábla teljes bejárásával és szélesebb zárolással járhat.
 - **ON DELETE CASCADE:** a szülő törlése a gyerekeket is törli. A másik lehetőség az **ON DELETE SET NULL**. Ha egyiket sem adjuk meg, a törlés hibát ad, amíg van hivatkozó sor.
 - Oracle-ben a `UNIQUE(a, b)` mellett több `(NULL, NULL)` sor lehet. Két `(1, NULL)` viszont ütközik, mert a nem NULL részek megegyeznek. Alternatív kulcsnál minden összetevőre kell a NOT NULL.
@@ -436,7 +437,7 @@ flowchart TB
 
 ## 6. Gyakori tévedések
 
-Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak.
+Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak, többségük a `SPECALK_1.pdf` 2., 6. és 7. oldalán.
 
 - **„Az indexelés denormalizálás.”** Nem az: a **denormalizálás** a *logikai* sémába bevitt redundancia. Az index *fizikai* hozzáférési út, a séma és a lekérdezések eredménye nem változik tőle. Igaz viszont, hogy mindkettő az olvasást gyorsítja az írás rovására.
 - **A „B\* fa” feliratú dia** (4. előadás, 24. oldal) 50-es gyökerű bináris keresőfát mutat. Az 54-nek csak jobb gyereke van, a levelek különböző mélységűek. A kulcsok sorrendje jó, de a B-fa azonos levélmélységét ezen az ábrán nem lehet szemléltetni. Ugyanezeket a kulcsokat az 5.1. pontban 2–3 fába szúrjuk be.
