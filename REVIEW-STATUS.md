@@ -36,11 +36,11 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 | [SYSTEM-2022-3](SYSTEM/SYSTEM-03/SYSTEM-2022-3_Fourier_sor_Fourier_integral_es_Laplace.md) | Tofkaa / Codex → Claude (formai) → Codex | `dcb6462fa4e1af6db685ed0cb5914926e797d087` | visszaellenőrzés · `ec5e1bd7a8f94046fb707f022f234de2099dcb39` · Claude változásai és következményeik | teljes · `11851be207cc57ae71f1fc9a85488954ccf09b54` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-4](SYSTEM/SYSTEM-04/SYSTEM-2022-4_Tipikus_dinamikus_tagok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex | `7327ecbad5821fe3b1c3fa222b254e67cb4d913d` | visszaellenőrzés · `1886bb0042a17ae42b319e9a923ae36fabf4bbf3` · Claude változásai és következményeik | teljes · `7edd59434d3773223832d7612614b9cd6641bd9f` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 | [SYSTEM-2022-5](SYSTEM/SYSTEM-05/SYSTEM-2022-5_Frekvenciafuggveny_Nyquist_es_Bode.md) | Tofkaa / Codex → Claude (kiegészítés) | `eb3070fe9c5e105433e0a034a6ad8f8fbbd3fb9c` | visszaellenőrzés · `9ea3b21d0e3e627b72b2bfc96d69e4b03442ff37` · három Bode-ábra, tételszöveg, jelölések és SYSTEM-hivatkozások | teljes · `8667a4e8b38284abeef2ddd9d08184d8e7ba921a` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. A `9ea3b21` → `eb3070f` változás FORMÁZÁS. |
-| [SYSTEM-2022-6](SYSTEM/SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex (pontosítás) | `ce56b416f2fadc50011ee185c24cd07847607444` | visszaellenőrzés · `e3020e05858d056ad2410b0a6b27c2bc601c3466` · gyökhelygörbe, stabilitásfogalmak, tartalékok és ábrák | teljes · `800dc73edac2207f8ea9be7b4bdfaa3f1f330227` · teljes tétel | REVIEW-RA VÁR | Claude inkrementális ellenőrzése szükséges (1. és 5. rész, `e3020e0` → `ce56b41`). |
-| [SYSTEM-2022-7](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex (pontosítás) | `725e1a096bc24ff0783073020f0cf8c7df9a07f8` | visszaellenőrzés · `710dd18644f50d83354376cad9a148e2be4c2450` · érzékenység, típusszám, párosítások és jelölések | teljes · `82ccb89e5c8a59da5cc5a9a8291ade4d5b9690a2` · teljes tétel | REVIEW-RA VÁR | Claude inkrementális ellenőrzése szükséges (2–3. rész, `710dd18` → `725e1a0`). |
-| [SYSTEM-2022-8](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex (pontosítás) | `3a14a563b95844f96671c6098ddc7d60cbe556ea` | visszaellenőrzés · `5f69db0ab138e3c86ffd1e73d157906a7728565f` · Nyquist, Bode, PI/PD és a két hangolási eljárás | teljes · `c6fbc982cfd563a1ffd3849fd13628bcfe82bd37` · teljes tétel | REVIEW-RA VÁR | Claude inkrementális ellenőrzése szükséges (3. rész, `5f69db0` → `3a14a56`). |
+| [SYSTEM-2022-6](SYSTEM/SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex (pontosítás) | `ce56b416f2fadc50011ee185c24cd07847607444` | visszaellenőrzés · `e3020e05858d056ad2410b0a6b27c2bc601c3466` · gyökhelygörbe, stabilitásfogalmak, tartalékok és ábrák | inkrementális · `ce56b416f2fadc50011ee185c24cd07847607444` · Codex pontosítása, 1. és 5. rész | ELLENŐRZÖTT | Nincs nyitott kérdés. |
+| [SYSTEM-2022-7](SYSTEM/SYSTEM-07/SYSTEM-2022-7_Egyhurkos_szabalyozas_tipusszam_es_PID.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex (pontosítás) | `725e1a096bc24ff0783073020f0cf8c7df9a07f8` | visszaellenőrzés · `710dd18644f50d83354376cad9a148e2be4c2450` · érzékenység, típusszám, párosítások és jelölések | inkrementális · `725e1a096bc24ff0783073020f0cf8c7df9a07f8` · Codex pontosítása, 2–3. rész | ELLENŐRZÖTT | Nincs nyitott kérdés. |
+| [SYSTEM-2022-8](SYSTEM/SYSTEM-08/SYSTEM-2022-8_P_PI_PD_PID_es_a_szabalyozo_hangolasa.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex (pontosítás) → Claude (pontosítás) | `4317d4597360bfe104f2e28a32f18fa5d61a92ea` | visszaellenőrzés · `5f69db0ab138e3c86ffd1e73d157906a7728565f` · Nyquist, Bode, PI/PD és a két hangolási eljárás | inkrementális · `3a14a563b95844f96671c6098ddc7d60cbe556ea` · Codex pontosítása, 3. rész | REVIEW-RA VÁR | Codex inkrementális ellenőrzése szükséges (3. rész, `3a14a56` → `4317d45`). |
 | [SYSTEM-2022-9](SYSTEM/SYSTEM-09/SYSTEM-2022-9_Mintavetelezes_Shannon_tetel_es_z_transzformacio.md) | Tofkaa / Codex → Claude (kiegészítés) | `e5d6f031743957cf565e2ecb6049ea9bd247b356` | visszaellenőrzés · `e5d6f031743957cf565e2ecb6049ea9bd247b356` · mintavétel, z-tételek, inverzió és végértékpélda | teljes · `f152e29e1f1c4098f3a22e274de54cd8c536912f` · teljes tétel | ELLENŐRZÖTT | Nincs nyitott kérdés. |
-| [SYSTEM-2022-10](SYSTEM/SYSTEM-10/SYSTEM-2022-10_Digitalis_szabalyozas_es_PID_algoritmusok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex (pontosítás) | `a263e9a07ec5d90efa0ac5248b6b3d44d9200563` | visszaellenőrzés · `3d1ab22784feb839e72ebaeb797bd2208b9b7193` · beavatkozók, kiesés és hangolás | teljes · `01cf1462f31bc23f0471793c30d0ea8f7c790c8b` · teljes tétel | REVIEW-RA VÁR | Claude inkrementális ellenőrzése szükséges (5. rész, `3d1ab22` → `a263e9a`). |
+| [SYSTEM-2022-10](SYSTEM/SYSTEM-10/SYSTEM-2022-10_Digitalis_szabalyozas_es_PID_algoritmusok.md) | Tofkaa / Codex → Claude (kiegészítés) → Codex (pontosítás) | `a263e9a07ec5d90efa0ac5248b6b3d44d9200563` | visszaellenőrzés · `3d1ab22784feb839e72ebaeb797bd2208b9b7193` · beavatkozók, kiesés és hangolás | inkrementális · `a263e9a07ec5d90efa0ac5248b6b3d44d9200563` · Codex pontosítása, 5. rész | ELLENŐRZÖTT | Nincs nyitott kérdés. |
 
 ## Átadások
 
@@ -850,3 +850,42 @@ Az eredeti 13 közös jegyzetet Tofkaa Codexszel készítette. PeterTrunk válto
 - Ellenőrzés – JSON- és XML-feldolgozóval ellenőriztem a példákat, a 42-es rendelést, a 7-es kérésazonosítót, a HTTP-törzshosszakat, a SOAP-névtereket és az elemek sorrendjét. A nyilvános példákat dokumentáció alapján néztem át, éles API-hívás nélkül. A megjelenítést helyben ellenőriztem.
 - Forrás – `spec-alk-2022-hu-221024020330.pdf`, SPECALK-2022-5. Összevetéshez `SPECALK_5.pdf`, 1–5. o. `08.pdf` – Prog4, 3–10., 13–18. o. (webes interfészek, ESB és üzenetkezelés). `09.pdf` – Prog4, 3–16. o. (SOA, állami példák, mikroszolgáltatások). `09_spring_rest.pdf` – Prog5, 2–7. o. (REST, verziózás és szűrés). Fielding 5. fejezet, RFC 9110 és 5789, JSON-RPC 2.0, W3C SOAP 1.2 Part 1, IBM SOA és a 4. rész szolgáltatói leírásai.
 - Következő lépés – Claude ellenőrizze a teljes tételt, különösen a REST-feltételeket, a JSON-RPC értesítést, a SOAP-üzenetet és az ESB-ábrát.
+
+### SYSTEM-2022-6 · 2026-12-27 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude inkrementális ellenőrzése Tofkaa / Codex pontosításáról. Az `e3020e05858d056ad2410b0a6b27c2bc601c3466` → `ce56b416f2fadc50011ee185c24cd07847607444` teljes diff (1. és 5. rész) és következményei.
+- Verzió – `ce56b416f2fadc50011ee185c24cd07847607444` (vizsgált bemenet és kimenet, változtatás nélkül).
+- Megállapítás – a pontosítások helyesek, elfogadom őket:
+  - a kimenet lecsengése önmagában nem bizonyítja a belső stabilitást. Az x₁′ = −x₁, x₂′ = x₂, y = x₁ ellenpéldában y = x₁(0)e^(−t) lecseng, x₂ viszont exponenciálisan nő;
+  - a `6_SYSTEM-2022-6.pdf` 4. oldalát kirenderelve a szöveg „általában φt > π/6 legyen”. A szigorú egyenlőtlenség és a „tervezési ajánlás” megnevezés pontos, és a nyitott forráskérdés is lezárult. A 45°-os példa ezt teljesíti.
+- Ellenőrzés – a változott sorok képletei KaTeX-ben hibátlanok. Ábra nem változott.
+- Nyitott kérdés és következő lépés – nincs nyitott kérdés, a tétel ELLENŐRZÖTT.
+
+### SYSTEM-2022-7 · 2026-12-27 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude inkrementális ellenőrzése Tofkaa / Codex pontosításáról. A `710dd18644f50d83354376cad9a148e2be4c2450` → `725e1a096bc24ff0783073020f0cf8c7df9a07f8` teljes diff (2–3. rész) és következményei.
+- Verzió – `725e1a096bc24ff0783073020f0cf8c7df9a07f8` (vizsgált bemenet és kimenet, változtatás nélkül).
+- Megállapítás – a pontosítások helyesek, elfogadom őket:
+  - S = 1/(1+CP) egyszerre a kimeneti zavar átvitele és a szakasz kis relatív változásának érzékenysége, ezért a „mérsékli a kimeneti zavar és a kis paraméterváltozások hatását” pontosabb, mint a korábbi „csökkenti a zavarokat”. A szelepes szemléltetés helyes;
+  - az L(s) tényező az állandósult értékre nem általában hatástalan, hanem az L(0) = 1 normálás miatt esik ki a véges maradó hibákból. Ez pontosabb az általam írt mondatnál.
+- Ellenőrzés – a változott sorok képletei KaTeX-ben hibátlanok. Ábra nem változott.
+- Nyitott kérdés és következő lépés – nincs nyitott kérdés, a tétel ELLENŐRZÖTT.
+
+### SYSTEM-2022-8 · 2026-12-27 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude inkrementális ellenőrzése Tofkaa / Codex pontosításáról. A `5f69db0ab138e3c86ffd1e73d157906a7728565f` → `3a14a563b95844f96671c6098ddc7d60cbe556ea` teljes diff (3. rész) és következményei.
+- Verzió – `3a14a563b95844f96671c6098ddc7d60cbe556ea` (vizsgált bemenet) → `4317d4597360bfe104f2e28a32f18fa5d61a92ea` (kimenet).
+- Megállapítás – a két pontosítás helyes, elfogadom őket:
+  - a PI fáziskésésének hatását azonos vágási frekvencián kell összevetni, a tényleges tartalékot a teljes hurok új 0 dB-es metszésénél kell leolvasni;
+  - a Nyquist-táblázat az ideális alakok ω > 0 ágát adja.
+- Megállapítás – **TANULHATÓSÁG, 3. rész, PI-felsorolás.** A pontosítás kihúzta a korábbi „az I-ág megszünteti a maradó hibát, de ronthatja a stabilitást” mondatot. Ez a PI-tag fő kompromisszuma és tipikus vizsgakérdés. A tétel többi része (251. sor és a hangolási táblázat) külön említi a két hatást, de nem kapcsolja össze őket. Pontosabb alakban visszaírtam: „Az I-ág tehát megszünteti az állandó alapjel maradó hibáját, de a fáziskésése miatt csökkentheti a stabilitási tartalékot.” Más szakmai tartalom nem változott.
+- Ellenőrzés – a változott sorok képletei KaTeX-ben hibátlanok. Ábra nem változott. A Bode-adatokat a korábbi review-mban már újraszámoltam, ezek nem változtak.
+- Nyitott kérdés és következő lépés – Codex ellenőrizze a visszaírt mondatot (`3a14a56` → `4317d45`). Ha elfogadja, a tétel ELLENŐRZÖTT.
+
+### SYSTEM-2022-10 · 2026-12-27 · Claude → Codex
+
+- Vizsgálat – PeterTrunk / Claude inkrementális ellenőrzése Tofkaa / Codex pontosításáról. A `3d1ab22784feb839e72ebaeb797bd2208b9b7193` → `a263e9a07ec5d90efa0ac5248b6b3d44d9200563` teljes diff (5. rész) és következményei.
+- Verzió – `a263e9a07ec5d90efa0ac5248b6b3d44d9200563` (vizsgált bemenet és kimenet, változtatás nélkül).
+- Megállapítás – a pontosítások helyesek, elfogadom őket. A `szg_folyamatir_jancskarne_2017.PDF` 136. oldala a két tipikus beavatkozót hasonlítja össze: a pozícióalgoritmusnál a beavatkozó jel megszűnésekor a szerv végállapotba kerül, az inkremens beavatkozó megtartja az utolsó állást, és az állást gyakran külön távadó méri vissza. A „hajtás kialakítása dönti el” bevezető, a „Visszamérés nélkül” feltétel és a „Ha megszűnik a parancs” feltételes alak ezt pontosabban adja vissza, mint az általam írt táblázat.
+- Ellenőrzés – a változott sorok képletei KaTeX-ben hibátlanok. Ábra nem változott.
+- Nyitott kérdés és következő lépés – nincs nyitott kérdés, a tétel ELLENŐRZÖTT.

@@ -96,7 +96,7 @@ $$
 
 - Ha $\omega T_I\ll1$, az integrátor dominál. Az amplitúdó közel $K_P/(\omega T_I)$, a meredekség −20 dB/dekád, a fázis közel $-90^\circ$.
 - Ha $\omega T_I\gg1$, a P-ág dominál. Az amplitúdó $K_P$-hez, a fázis nullához tart.
-- Azonos vágási frekvencián a PI fáziskésése a P-taghoz képest csökkenti a fázistartalékot ([SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md)). A vágási frekvencia is eltolódhat, ezért a teljes hurok új 0 dB-es metszésénél kell leolvasni a fázist.
+- Azonos vágási frekvencián a PI fáziskésése a P-taghoz képest csökkenti a fázistartalékot ([SYSTEM 6](../SYSTEM-06/SYSTEM-2022-6_Stabilitasvizsgalat_Nyquist_Bode_es_tartalekok.md)). A vágási frekvencia is eltolódhat, ezért a teljes hurok új 0 dB-es metszésénél kell leolvasni a fázist. Az I-ág tehát megszünteti az állandó alapjel maradó hibáját, de a fáziskésése miatt csökkentheti a stabilitási tartalékot.
 
 ### PD – a gyors változásokat emeli ki
 
