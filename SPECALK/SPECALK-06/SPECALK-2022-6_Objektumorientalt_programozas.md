@@ -293,7 +293,7 @@ Az asszociációhoz megadható név, szerepnév, multiplicitás, navigálhatós�
 
 **Az aggregáció egész–rész jellegű asszociáció, amelyben a részek önállóan is létezhetnek, életciklusuk független az egésztől.** Megosztott aggregációnál egy rész több egészhez is kapcsolódhat, ha ezt a modell megengedi.
 
-Az egész–rész reláció aszimmetrikus, tranzitív és nem reflexív, ezért nem alkothat irányított kört: egy objektum közvetve sem lehet önmaga része (`SPECALK_6.pdf`, 3. o.).
+A `SPECALK_6.pdf` 3. oldalán használt egész–rész modellben a „része” viszony aszimmetrikus, tranzitív és irreflexív. Ha A része B-nek, B pedig C-nek, akkor A közvetve C-nek is része. Kör nem alakulhat ki, mert akkor A önmagának is része lenne. Az UML-ben az **üres rombusz** önmagában nem írja elő mindezeket a szabályokat. A megosztott aggregáció pontos jelentését az adott modellben kell rögzíteni.
 
 Például egy olvasókör olvasókból áll. A kör megszűnése után az olvasók továbbra is léteznek, és más körök tagjai is lehetnek. Az egyes életciklus-szabályokat a konkrét modellben rögzíteni kell, mert az üres rombusz jelentése kevésbé szigorú, mint a kompozícióé.
 
@@ -317,7 +317,7 @@ A `SPECALK_6.pdf` 4. oldala a kompozíció egyre szigorúbb értelmezéseit is f
 
 **A realizáció olyan kapcsolat, amelyben egy elem megvalósítja egy másik elem által előírt szerződést.** Tipikus esete az interfész és az azt megvalósító osztály kapcsolata. UML-ben szaggatott vonal és az interfész felé mutató üres háromszög jelöli.
 
-Az UML osztálydiagramján az absztrakt osztály neve dőlt betűs, az interfészt a `«interface»` sztereotípia jelöli. Az objektum téglalapjában `név : Osztály` alakban szerepel a példány és az osztálya (`Eloadas_05b_UML.pptx`, 3. dia).
+Az UML osztálydiagramján az absztrakt osztály neve dőlt betűs, az interfészt téglalapos ábrázolásnál a `«interface»` kulcsszó jelöli. Az objektumdiagramon a példány és az osztálya aláhúzott `név : Osztály` felirattal szerepel (`Eloadas_05b_UML.pptx`, 3. dia).
 
 A példányosítás az osztály és a belőle létrejövő objektum viszonyát adja. Az objektum az osztály példánya, az öröklés és az interfészmegvalósítás pedig típusok kapcsolatát fejezi ki.
 
@@ -590,7 +590,7 @@ Az alábbi pontok segítenek, ha a `SPECALK_6.pdf`-et vagy az előadásokat ezze
 |`SPECALK_6.pdf`, 4. o.: „A JavaScript fő paradigmája a procedurális programozás.”|A JavaScript többparadigmás: prototípus-alapú objektumorientált, funkcionális (első osztályú függvények) és procedurális is. Osztályszintaxisa ES2015 óta van.|
 |`SPECALK_6.pdf`, 4. o.: „A JavaScriptnek nincs integer típusa, nem támogatja a generikusokat, kevesebb erőforrást használ.”|A `Number` 64 bites lebegőpontos, de ES2020 óta van `BigInt`. A JavaScriptben nincs a Java típusparamétereihez hasonló statikus generikus deklaráció. A TypeScript típusellenőrzéséhez használhatunk generikusokat. Az erőforrásigény a futtatókörnyezettől és a programtól függ, nem a nyelvtől.|
 |A polimorfizmus fajtái: override és overload (`SPECALK_6.pdf`, 1. o.).|A felülírás **altípusos** (futás idejű) polimorfizmus. A túlterhelés **ad hoc**, fordítási idejű polimorfizmus. A generikusok **paraméteres** polimorfizmust adnak. A vizsgán a dinamikus kötés a lényeg, lásd a 3.5 példáját.|
-|`SPECALK_6.pdf`, 4. o.: „A JavaScript elhalhat szintaktikai hiba miatt futásidőben.”|A szintaktikai hibát a JavaScript-motor már a szkript elemzésekor jelzi, ilyenkor a szkript el sem indul. Futás közben a típushibák és a nem létező tagok elérése okoz kivételt, mert nincs fordítási idejű típusellenőrzés.|
+|`SPECALK_6.pdf`, 4. o.: „A JavaScript elhalhat szintaktikai hiba miatt futásidőben.”|A hibás szkript már az elemzéskor elakad. Futás közben létrehozott kód elemzésekor is kaphatunk `SyntaxError` hibát, például a `new Function("var =")` hívásnál. Más eset a hiányzó tulajdonság. Ha `const o = {}`, akkor `o.hianyzik` értéke `undefined`, és csak a függvényként meghívása, az `o.hianyzik()` okoz `TypeError` hibát.|
 |`Eloadas_05b_UML.pptx`, 8. dia: a realizáció az osztály és a belőle példányosított objektum kapcsolatát is megjeleníti.|Az UML-ben a realizáció egy szerződés és megvalósítója kapcsolata, tipikusan interfész–osztály. Az objektum és osztálya viszonyát a példányjelölés (`név : Osztály`) fejezi ki az objektumdiagramon.|
 
 ## 8\. Rövid ismétlési vázlat
@@ -643,3 +643,5 @@ Az alábbi pontok segítenek, ha a `SPECALK_6.pdf`-et vagy az előadásokat ezze
 - `Eloadas_05b_UML.pptx` – 3–10. dia (UML-jelölések).
 - `00_spring.pdf` – 9–14. o. (IoC és AOP).
 - [JLS 9 – interfészek](https://docs.oracle.com/javase/specs/jls/se17/html/jls-9.html), [JLS 8.4 – metódusok](https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html), [JLS 15.12 – hívás](https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html), [Object – equals és hashCode](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html).
+- [OMG UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/PDF) – 9. fejezet, Property, AggregationKind, InstanceSpecification.
+- MDN – [függvényként nem hívható érték](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Not_a_function), [a Function konstruktor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Function).
