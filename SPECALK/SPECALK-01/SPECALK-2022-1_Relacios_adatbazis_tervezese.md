@@ -315,7 +315,7 @@ CREATE INDEX tetel_termek_ix        ON rendelt_tetel (termek_id);
 **Oracle-sajátosságok** (DB2, 4. előadás):
 
 - Az Oracle a PRIMARY KEY és a UNIQUE érvényesítéséhez használhat megfelelő meglévő, akár nem egyedi indexet is. Ennek hiányában azonnali, nem halasztható megszorításhoz jellemzően egyedi indexet készít. Halasztható megszorításnál a köztes ismétlődések miatt nem egyedi indexre van szükség.
-- Az elsődleges kulcshoz automatikusan létrehozott index alapértelmezésben a megszorítás nevét kapja. A megszorítás eldobásakor az Oracle csak a saját maga által létrehozott indexet törli, a már meglévőt megtartja.
+- Az elsődleges kulcshoz automatikusan létrehozott index alapértelmezésben a megszorítás nevét kapja. Ha az Oracle a kulcs miatt hozta létre az indexet, a megszorítás törlésekor alapesetben az indexet is törli. A `KEEP INDEX` záradékkal megtarthatjuk. Ha a kulcs ellenőrzésére már meglévő indexet használt, azt alapértelmezésben megtartja.
 - A FOREIGN KEY-hez **nem** hoz létre indexet. Érdemes kézzel indexelni, mert gyorsíthatja az összekapcsolást. Ráadásul index nélkül a szülősor törlése vagy kulcsmódosítása a gyerektábla teljes bejárásával és szélesebb zárolással járhat.
 - **ON DELETE CASCADE:** a szülő törlése a gyerekeket is törli. A másik lehetőség az **ON DELETE SET NULL**. Ha egyiket sem adjuk meg, a törlés hibát ad, amíg van hivatkozó sor.
 - Oracle-ben a `UNIQUE(a, b)` mellett több `(NULL, NULL)` sor lehet. Két `(1, NULL)` viszont ütközik, mert a nem NULL részek megegyeznek. Alternatív kulcsnál minden összetevőre kell a NOT NULL.
@@ -468,9 +468,10 @@ Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak, több
 ## Források
 
 - [Hivatalos tételsor](../../README.md#specalk) – `spec-alk-2022-hu-221024020330.pdf`, SPECALK-2022-1. Összevetéshez `SPECALK_1.pdf`, 1–7. o.
-- `Adatbazisok1_Ea02_LA (1).pdf` – 15–36. o. (ER-modell).
-- `Adatbazisok1_Ea03_LA.pdf` – 15–37. o. (relációs leképezés).
-- `Adatbazisok1_Ea04_LA.pdf` – 3–14. o. (függőségek és kulcsok).
+- `Adatbazisok1_Ea02_LA (1).pdf` – 3–11. o. (relációs modell), 12–36. o. (az ER-modell leképezése relációkra).
+- `Adatbazisok1_Ea03_LA.pdf` – 15–37. o. (funkcionális függőségek és normálformák).
+- `Adatbazisok1_Ea04_LA.pdf` – 3–14. o. (dekompozíció és normalizálási példa).
 - `Adatbazisok1_Ea10_LA.pdf` – 63–73. o. (indexek és B-fák).
 - `04_oracle_adatbazis_4_ora_v2.pdf` – 21–31. o. (indexek és a 24. oldal kulcssorozata).
 - [PostgreSQL – megszorítások](https://www.postgresql.org/docs/current/ddl-constraints.html), [Összetett indexek](https://www.postgresql.org/docs/current/indexes-multicolumn.html), [Oracle – B-tree és ROWID](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/indexes-and-index-organized-tables.html), [Oracle – kulcsok és NULL](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/constraint.html).
+- [Oracle 19c – indexek és kulcsmegszorítások](https://docs.oracle.com/en/database/oracle/oracle-database/19/adfns/data-integrity.html), [ALTER TABLE – KEEP INDEX](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/ALTER-TABLE.html).
