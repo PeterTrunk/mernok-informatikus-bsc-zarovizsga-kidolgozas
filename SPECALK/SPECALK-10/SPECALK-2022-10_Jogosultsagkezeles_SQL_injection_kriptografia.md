@@ -100,7 +100,7 @@ Balról jobbra:
 flowchart LR
     subgraph RET["A kérés útja: minden réteg önállóan is ellenőriz"]
         direction TB
-        K["<b>Kliens</b><br/>csak kényelem; XSS, CSRF"]
+        K["<b>Kliens</b><br/>csak kényelem,<br/>a döntés a szerveré"]
         H["<b>Hálózat</b><br/>TLS, tűzfal, WAF"]
         W["<b>Web / API</b><br/>hitelesítés, URL-szabályok"]
         S["<b>Üzleti logika</b><br/>metódus- és objektumszint"]
@@ -167,7 +167,9 @@ Az **SQL injection** (SQL-befecskendezés) akkor történik, amikor az alkalmaz�
 
 Ez az **injection** hibacsalád legismertebb tagja. Ugyanez az elv érvényes a JPQL/HQL-, LDAP-, OS-parancs-, XPath- és NoSQL-injectionre is.
 
-A `10_db.pdf` 16. oldalán a hiba az, hogy a program a bemenetből építi az utasítás szövegét. A jelenséget aszerint is csoportosíthatjuk, hogyan válik láthatóvá a hatása. **Közvetlen** esetben az eredmény vagy hibaüzenet árul el adatot, **vak** esetben csak a válasz viselkedése változik. **Másodlagos** esetben egy korábban eltárolt értéket használnak fel később hibásan. Ez utóbbi az időpontra vonatkozik, így a másik két típussal együtt is előfordulhat.
+**Példa az előadásból.** A `10_db.pdf` 15. oldala a `"SELECT * FROM table WHERE id = " + id + ";"` sorról kérdezi, mi a hiba. Az, hogy a program a bemenetből építi az utasítás szövegét. Ha az `id` értéke `1 OR 1=1`, az utasítás `SELECT * FROM table WHERE id = 1 OR 1=1;` lesz, és a mindig igaz feltétel miatt minden sor visszajön. Szöveges mezőnél az aposztróf zárja le a literált. A `"… WHERE cim = '" + cim + "'"` összefűzésnél az `x' OR '1'='1` bemenetből `WHERE cim = 'x' OR '1'='1'` lesz, ez is minden sorra igaz. A 16. oldal képén egy támogatói névlistába került `ALEX CARR'); DROP TABLE BACKERS;` „név” ugyanezt a mintát idézi, egy hozzáfűzött második utasítással. Paraméterezett lekérdezésnél mindegyik bemenet csak egy nem létező azonosító vagy név, a lekérdezés szerkezete nem változik.
+
+A jelenséget aszerint is csoportosíthatjuk, hogyan válik láthatóvá a hatása. **Közvetlen** (*in-band*) esetben az eredmény vagy a hibaüzenet árul el adatot, például ha egy `UNION SELECT` más tábla sorait fűzi a kimenethez. **Vak** (*blind*) esetben csak a válasz tartalma vagy ideje változik. Ritkább a **sávon kívüli** (*out-of-band*) eset, amikor az adatbázis maga küld adatot egy másik csatornán. **Másodlagos** (*second-order*) esetben egy korábban eltárolt értéket használnak fel később hibásan. Ez utóbbi az időpontra vonatkozik, így a többi típussal együtt is előfordulhat.
 
 ### 3.2. Miért működik az aposztrófos név is?
 
@@ -792,6 +794,7 @@ public class KeziratBean {
   - mindenhol: naplózás.
 - **Mi a legkisebb jogosultság elve egy példán?** A riportkészítő DB-fiók csak a szükséges nézetet olvashatja. Sem az alaptáblához, sem a sémamódosításhoz nem kap jogot.
 - **Mi az SQL injection, és mi az elsődleges védelem?** A bemenet SQL-kódként értelmeződik, mert összefűzzük. Paraméterezett lekérdezés: rögzített szerkezetű utasításhoz adatot kötünk. Ahol nem lehet paraméter (oszlopnév), ott fehérlista.
+- **Mutasson egy támadó bemenetet!** Egy összefűzött `WHERE cim = '…'` feltételben az `x' OR '1'='1` mindig igaz feltételt ad, és minden sor visszajön. Paraméterként ugyanez csak egy nem létező cím.
 - **Miért különbözik a név és a rendezési oszlop kezelése?** Az `O'Brien` név kötött adat. A rendezési oszlop SQL-azonosító, ezért előre megadott oszlopok közül választunk.
 - **Miért hibrid a TLS?** Az aszimmetrikus művelet lassú, de kulcscserére és hitelesítésre kell. A tömeges adatot gyors szimmetrikus AES-GCM titkosítja.
 - **Mire való a TLS-ben a DH, az RSA és az AES?** (EC)DHE: közös titok, előre titkossággal. RSA (vagy ECDSA): a szerver aláírja a kézfogást, a tanúsítványt a CA írta alá. AES-GCM: a forgalom titkosítása és sértetlensége.
