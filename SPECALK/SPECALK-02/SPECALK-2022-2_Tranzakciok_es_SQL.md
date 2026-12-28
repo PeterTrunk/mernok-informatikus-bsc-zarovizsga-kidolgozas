@@ -39,7 +39,7 @@ A **tranzakció** egy vagy több adatbázis-műveletből álló logikai végreha
 | **A – Atomicity, atomiság** | A tranzakció adatbázisbeli módosításai együtt jutnak érvényre vagy együtt vonódnak vissza. | Egy sikertelen jóváírás után a terhelés sem válhat véglegessé. |
 | **C – Consistency, konzisztencia** | Helyes tranzakció az érvényes állapotból a meghatározott szabályoknak megfelelő állapotba vezet. A megszorítások és az alkalmazás logikája együtt biztosítják ezt. | Díjmentes belső utalásnál a két egyenleg összege változatlan. Az összegmegmaradást a művelet megírásakor is biztosítani kell. |
 | **I – Isolation, elkülönítés** | Meghatározza, mit érzékelhetnek az egyidejű tranzakciók egymás műveleteiből. A legerősebb tárgyalt szinten a sikeres eredmény megfelel valamely soros sorrendnek. | Két egyidejű terhelés ne költhesse el ugyanazt a fedezetet. Az ellenőrzést és a módosítást ennek megfelelően kell megtervezni. |
-| **D – Durability, tartósság** | A sikeresen véglegesített változásokat a rendszer a vállalt tartóssági feltételek mellett hiba utáni helyreállításkor is megőrzi. | Újraindítás után a jóváhagyott átutalás eredménye megmarad. Ebben a tranzakciós napló segít. |
+| **D – Durability, tartósság** | A sikeresen véglegesített változásokat a rendszer a vállalt tartóssági feltételek mellett hiba utáni helyreállításkor is megőrzi. | Újraindítás után a jóváhagyott átutalás eredménye megmarad. Ebben a tranzakciós napló segít. Oracle-ben a redo log alapján a véglegesített tranzakciók újrajátszhatók. A napló kapacitása véges, ezért rendszeres adatbázismentés is kell. |
 
 ### A tranzakció határai
 
@@ -73,6 +73,10 @@ flowchart LR
 *A kör miatt nincs a konfliktusok sorrendjét megőrző soros végrehajtás. A gráf ezt bizonyítja. A puszta végérték egyezéséből még nem következne a konfliktus-sorbarendezhetőség.*
 
 - **Helyreállítható** (*recoverable*) ütemezés: egy tranzakció csak akkor véglegesíthet, ha minden olyan tranzakció már véglegesített, amelytől piszkos adatot olvasott. Különben egy később visszagörgetett adatra épülő, már véglegesített eredmény maradna. Ezt nevezi az előadás „AR history”-nak.
+- Az előadás (`08_oracle_adatbazis_8_ora.pdf`, 14–15. o.) további szigorításai:
+  - a **kaszkádmentes** (ACA, *avoiding cascading aborts*) ütemezésben csak véglegesített tranzakció által írt adatot olvasunk, így egy visszagörgetés nem kényszerít láncban más tranzakciókat is visszagörgetésre;
+  - a **szigorú** (ST, *strict*) ütemezésben ilyen adatot írni is csak akkor szabad, ha az utolsó író már lezárult;
+  - az SR (*serializable*) ütemezés egy soros végrehajtással ekvivalens, az S (*serial*) ütemezésben pedig ténylegesen egymás után futnak a tranzakciók.
 - A **kétfázisú zárolás** (2PL) biztosítja a sorbarendezhetőséget:
   - egy növekvő fázisban a tranzakció csak zárakat szerez, egy csökkenő fázisban csak elenged,
   - a szigorú 2PL az írási zárakat a tranzakció végéig (`COMMIT` vagy `ROLLBACK`) tartja. Ettől még kialakulhat holtpont.
@@ -195,7 +199,7 @@ FOR UPDATE NOWAIT;          -- azonnal hibát ad, ha más már zárolta (ORA-000
 
 - Egy alprogram (eljárás, függvény, trigger) **saját, független tranzakcióban** fut. Nincsenek közös zárai a hívóval, és **saját magának** kell COMMIT-ot vagy ROLLBACK-et adnia.
 - Tipikus használat a **hibanaplózás**: a naplóbejegyzés akkor is megmarad, ha a fő tranzakció végül visszagörget (lásd az 5. fejezet példáját).
-- Az előadás szerint a tranzakciók nem ágyazhatók egymásba. A SAVEPOINT és az autonóm tranzakció a két közelítő eszköz.
+- A `SPECALK_2.pdf` 3. oldala szerint a relációs adatbázis-kezelők nem engedik a tranzakciók egymásba ágyazását. A SAVEPOINT és az autonóm tranzakció a két közelítő eszköz.
 
 ### Két munkamenetes vizsgapélda
 
@@ -270,6 +274,7 @@ WHEN NOT MATCHED THEN
 
 ```sql
 GRANT CREATE SESSION, CREATE TABLE TO bela;                 -- rendszerjogosultság
+GRANT CREATE VIEW TO kata WITH ADMIN OPTION;                -- rendszerjog továbbadhatóan
 GRANT SELECT, UPDATE (egyenleg) ON szamla TO bela;          -- objektumjog, akár oszlopszinten
 GRANT SELECT ON szamla TO kata WITH GRANT OPTION;           -- továbbadható
 CREATE ROLE konyveles;                                      -- szerepkör = jogok csoportja
@@ -280,7 +285,8 @@ REVOKE UPDATE ON szamla FROM bela;
 
 - A közvetlenül kapott jogot és a szerepkörön át kapott jogot külön kell vizsgálni. Egy jogosultság több úton is elérhető lehet.
 - Egy **szerepkör** (*role*) csak akkor él a munkamenetben, ha alapértelmezett, vagy a felhasználó engedélyezi a `SET ROLE` paranccsal.
-- A `WITH GRANT OPTION` alapján továbbadott objektumjog visszavonása továbbgyűrűzhet. A más forrásból érvényesen kapott hozzáférés ettől megmaradhat.
+- A rendszerjogot a `WITH ADMIN OPTION`, az objektumjogot a `WITH GRANT OPTION` teszi továbbadhatóvá (`03_oracle_adatbazis_3_ora.pdf`, 10–11. o.).
+- A `WITH GRANT OPTION` alapján továbbadott objektumjog visszavonása továbbgyűrűzhet. A más forrásból érvényesen kapott hozzáférés ettől megmaradhat. Egy DDL-jellegű rendszerjog (például CREATE TABLE) visszavonása viszont nem gyűrűzik tovább azokra, akiknek a kedvezményezett az ADMIN OPTION alapján továbbadta.
 
 ### Összefüggő SQL-példa
 
@@ -359,7 +365,7 @@ ROLLBACK;                                            -- nincs mit visszavonni:
 | **NUMBER(p, s)** | A `p` a pontosság (legfeljebb 38 értékes számjegy), az `s` a skála. A `NUMBER(14,2)` két tizedesre kerekít, negatív skálával a tizedesjel bal oldalán is kerekíthetünk. |
 | **CHAR(n)** | fix hossz, szóközzel kitöltve |
 | **VARCHAR2(n)** | Változó hossz, alapból legfeljebb 4000 bájt, 12c-től beállítással 32 767. **Az üres sztring ('') Oracle-ben NULL!** |
-| **CLOB / BLOB** | Nagy karakteres, illetve bináris objektum (gigabájtos méret). A régi LONG típus csak kompatibilitás miatt maradt. |
+| **CLOB / BLOB** | Nagy karakteres, illetve bináris objektum. Oracle 19c-ben legfeljebb (4 GB − 1) × adatbázis-blokkméret, azaz 8–128 TB. A régi, legfeljebb 2 GB-os LONG típus csak kompatibilitás miatt maradt, táblánként egy lehet belőle. |
 | **DATE** | **Dátum és idő** másodperc pontossággal. A dátumhoz hozzáadott 1 egy napot jelent. |
 | **TIMESTAMP [WITH TIME ZONE]**, **INTERVAL** | törtmásodperc, időzóna, időtartam |
 | **BOOLEAN** | PL/SQL-ben régóta van, SQL-oszloptípusként csak az Oracle 23ai-tól. Korábban NUMBER(1) vagy CHAR(1) helyettesítette. |
@@ -533,7 +539,7 @@ END;
   1. utasításszintű BEFORE,
   2. minden sorra: sorszintű BEFORE, a módosítás, sorszintű AFTER,
   3. utasításszintű AFTER.
-  - Azonos időzítésnél csak kifejezetten biztosított sorrendre építsünk. Egymásra épülő műveleteknél célszerű egy helyen megadni a sorrendet.
+  - Azonos időzítésnél csak kifejezetten biztosított sorrendre építsünk. Oracle 11g-től a `FOLLOWS` záradék írja elő, hogy egy trigger egy másik, azonos időzítésű trigger után fusson. A `PRECEDES` csak az ún. reverse crossedition triggerekre adható meg, ezért a `09_oracle_adatbazis_9_ora.pdf` 15. oldalának normál triggeren mutatott `PRECEDES`-példája így nem működik. Egymásra épülő műveleteknél célszerű egy helyen megadni a sorrendet.
 - **Rendszer- és DDL-triggerek:** `AFTER LOGON ON DATABASE`, `BEFORE DROP ON SCHEMA`, szerverhiba, indulás és leállás.
 - **Mutáló tábla (ORA-04091):** egy sorszintű trigger nem kérdezheti le és nem módosíthatja azt a táblát, amelynek a módosítása kiváltotta. A megoldás utasításszintű trigger vagy **összetett** (*compound*) trigger, ahol a sorszintű rész gyűjt, az utasítás végi rész dolgoz fel.
 - Egy normál DML-trigger nem adhat COMMIT-ot vagy ROLLBACK-et, és nem futtathat DDL-t, mert a kiváltó utasítás tranzakciójában fut. **Autonóm** triggerben vagy egy általa hívott autonóm eljárásban viszont lehet.
@@ -557,7 +563,7 @@ END;
 - Két része van:
   - a **specifikáció**, a csomag nyilvános „API”-ja,
   - a **törzs** (*body*), a megvalósítás és a privát elemek.
-- A csomagváltozók **munkamenetenként** külön élnek: egy számláló új munkamenetben újraindul.
+- A csomagváltozók **munkamenetenként** külön élnek: egy számláló új munkamenetben újraindul. A törzs végén álló **inicializáló blokk** a csomag munkameneten belüli első használatakor fut le, például egy számlálót nullára állít (`05_oracle_adatbazis_5_ora.pdf`, 12–15. o.).
 - Jogosultság: a hívónak elég **EXECUTE** jog. Az eljárás alapesetben a **tulajdonosa** jogaival fut (*definer's rights*), így a hívónak nem kell közvetlen táblajog. Ez egyben biztonsági eszköz.
 
 **Kivételkezelés röviden** (DB2, 10. előadás):
@@ -566,23 +572,24 @@ END;
 - **Saját kivétel:** `DECLARE e EXCEPTION; … RAISE e;`
 - **Oracle-hibakód kivételhez kötése:** `PRAGMA EXCEPTION_INIT`.
 - **Saját hibakód a hívónak:** `RAISE_APPLICATION_ERROR(-20000…-20999, 'üzenet')`.
-- A WHEN OTHERS ágban az **SQLCODE** és az **SQLERRM** adja meg, mi történt.
+- A WHEN OTHERS ágban az **SQLCODE** és az **SQLERRM** adja meg, mi történt. Az SQLCODE Oracle-hibánál negatív szám. Kivétel a NO_DATA_FOUND (+100) és a saját kivétel (+1), hiba nélkül pedig 0 (`10_oracle_adatbazis_10_ora.pdf`, 12. o.).
 
 ## Gyakori tévedések
 
 Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak.
 
-- **„A tranzakció kezdetét a BEGIN utasítással jelöljük.”** (kapott PDF) Oracle-ben a tranzakció az első DML-lel **implicit** indul. A PL/SQL BEGIN egy programblokk kezdete, nem tranzakcióé (lásd fent).
+- **„A tranzakció kezdetét a BEGIN utasítással jelöljük.”** (`SPECALK_2.pdf`, 3. o.) Oracle-ben a tranzakció az első DML-lel **implicit** indul. A PL/SQL BEGIN egy programblokk kezdete, nem tranzakcióé (lásd fent).
 - **„Minél kisebb szintig zárolunk (mező), annál jobban csökken a konkurencia, és annál nagyobb a várakozás.”** Fordítva: a **finomabb** zár **több** párhuzamosságot és **kevesebb** várakozást enged, cserébe több zárat kell nyilvántartani. A durva (tábla-) zár olcsó, de sokat várakoztat.
 - **„Az olvasó mindig vár az íróra.”** Oracle `READ COMMITTED` esetén a normál lekérdezés szükség esetén az undo segítségével kap konzisztens adatot. A `FOR UPDATE` zárolást is kér.
 - **„SERIALIZABLE: más tranzakció nem frissíthet, nem nézhet a táblába, olyan, mint a zárolt tábla.”** Oracle-ben a SERIALIZABLE **pillanatkép-alapú**. Mások olvashatnak és írhatnak, az ütközést a később módosító tranzakció kapja meg ORA-08177 hibaként.
 - **„Fantomolvasás: két lekérdezés más eredményt ad.”** Ez a nem ismételhető olvasásra is igaz. A fantom lényege, hogy a **feltételnek megfelelő sorok köre** változik (új sor jelenik meg vagy tűnik el).
 - **„Bináris típusok: BINARY, VARBINARY, CLOB.”** A CLOB **karakteres**. A bináris nagy objektum a **BLOB**.
 - **„IN – érték szerinti, tartalmát nem másolja.”** Ellentmondás: az Oracle az IN paramétert **hivatkozással** adja át (nem másol), de az alprogram nem módosíthatja. Az OUT és az IN OUT alapból **másolással** (érték–eredmény szerint) megy. A `NOCOPY` ettől eltérő átadást kérhet.
-- **„SELECT INTO: a SELECT által definiált sorokat beszúrja egy táblába.”** (DB2, 3. előadás) Oracle-ben a SELECT INTO **PL/SQL-változókba** olvas egyetlen sort. Táblába másolni `INSERT INTO … SELECT`-tel vagy `CREATE TABLE … AS SELECT`-tel lehet.
-- **„A trigger blokkja nem lehet autonóm tranzakció.”** (DB2, 9. előadás) Az Oracle megengedi a `PRAGMA AUTONOMOUS_TRANSACTION`-t triggerben is, és akkor abban lehet COMMIT. A normál DML-trigger valóban nem zárhat tranzakciót.
+- **„SELECT INTO: a SELECT által definiált sorokat beszúrja egy táblába.”** (`03_oracle_adatbazis_3_ora.pdf`, 6. o.) Oracle-ben a SELECT INTO **PL/SQL-változókba** olvas egyetlen sort. Táblába másolni `INSERT INTO … SELECT`-tel vagy `CREATE TABLE … AS SELECT`-tel lehet.
+- **„A trigger blokkja nem lehet autonóm tranzakció.”** (`09_oracle_adatbazis_9_ora.pdf`, 17. o.) Az Oracle megengedi a `PRAGMA AUTONOMOUS_TRANSACTION`-t triggerben is, és akkor abban lehet COMMIT. A normál DML-trigger valóban nem zárhat tranzakciót.
 - **„A holtpontot az Oracle az egyik tranzakció abortálásával oldja fel.”** Az Oracle a holtpont felismerésekor csak az egyik **utasítást** görgeti vissza (ORA-00060). A tranzakció sorsáról az alkalmazás dönt.
 - **„A TRUNCATE ugyanaz, mint a WHERE nélküli DELETE.”** Az eredmény hasonló, de Oracle-ben a TRUNCATE **DDL**: implicit COMMIT-tal jár, nem görgethető vissza, nem indít DELETE-triggert, és nagy táblán gyakran gyorsabb.
+- **„Jogot a DENY utasítással tilthatunk.”** (`03_oracle_adatbazis_3_ora.pdf`, 11. o.) Ez SQL Server-utasítás. Az Oracle SQL-utasításai között nincs DENY, ott a jogot nem adjuk meg, vagy REVOKE-kal vonjuk vissza.
 - **„Az üres sztring és a NULL különbözik.”** Az SQL-szabványban igen, de Oracle-ben a VARCHAR2 üres sztringje **NULL**, ezért `WHERE nev = ''` soha nem igaz. `IS NULL` kell.
 
 ## Szóbeli feleletvázlat és ellenőrző kérdések
@@ -613,5 +620,7 @@ Indíts az átutalással, és rendelj mind a négy ACID-elvhez egy konkrét köv
 - `03_oracle_adatbazis_3_ora.pdf` – 5–15. o. (DDL, DML és jogok).
 - `05_oracle_adatbazis_5_ora.pdf` – 4–12. o. (PL/SQL, paraméterek).
 - `09_oracle_adatbazis_9_ora.pdf` – 5–17. o. (szekvencia és trigger).
+- `01_oracle_adatbazis_1_ora_v3.pdf` – 23–26. o. (Oracle-adattípusok).
+- `10_oracle_adatbazis_10_ora.pdf` – 5–12. o. (kivételkezelés).
 - [Oracle – COMMIT](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COMMIT.html), [Oracle – konzisztencia és zárolás](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html), [PostgreSQL – izoláció](https://www.postgresql.org/docs/current/transaction-iso.html), [PostgreSQL – zárak](https://www.postgresql.org/docs/current/explicit-locking.html), [Oracle – triggerek](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/plsql-triggers.html).
-- Oracle 19c – [autonóm tranzakciók és triggerek](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/autonomous-transactions.html), [MERGE](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/MERGE.html), [adattípusok](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Data-Types.html).
+- Oracle 19c – [autonóm tranzakciók és triggerek](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/autonomous-transactions.html), [MERGE](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/MERGE.html), [adattípusok](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Data-Types.html), [adattípus-korlátok](https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/datatype-limits.html), [CREATE TRIGGER](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/CREATE-TRIGGER-statement.html), [jogok visszavonása](https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/revokes-privileges-and-roles-user.html).
