@@ -73,10 +73,10 @@ flowchart LR
 *A kör miatt nincs a konfliktusok sorrendjét megőrző soros végrehajtás. A gráf ezt bizonyítja. A puszta végérték egyezéséből még nem következne a konfliktus-sorbarendezhetőség.*
 
 - **Helyreállítható** (*recoverable*) ütemezés: egy tranzakció csak akkor véglegesíthet, ha minden olyan tranzakció már véglegesített, amelytől piszkos adatot olvasott. Különben egy később visszagörgetett adatra épülő, már véglegesített eredmény maradna. Ezt nevezi az előadás „AR history”-nak.
-- Az előadás (`08_oracle_adatbazis_8_ora.pdf`, 14–15. o.) további szigorításai:
-  - a **kaszkádmentes** (ACA, *avoiding cascading aborts*) ütemezésben csak véglegesített tranzakció által írt adatot olvasunk, így egy visszagörgetés nem kényszerít láncban más tranzakciókat is visszagörgetésre;
-  - a **szigorú** (ST, *strict*) ütemezésben ilyen adatot írni is csak akkor szabad, ha az utolsó író már lezárult;
-  - az SR (*serializable*) ütemezés egy soros végrehajtással ekvivalens, az S (*serial*) ütemezésben pedig ténylegesen egymás után futnak a tranzakciók.
+- Az előadás (`08_oracle_adatbazis_8_ora.pdf`, 14–15. o.) két külön kérdést vizsgál. Mikor férhetünk hozzá más tranzakció módosításához, és milyen sorrendben hajthatók végre a műveletek?
+  - **Kaszkádmentes ütemezésben** (ACA, *avoiding cascading aborts*) más tranzakció módosítását csak annak véglegesítése után olvashatjuk. A saját írásunkat azonnal olvashatjuk.
+  - **Szigorú ütemezésben** (ST, *strict*) ha T1 írt egy adatelemet, T2 azt sem olvasni, sem felülírni nem tudja T1 véglegesítéséig vagy visszagörgetéséig. Ha T2 olvasás nélkül felülírná T1 még le nem zárt módosítását, az önmagában az ACA-t nem sértené, az ST-t igen.
+  - **Sorbarendezhetőség** (SR, *serializable*) esetén az eredmény egy soros végrehajtással ekvivalens. **Soros** (S, *serial*) ütemezésben a tranzakciók ténylegesen egymás után futnak. A sorbarendezhetőség önmagában nem zárja ki a piszkos olvasást.
 - A **kétfázisú zárolás** (2PL) biztosítja a sorbarendezhetőséget:
   - egy növekvő fázisban a tranzakció csak zárakat szerez, egy csökkenő fázisban csak elenged,
   - a szigorú 2PL az írási zárakat a tranzakció végéig (`COMMIT` vagy `ROLLBACK`) tartja. Ettől még kialakulhat holtpont.
@@ -199,7 +199,7 @@ FOR UPDATE NOWAIT;          -- azonnal hibát ad, ha más már zárolta (ORA-000
 
 - Egy alprogram (eljárás, függvény, trigger) **saját, független tranzakcióban** fut. Nincsenek közös zárai a hívóval, és **saját magának** kell COMMIT-ot vagy ROLLBACK-et adnia.
 - Tipikus használat a **hibanaplózás**: a naplóbejegyzés akkor is megmarad, ha a fő tranzakció végül visszagörget (lásd az 5. fejezet példáját).
-- A `SPECALK_2.pdf` 3. oldala szerint a relációs adatbázis-kezelők nem engedik a tranzakciók egymásba ágyazását. A SAVEPOINT és az autonóm tranzakció a két közelítő eszköz.
+- **Egymásba ágyazás.** A `SPECALK_2.pdf` 3. oldalán említett két eszköz Oracle-ben eltérő célt szolgál. A `SAVEPOINT` ugyanazon tranzakción belül jelöl pontot a részleges visszavonáshoz. Az **autonóm tranzakció** önállóan véglegesít. Ha például így mentünk el egy hibanapló-bejegyzést, az a fő tranzakció visszagörgetése után is megmarad.
 
 ### Két munkamenetes vizsgapélda
 
@@ -365,7 +365,7 @@ ROLLBACK;                                            -- nincs mit visszavonni:
 | **NUMBER(p, s)** | A `p` a pontosság (legfeljebb 38 értékes számjegy), az `s` a skála. A `NUMBER(14,2)` két tizedesre kerekít, negatív skálával a tizedesjel bal oldalán is kerekíthetünk. |
 | **CHAR(n)** | fix hossz, szóközzel kitöltve |
 | **VARCHAR2(n)** | Változó hossz, alapból legfeljebb 4000 bájt, 12c-től beállítással 32 767. **Az üres sztring ('') Oracle-ben NULL!** |
-| **CLOB / BLOB** | Nagy karakteres, illetve bináris objektum. Oracle 19c-ben legfeljebb (4 GB − 1) × adatbázis-blokkméret, azaz 8–128 TB. A régi, legfeljebb 2 GB-os LONG típus csak kompatibilitás miatt maradt, táblánként egy lehet belőle. |
+| **CLOB / BLOB** | Nagy karakteres, illetve bináris objektum. Oracle 19c-ben legfeljebb (2³² − 1) × az adatbázis-blokk bájtban mért mérete, azaz blokkmérettől függően körülbelül 8–128 TiB. A régi, legfeljebb 2 GB-os LONG típus csak kompatibilitás miatt maradt, táblánként egy lehet belőle. |
 | **DATE** | **Dátum és idő** másodperc pontossággal. A dátumhoz hozzáadott 1 egy napot jelent. |
 | **TIMESTAMP [WITH TIME ZONE]**, **INTERVAL** | törtmásodperc, időzóna, időtartam |
 | **BOOLEAN** | PL/SQL-ben régóta van, SQL-oszloptípusként csak az Oracle 23ai-tól. Korábban NUMBER(1) vagy CHAR(1) helyettesítette. |
@@ -572,7 +572,7 @@ END;
 - **Saját kivétel:** `DECLARE e EXCEPTION; … RAISE e;`
 - **Oracle-hibakód kivételhez kötése:** `PRAGMA EXCEPTION_INIT`.
 - **Saját hibakód a hívónak:** `RAISE_APPLICATION_ERROR(-20000…-20999, 'üzenet')`.
-- A WHEN OTHERS ágban az **SQLCODE** és az **SQLERRM** adja meg, mi történt. Az SQLCODE Oracle-hibánál negatív szám. Kivétel a NO_DATA_FOUND (+100) és a saját kivétel (+1), hiba nélkül pedig 0 (`10_oracle_adatbazis_10_ora.pdf`, 12. o.).
+- A `WHEN OTHERS` ágban az **SQLCODE** a hibakódot, az **SQLERRM** a hibaüzenetet adja. Az Oracle hibakódja általában negatív, a `NO_DATA_FOUND` kódja +100. Saját kivételnél az alapérték +1, de ha a `PRAGMA EXCEPTION_INIT` segítségével hibakódot rendeltünk hozzá, azt kapjuk vissza. Kivételkezelőn kívül az `SQLCODE` értéke 0 (`10_oracle_adatbazis_10_ora.pdf`, 12. o.).
 
 ## Gyakori tévedések
 
@@ -618,9 +618,10 @@ Indíts az átutalással, és rendelj mind a négy ACID-elvhez egy konkrét köv
 - `Adatbazisok1_Ea10_LA.pdf` – 3–22. o. (tranzakció, ACID, konkurencia).
 - `08_oracle_adatbazis_8_ora.pdf` – 7–27. o. (műveletsorok, zárak, holtpont, mentési pont, DDL).
 - `03_oracle_adatbazis_3_ora.pdf` – 5–15. o. (DDL, DML és jogok).
-- `05_oracle_adatbazis_5_ora.pdf` – 4–12. o. (PL/SQL, paraméterek).
+- `05_oracle_adatbazis_5_ora.pdf` – 4–15. o. (PL/SQL, paraméterek és csomagok inicializálása).
 - `09_oracle_adatbazis_9_ora.pdf` – 5–17. o. (szekvencia és trigger).
 - `01_oracle_adatbazis_1_ora_v3.pdf` – 23–26. o. (Oracle-adattípusok).
 - `10_oracle_adatbazis_10_ora.pdf` – 5–12. o. (kivételkezelés).
 - [Oracle – COMMIT](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COMMIT.html), [Oracle – konzisztencia és zárolás](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html), [PostgreSQL – izoláció](https://www.postgresql.org/docs/current/transaction-iso.html), [PostgreSQL – zárak](https://www.postgresql.org/docs/current/explicit-locking.html), [Oracle – triggerek](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/plsql-triggers.html).
 - Oracle 19c – [autonóm tranzakciók és triggerek](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/autonomous-transactions.html), [MERGE](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/MERGE.html), [adattípusok](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Data-Types.html), [adattípus-korlátok](https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/datatype-limits.html), [CREATE TRIGGER](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/CREATE-TRIGGER-statement.html), [jogok visszavonása](https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/revokes-privileges-and-roles-user.html).
+- [Oracle 19c – SQLCODE és a saját kivételek hibakódja](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/SQLCODE-function.html).
