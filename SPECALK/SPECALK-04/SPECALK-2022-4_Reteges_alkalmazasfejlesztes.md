@@ -81,7 +81,7 @@ Nagyobb alkalmazásban az üzleti réteg tovább bontható. Az **alkalmazási sz
 - **Integrációs vagy szolgáltatási réteg:**
   - más rendszerek felé (REST- vagy SOAP-végpont, üzenetsor) ad hozzáférést az üzleti logikához,
   - vagy fordítva: külső rendszereket hív.
-  - A kapott jegyzet ezt **middleware**-nek nevezi: a frontend és más backendek is hívhatják.
+  - A `SPECALK_4.pdf` 3. oldala és a `05_session.pdf` 7. oldala ezt **middleware**-nek nevezi: a frontend és más backendek is hívhatják.
 - **Domainréteg:** az entitások és az üzleti szabályok, a szolgáltatásoktól külön (lásd fent az alkalmazási szolgáltatás és a domainmodell szétválasztását).
 - **Infrastruktúra:** e-mail-küldés, fájltárolás, külső API-kliensek.
 
@@ -92,7 +92,7 @@ Nagyobb alkalmazásban az üzleti réteg tovább bontható. Az **alkalmazási sz
   - A `@Transactional` a tranzakció kezelését írja elő.
   - A `@PreAuthorize` az engedélyezett metódusvédelem mellett a belépés előtt ellenőrzi a jogosultságot.
 - A `@ControllerAdvice` másként működik. A Spring MVC a regisztrált `@ExceptionHandler` metódusok között keres a kivételhez illő hibakezelőt.
-- **Miért a szolgáltatásnál induljon a tranzakció?** Ha a könyv és a hozzá tartozó naplóbejegyzés mentése összetartozik, ugyanabban az adatbázis-tranzakcióban kell sikerülniük. Két külön véglegesített repository-hívásnál a második hibája után az első változtatás megmaradna. Alapértelmezett `REQUIRED` esetén a szolgáltatás csatlakozik a már futó tranzakcióhoz, vagy újat nyit. Proxyalapú működéskor a saját objektumon belüli `this.ment()` hívás elkerüli a proxyt, így a belső metódus annotációja önmagában nem indít új tranzakciót.
+- **Miért a szolgáltatásnál induljon a tranzakció?** Ha a könyv és a hozzá tartozó naplóbejegyzés mentése összetartozik, ugyanabban az adatbázis-tranzakcióban kell sikerülniük. Két külön véglegesített repository-hívásnál a második hibája után az első változtatás megmaradna. Alapértelmezett `REQUIRED` esetén a szolgáltatás csatlakozik a már futó tranzakcióhoz, vagy újat nyit. Proxyalapú működéskor a saját objektumon belüli `this.ment()` hívás elkerüli a proxyt, így a belső metódus annotációja önmagában nem indít új tranzakciót. Az adatbázis-munkamenet nem azonos a webes munkamenettel: minden új adatbázis-kapcsolat külön munkamenet, és a véglegesítetlen adat csak abban látszik (`10_db.pdf`, 6. o.).
 
 **Milyen objektumok mennek át a réteghatárokon?** A Programozás 4 adatbázis-előadás ábrája szerint:
 
@@ -139,9 +139,11 @@ flowchart TB
 | **Újrafelhasználás és következetesség** | A webes űrlap és egy másik kliens ugyanazt a mentési szolgáltatást hívhatja. A közös szabály egy helyen módosítható. |
 | **Tesztelhetőség** | A szolgáltatás memóriabeli repositoryval is kipróbálható. Külön integrációs teszt ellenőrizheti a valódi adatbázissal végzett mentést és visszaolvasást. |
 | **Cserélhetőség** | A változatlan szerződést betartó másik tárolási megoldás a szolgáltatás átalakítása nélkül beköthető. Adatbáziscserénél ettől még szükség lehet adatmozgatásra, lekérdezések átírására és tesztelésre. |
+| **Skálázhatóság** | Ha az üzleti réteg állapotmentes, terheléselosztó mögött több azonos szerverpéldány futhat. Egy példány kiesésekor a kliens másikhoz csatlakozhat (`SPECALK_4.pdf`, 2. o.). |
+| **Adatbiztonság** | A bizalmas adat és az adatbázis-kapcsolat a szerveroldalon marad. A kliens csak az ellenőrzött szolgáltatási műveleteken át fér hozzá (`SPECALK_4.pdf`, 2. o.). |
 | **Párhuzamos fejlesztés** | A mentés bemenetéről, eredményéről és hibáiról előre megállapodó fejlesztők külön dolgozhatnak az űrlapon és az adattároláson. |
 
-**Költség és korlát.** Minden új réteghatárhoz műveleteket és adatátadást kell tervezni. Egy egyszerű alkalmazásban a sok, pusztán továbbító osztály megnehezítheti a kód követését. Ha a részek külön szerveren futnak, a hálózati késést és a részleges hibákat is kezelni kell. A külön telepíthető szolgáltatás több példánya segítheti a skálázást. A párhuzamos módosítások helyességéhez továbbra is célzott megoldás, például tranzakció és verzióellenőrzés kell.
+**Költség és korlát.** Minden új réteghatárhoz műveleteket és adatátadást kell tervezni. Egy egyszerű alkalmazásban a sok, pusztán továbbító osztály megnehezítheti a kód követését. Ha a részek külön szerveren futnak, a hálózati késést és a részleges hibákat is kezelni kell. Egyetlen központi szerver kiesése minden kliens munkáját megállítja, ezért ilyenkor redundáns példány kell (`SPECALK_4.pdf`, 1. o.). A külön telepíthető szolgáltatás több példánya segítheti a skálázást. A párhuzamos módosítások helyességéhez továbbra is célzott megoldás, például tranzakció és verzióellenőrzés kell.
 
 ## 4. Hogyan kapcsolódik ide az MVC?
 
@@ -321,7 +323,7 @@ Az „Architektúra, többrétegű rendszerek és a Java” előadás a rétegez
 | **A központi és az erőforrásréteg skálázható legyen.** | Az alkalmazásszerverből több példány futhat terheléselosztó mögött, az adatbázis fürtözhető vagy replikálható. |
 | **A megjelenítési réteg replikálható legyen.** | Az állapotmentes webréteg tetszőleges számú példányban futhat. Ezért nem szabad a munkamenet-állapotot egyetlen szerver memóriájába zárni. |
 
-**Front-end, back-end, middleware** (az előadás 7. diája, ezt a kapott jegyzet is idézi):
+**Front-end, back-end, middleware** (az előadás 7. diája, ezt a `SPECALK_4.pdf` 3. oldala is idézi):
 
 - **Front-end:** a felhasználói felület. Ideális esetben kevés üzleti logika van benne, ergonomikus elrendezés, „3 kattintás” szabály: minden funkció legfeljebb három kattintással elérhető.
 - **Back-end:** a perzisztens tár (többnyire relációs adatbázis) és az üzleti logika. Ez lehet Java (EJB, Spring-szolgáltatás) vagy **adatbázisban tárolt eljárás** (PL/SQL, lásd SPECALK-02).
@@ -332,7 +334,8 @@ Az „Architektúra, többrétegű rendszerek és a Java” előadás a rétegez
 - **DataSource és kapcsolatkészlet** (*connection pool*): az alkalmazásszerver előre megnyitott, paraméterezett számú adatbázis-kapcsolatot ad kölcsön az adatelérési rétegnek. Spring Bootban gyakori megvalósítás a HikariCP.
 - **JNDI:** névszolgáltatás, amelyen az alkalmazás név szerint kéri el például a DataSource-t.
 - **JAAS** a Java hitelesítési és jogosultságkezelési keretrendszere.
-- A **Tomcat** szervletkonténer, például WAR formátumú webalkalmazást futtat. Teljes vállalati alkalmazásszerver, például a WildFly, EAR csomagot is kezel. A szinkron kérések gyakran szálkészletből kapnak kiszolgáló szálat. Háttérfeladathoz a környezet által kezelt végrehajtót célszerű használni.
+- **Webszolgáltatás:** a JAX-WS XML-alapú (SOAP), a JAX-RS jellemzően JSON-t használó REST-szolgáltatást ad, utóbbi gyakori mobilalkalmazások felé (`05_session.pdf`, 9. o.).
+- A **Tomcat** szervletkonténer, például WAR formátumú webalkalmazást futtat. Teljes vállalati alkalmazásszerver, például a WildFly, EAR csomagot is kezel. A szinkron kérések gyakran szálkészletből kapnak kiszolgáló szálat. Az előadás (`05_session.pdf`, 11. o.) szerint az alkalmazásszerverben saját szálat indítani tilos. Háttérfeladathoz a környezet által kezelt végrehajtót célszerű használni.
 
 **Környezetek** – ugyanaz a rétegzett alkalmazás több példányban fut, egyre szigorúbb ellenőrzéssel:
 
@@ -375,7 +378,7 @@ flowchart LR
 
 ## Gyakori tévedések
 
-Ezek az örökölt jegyzetben is előfordulnak.
+Ezek az örökölt jegyzetben (`SPECALK_4.pdf`, 1–3. o.) is előfordulnak.
 
 - **„Mivel a rétegek jól elkülönült folyamatokban futnak, nincs lehetőség a közbenső rétegek átlépésére.”** A logikai rétegek legtöbbször **ugyanabban a folyamatban** futnak, metódushívással. Az átlépést nem a folyamathatár, hanem a **tervezés** akadályozza meg: láthatóság, modulhatár, a felület számára nem elérhető repository, architektúratesztek (például ArchUnit). Külön folyamat vagy gép a telepítési szint (*tier*), nem a réteg.
 - **„A webes technológiáknál (ASP, Tomcat) általában csak két réteg van: kliens és szerver.”** Ez két **telepítési szint**. Egy Tomcaten futó alkalmazás belül lehet teljesen háromrétegű.
@@ -389,7 +392,7 @@ Ezek az örökölt jegyzetben is előfordulnak.
 ## Források
 
 - [Hivatalos tételsor](../../README.md#specalk) – `spec-alk-2022-hu-221024020330.pdf`, SPECALK-2022-4. Összevetéshez `SPECALK_4.pdf`, 1–5. o.
-- `05_session.pdf` – Prog4, 5–9., 18–20. o. (architektúra, réteghatárok).
+- `05_session.pdf` – Prog4, 2–11., 13–15. és 18–20. o. (nagyvállalati rendszerek, környezetek, rendszerkapcsolati elemek, architektúratervezés, réteghatárok).
 - `10_db.pdf` – Prog4, 6. és 18. o. (tranzakció és adatelérés).
 - `13_összefoglaló.pdf` – Prog4, 9. o. (logikai rétegek).
 - `00_spring.pdf` – Prog5, 9–18. o. (IoC, AOP).
