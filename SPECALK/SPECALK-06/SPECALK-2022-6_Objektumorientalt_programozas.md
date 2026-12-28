@@ -49,7 +49,7 @@ A legtöbb mai nyelv **többparadigmás**. A Java objektumorientált, de a 8-as 
 
 - **Osztályalapú** nyelvben (Java, C#) a példány egy osztály alapján jön létre.
 - **Prototípus-alapú** nyelvben (JavaScript) az objektum egy másik **objektumtól** örököl a prototípusláncon keresztül. A JavaScript `class` kulcsszava (ES2015 óta) is erre épülő nyelvi „cukor”.
-- A kapott jegyzet C# és JS összevetéséhez lásd a 7. fejezet pontosításait.
+- A `SPECALK_6.pdf` 4. oldalának C#–JS összevetéséhez lásd a 7. fejezet pontosításait.
 
 ## 2\. Osztály, objektum és interfész
 
@@ -63,7 +63,7 @@ Az osztály legfontosabb elemei a következők.
 |-|-|
 |Attribútum, adattag vagy mező|Egy tulajdonságot, állapotadatot vagy másik objektumra mutató hivatkozást tárol.|
 |Metódus|Az osztályhoz vagy annak példányához tartozó műveletet írja le. Lekérdezheti vagy megváltoztathatja az állapotot.|
-|Konstruktor|A példány létrehozásakor beállítja a kezdeti állapotot, és ellenőrizheti annak érvényességét.|
+|Konstruktor|A példány létrehozásakor beállítja a kezdeti állapotot, és ellenőrizheti annak érvényességét. Neve az osztály neve, visszatérési típusa nincs. Javában destruktor nincs, a már nem elérhető objektumokat a szemétgyűjtő szabadítja fel (`hu_03_OOP_encapsulation.pptx`, 29–30. dia).|
 |Hozzáférési szabályok|Meghatározzák, mely tagokat honnan lehet használni.|
 
 Javában a **példánymező** minden objektum saját állapotához tartozik. A **statikus mező** az osztályhoz kapcsolódik, és az adott osztály példányai közösen érhetik el. A példánymetódus egy konkrét objektumon működik, a statikus metódus meghívásához nem kell példányt megadni.
@@ -284,7 +284,7 @@ Az asszociációhoz megadható név, szerepnév, multiplicitás, navigálhatós�
 
 * **Szerepnév** a kapcsolat egyik végének feladatát nevezi meg, például `kolcsonzo` vagy `kolcsonzesek`.
 * **Multiplicitás vagy számosság** megadja, hány példány kapcsolódhat a másik vég egy példányához. Az `1` pontosan egyet, a `0..1` legfeljebb egyet, a `0..*` tetszőleges számút, az `1..*` legalább egyet jelent.
-* **Navigálhatóság** azt jelöli, melyik irányból érhetők el a kapcsolat másik végén álló objektumok.
+* **Navigálhatóság** azt jelöli, melyik irányból érhetők el a kapcsolat másik végén álló objektumok. A nyíl a támogatott, az `x` a nem támogatott irányt jelzi, a jelöletlen vég navigálhatósága nincs meghatározva (`SPECALK_6.pdf`, 3. o.).
 * **Aritás** a kapcsolatban részt vevő végek száma. A két osztályt összekötő kapcsolat bináris, de több résztvevős kapcsolat is modellezhető.
 
 **Jelölése** folytonos vonal. A végpontokhoz számosság és szerepnév írható, a navigálhatóság megfelelő végponti nyíllal jelölhető.
@@ -292,6 +292,8 @@ Az asszociációhoz megadható név, szerepnév, multiplicitás, navigálhatós�
 ### 4.4. Aggregáció
 
 **Az aggregáció egész–rész jellegű asszociáció, amelyben a részek önállóan is létezhetnek, életciklusuk független az egésztől.** Megosztott aggregációnál egy rész több egészhez is kapcsolódhat, ha ezt a modell megengedi.
+
+Az egész–rész reláció aszimmetrikus, tranzitív és nem reflexív, ezért nem alkothat irányított kört: egy objektum közvetve sem lehet önmaga része (`SPECALK_6.pdf`, 3. o.).
 
 Például egy olvasókör olvasókból áll. A kör megszűnése után az olvasók továbbra is léteznek, és más körök tagjai is lehetnek. Az egyes életciklus-szabályokat a konkrét modellben rögzíteni kell, mert az üres rombusz jelentése kevésbé szigorú, mint a kompozícióé.
 
@@ -305,6 +307,8 @@ Például egy bizonylat a saját bizonylattételeiből áll. Ugyanaz a tétel eg
 
 Az egész létezhet nulla résszel is, ha a számosság ezt megengedi. Például egy új bizonylat kezdetben üres lehet. A kompozíció önmagában nem írja elő, hogy az egésznek minden pillanatban legyen része. Egy rész az egész megszüntetése előtt leválasztható, ha ezt a konkrét modell megengedi. Java-kódban a kapcsolat életciklusát a tervezés és a program szabályai adják, a hivatkozást tároló mező önmagában kevés ennek eldöntéséhez.
 
+A `SPECALK_6.pdf` 4. oldala a kompozíció egyre szigorúbb értelmezéseit is felsorolja a részre nézve: van tartalmazója; a tartalmazója nem változik; az élettartama azonos a tartalmazóéval. A modellben rögzíteni kell, melyiket követjük.
+
 **Jelölése** folytonos vonal teli rombusszal az egész oldalán.
 
 ### 4.6. Általánosítás és realizáció
@@ -312,6 +316,8 @@ Az egész létezhet nulla résszel is, ha a számosság ezt megengedi. Például
 **Az általánosítás egy általánosabb és egy speciálisabb típus közötti kapcsolat.** Osztályok között az öröklés jeleníti meg. UML-ben folytonos vonal és az általánosabb típus felé mutató üres háromszög jelöli.
 
 **A realizáció olyan kapcsolat, amelyben egy elem megvalósítja egy másik elem által előírt szerződést.** Tipikus esete az interfész és az azt megvalósító osztály kapcsolata. UML-ben szaggatott vonal és az interfész felé mutató üres háromszög jelöli.
+
+Az UML osztálydiagramján az absztrakt osztály neve dőlt betűs, az interfészt a `«interface»` sztereotípia jelöli. Az objektum téglalapjában `név : Osztály` alakban szerepel a példány és az osztálya (`Eloadas_05b_UML.pptx`, 3. dia).
 
 A példányosítás az osztály és a belőle létrejövő objektum viszonyát adja. Az objektum az osztály példánya, az öröklés és az interfészmegvalósítás pedig típusok kapcsolatát fejezi ki.
 
@@ -367,6 +373,8 @@ Ha az értesítési szolgáltatás minden küldésnél elágazással vizsgálja 
 ### 5.3. L – Liskov Substitution Principle
 
 **A Liskov-féle helyettesítési elv szerint az altípus objektumai az alaptípus objektumainak helyén használhatók úgy, hogy az alaptípus szerződésére támaszkodó program helyes működése megmaradjon.**
+
+Formálisan: ha q(x) bizonyítható tulajdonsága a T típus minden x objektumának, akkor q(y)-nak is teljesülnie kell a T altípusát képező S minden y objektumára (Liskov és Wing; `hu_08_abstract_interface (1).pptx`, 3. dia).
 
 A helyettesíthetőség viselkedésbeli követelmény. A leszármazott működése eltérhet, miközben az alaptípus által vállalt tulajdonságokat megőrzi. A szerződés vizsgálatakor három fogalom fontos.
 
@@ -567,21 +575,23 @@ A kódrészlet az együttműködés szerkezetét mutatja. A konkrét üzleti ren
 
 ## 7\. A meglévő anyagok fontos pontosításai
 
-Az alábbi pontok segítenek, ha a régi PDF-et vagy az előadásokat ezzel a kidolgozással párhuzamosan olvasod.
+Az alábbi pontok segítenek, ha a `SPECALK_6.pdf`-et vagy az előadásokat ezzel a kidolgozással párhuzamosan olvasod.
 
 |Korábbi megfogalmazás vagy hiány|A feleletben használandó pontosítás|
 |-|-|
-|Az osztály, objektum és interfész a kapott PDF-ben főként a kiírásban szerepel.|A 2. fejezet mindegyiket külön definiálja, az interfész szerződését és az absztrakt osztályhoz való viszonyát is tárgyalja.|
-|A kompozíciónál a PDF szerint a tartalmazó objektum nem létezhet rész nélkül.|Az egészhez megengedett részek számát a multiplicitás írja elő. Nulla rész is megengedett lehet. A kompozíció a kizárólagos kompozíciós tulajdonlást és az életciklus-felelősséget fejezi ki.|
-|Az interfész csak absztrakt metódusokat tartalmazhat.|Javában default, statikus és privát metódusok is használhatók. A default metódusnak lehet megvalósítása.|
-|A DIP szerint általában tilos konkrét osztályból származtatni vagy metódust felülírni.|Az absztrakciótól függés a cserélhető részletek leválasztását segíti. A konkrét osztályból való öröklés és a felülírás megfelelő szerződés mellett használható nyelvi eszköz.|
-|Az SRP egy metódust jelent osztályonként.|Egy összetartozó felelősség több metódust is igényelhet. A változási okokat vizsgáljuk.|
+|Az osztály, objektum és interfész a `SPECALK_6.pdf`-ben főként a kiírásban szerepel.|A 2. fejezet mindegyiket külön definiálja, az interfész szerződését és az absztrakt osztályhoz való viszonyát is tárgyalja.|
+|A kompozíciónál a `SPECALK_6.pdf` (4. o.) szerint a tartalmazó objektum nem létezhet rész nélkül.|Az egészhez megengedett részek számát a multiplicitás írja elő. Nulla rész is megengedett lehet. A kompozíció a kizárólagos kompozíciós tulajdonlást és az életciklus-felelősséget fejezi ki.|
+|Az interfész csak absztrakt metódusokat tartalmazhat, implementációt nem (`hu_08_abstract_interface (1).pptx`, 22. dia).|Javában default, statikus és privát metódusok is használhatók. A default metódusnak lehet megvalósítása.|
+|A DIP szerint általában tilos konkrét osztályból származtatni vagy metódust felülírni (`SPECALK_6.pdf`, 2. o.).|Az absztrakciótól függés a cserélhető részletek leválasztását segíti. A konkrét osztályból való öröklés és a felülírás megfelelő szerződés mellett használható nyelvi eszköz.|
+|Az SRP egy metódust jelent osztályonként, illetve metódusonként is egy felelősséget (`SPECALK_6.pdf`, 2. o.).|Egy összetartozó felelősség több metódust is igényelhet. A változási okokat vizsgáljuk.|
 |Az LSP minden működést teljesen azonossá tesz.|Az altípus megőrzi az alaptípus által vállalt tulajdonságokat, miközben a konkrét megvalósítás és a további képességek eltérhetnek.|
-|Kapott PDF: „Egyetlen változó se hivatkozzon konkrét osztályra, egyetlen osztály se származzon konkrét osztályból.”|Ezek Robert C. Martin heurisztikái, nem szigorú szabályok. A stabil, ritkán változó konkrét osztályokra (`String`, `LocalDate`) nyugodtan hivatkozhatunk. Az elv a **változékony** részletek leválasztásáról szól.|
-|Kapott PDF: „Az objektum belseje sérthetetlen.”|A láthatóság fordítási idejű védelem. Reflexióval vagy egy kiadott, módosítható belső referencián (például egy visszaadott `List` mezőn) át az állapot mégis megsérülhet. Ezért kell védekező másolat vagy megváltoztathatatlan gyűjtemény (`List.copyOf`).|
-|Kapott PDF: „A JavaScript fő paradigmája a procedurális programozás.”|A JavaScript többparadigmás: prototípus-alapú objektumorientált, funkcionális (első osztályú függvények) és procedurális is. Osztályszintaxisa ES2015 óta van.|
-|Kapott PDF: „A JavaScriptnek nincs integer típusa, nem támogatja a generikusokat, kevesebb erőforrást használ.”|A `Number` 64 bites lebegőpontos, de ES2020 óta van `BigInt`. A JavaScriptben nincs a Java típusparamétereihez hasonló statikus generikus deklaráció. A TypeScript típusellenőrzéséhez használhatunk generikusokat. Az erőforrásigény a futtatókörnyezettől és a programtól függ, nem a nyelvtől.|
-|A polimorfizmus fajtái: override és overload.|A felülírás **altípusos** (futás idejű) polimorfizmus. A túlterhelés **ad hoc**, fordítási idejű polimorfizmus. A generikusok **paraméteres** polimorfizmust adnak. A vizsgán a dinamikus kötés a lényeg, lásd a 3.5 példáját.|
+|`SPECALK_6.pdf`, 2. o.: „Egyetlen változó se hivatkozzon konkrét osztályra, egyetlen osztály se származzon konkrét osztályból.”|Ezek Robert C. Martin heurisztikái, nem szigorú szabályok. A stabil, ritkán változó konkrét osztályokra (`String`, `LocalDate`) nyugodtan hivatkozhatunk. Az elv a **változékony** részletek leválasztásáról szól.|
+|`SPECALK_6.pdf`, 1. o.: „Az objektum belseje sérthetetlen.”|A láthatóság fordítási idejű védelem. Reflexióval vagy egy kiadott, módosítható belső referencián (például egy visszaadott `List` mezőn) át az állapot mégis megsérülhet. Ezért kell védekező másolat vagy megváltoztathatatlan gyűjtemény (`List.copyOf`).|
+|`SPECALK_6.pdf`, 4. o.: „A JavaScript fő paradigmája a procedurális programozás.”|A JavaScript többparadigmás: prototípus-alapú objektumorientált, funkcionális (első osztályú függvények) és procedurális is. Osztályszintaxisa ES2015 óta van.|
+|`SPECALK_6.pdf`, 4. o.: „A JavaScriptnek nincs integer típusa, nem támogatja a generikusokat, kevesebb erőforrást használ.”|A `Number` 64 bites lebegőpontos, de ES2020 óta van `BigInt`. A JavaScriptben nincs a Java típusparamétereihez hasonló statikus generikus deklaráció. A TypeScript típusellenőrzéséhez használhatunk generikusokat. Az erőforrásigény a futtatókörnyezettől és a programtól függ, nem a nyelvtől.|
+|A polimorfizmus fajtái: override és overload (`SPECALK_6.pdf`, 1. o.).|A felülírás **altípusos** (futás idejű) polimorfizmus. A túlterhelés **ad hoc**, fordítási idejű polimorfizmus. A generikusok **paraméteres** polimorfizmust adnak. A vizsgán a dinamikus kötés a lényeg, lásd a 3.5 példáját.|
+|`SPECALK_6.pdf`, 4. o.: „A JavaScript elhalhat szintaktikai hiba miatt futásidőben.”|A szintaktikai hibát a JavaScript-motor már a szkript elemzésekor jelzi, ilyenkor a szkript el sem indul. Futás közben a típushibák és a nem létező tagok elérése okoz kivételt, mert nincs fordítási idejű típusellenőrzés.|
+|`Eloadas_05b_UML.pptx`, 8. dia: a realizáció az osztály és a belőle példányosított objektum kapcsolatát is megjeleníti.|Az UML-ben a realizáció egy szerződés és megvalósítója kapcsolata, tipikusan interfész–osztály. Az objektum és osztálya viszonyát a példányjelölés (`név : Osztály`) fejezi ki az objektumdiagramon.|
 
 ## 8\. Rövid ismétlési vázlat
 
