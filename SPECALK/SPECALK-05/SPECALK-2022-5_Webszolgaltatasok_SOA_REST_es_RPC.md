@@ -319,14 +319,14 @@ flowchart LR
 |---|---|
 | az üzleti érték | a technikai stratégia |
 | a stratégiai célok | a projekt-specifikus előnyök |
-| a belső (eredendő) együttműködés | az egyedi integráció |
+| a szolgáltatások eleve biztosított együttműködési képessége | az egyedi integráció |
 | a megosztott szolgáltatások | a specifikus célú megvalósítások |
 | a rugalmasság | az optimalizálás |
 | az evolúciós finomítás | a kezdeti tökéletesség |
 
-Az előadás (`09.pdf`, 4. o.) és a `SPECALK_5.pdf` 2. oldala a harmadik párt „konfigurációs integrációnak” fordítja. A kiáltvány eredetije *custom integration*, azaz egyedi, eseti integráció.
+Az előadás (`09.pdf`, 4. o.) és a `SPECALK_5.pdf` 2. oldala „konfigurációs integrációt” említ. A [SOA-kiáltvány harmadik értékpárja](https://patterns.arcitura.com/wp-content/uploads/2019/03/Annotated_SOA_Manifesto.pdf#page=3) (*intrinsic interoperability over custom integration*) az eleve együttműködésre tervezett szolgáltatásokat részesíti előnyben. Ha például a webshop és a bolti rendszer is ugyanazt a számlázási felületet használhatja, nem kell mindkettőhöz külön adatátalakítót írni.
 
-Az előadás SOA-elvlistája (`09.pdf`, 7. o.: szolgáltatásreferenciák autonómiája, szabványos formátum, helyfüggetlen láthatóság, tartósság, absztrakció, autonómia, állapotmentesség, szemcsézettség, normalizáció, megtalálhatóság, újrahasznosíthatóság, beburkolás) a fenti táblázatnak felel meg. A „beburkolás” az egységbezárás.
+Az előadás SOA-elvlistája (`09.pdf`, 7. o.: szolgáltatásreferenciák autonómiája, szabványos formátum, helyfüggetlen láthatóság, tartósság, absztrakció, autonómia, állapotmentesség, szemcsézettség, normalizáció, megtalálhatóság, újrahasznosíthatóság, beburkolás) a szolgáltatások tervezését segíti. A következő táblázat példákkal magyarázza az elveket. A „beburkolás” az egységbezárást jelenti.
 
 ### Az elvek magyarázattal
 
