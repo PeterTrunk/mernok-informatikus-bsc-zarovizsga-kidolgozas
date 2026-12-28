@@ -126,6 +126,8 @@ A `GET` jelenti a lekérést, az `/orders/42` azonosítja a rendelést. Az `Acce
 5. **Réteges rendszer.** A kliens és a kiszolgáló közé átjáró, terheléselosztó vagy gyorsítótár kerülhet anélkül, hogy a kliensnek ismernie kellene a teljes belső felépítést.
 6. **Igény szerint letölthető programkód** (code on demand, opcionális). A szerver futtatható kóddal, például JavaScripttel bővítheti a kliens képességeit.
 
+A Prog5 előadás (`09_spring_rest.pdf`, 3–4. o.) az első ötöt sorolja fel, az egységes interfész négy tervezési elvével (azonosítás, manipuláció reprezentáción át, önleíró üzenet, hipermédia).
+
 ### HTTP-műveletek és gyakori vizsgakérdések
 
 | Kérés | Jelentés a példában | Idempotens? |
@@ -167,8 +169,8 @@ A 0. szintre példa az egyetlen végponton POST-tal elérhető RPC. A 3. szint a
   - `429 Too Many Requests` (hívási korlát),
   - `503 Service Unavailable`.
 - **Gyorsítótárazás:** a `Cache-Control`, valamint az `ETag` és az `If-None-Match` (feltételes GET, `304 Not Modified`). Optimista ütközéskezelésre az `If-Match` (`412 Precondition Failed`).
-- **Lapozás és szűrés:** `GET /orders?status=PAID&page=2&size=20`. Itt a szűrőt és a lapozást lekérdezési paraméterekkel adjuk meg.
-- **Verziózás:** az útvonalban (`/v2/orders`), fejlécben vagy médiatípusban. Inkompatibilis változásnál az átállást segítheti a párhuzamos üzemeltetés. Az előadás külön diát szán a szolgáltatások verziózására.
+- **Lapozás és szűrés:** `GET /orders?status=PAID&page=2&size=20`. Itt a szűrőt és a lapozást lekérdezési paraméterekkel adjuk meg. Részleges válaszhoz az előadás (`09_spring_rest.pdf`, 7. o.) a mezőválasztást (`GET /products/10?fields=productImage`) és a bájttartományt kérő `Range` fejlécet is említi.
+- **Verziózás:** az útvonalban (`/v2/orders`), lekérdezési paraméterben (`/orders/42?version=2`), saját fejlécben vagy médiatípusban (`09_spring_rest.pdf`, 6. o.). Inkompatibilis változásnál az átállást segítheti a párhuzamos üzemeltetés. A Prog4 SOA-előadás (`09.pdf`, 14. o.) is külön diát szán a szolgáltatások verziózására.
 - **Idempotenciakulcs.** Rendelés létrehozásakor a szerver elmentheti a klienshez és az adott művelethez tartozó egyedi kulcsot az eredménnyel együtt. Ha a válasz elveszett, a kliens ugyanazzal a kulccsal és tartalommal próbálkozik újra. A szerver a megőrzési időn belül felismeri az ismétlést. A párhuzamos próbálkozásokat is össze kell hangolnia, eltérő tartalomnál pedig jeleznie kell az ütközést. A fejléc önmagában semmit sem garantál.
 
 ### RPC – melyik eljárást akarom meghívni?
@@ -233,6 +235,8 @@ A **SOAP** XML-alapú üzenetküldési protokoll. Meghatározza az üzenet felé
 - **Body** – kötelező törzs, ebben van a tényleges tartalom, itt a rendelés lekérésére vonatkozó kérés.
 - **Fault** – SOAP 1.2-ben hibaüzenetnél ez a `Body` egyetlen közvetlen gyermekeleme. A `Code` a géppel értelmezhető hibakód, a `Reason` az embernek szóló indoklás. A `Detail` opcionális alkalmazásspecifikus adatokat adhat.
 
+Az előadás JAX-WS-példája (`08.pdf`, 4. o.) SOAP 1.1-es névteret (`http://schemas.xmlsoap.org/soap/envelope/`) használ. A két változat névtere és hibaszerkezete eltér, a boríték–törzs felépítés azonos.
+
 ### SOAP, WSDL, XSD, UDDI – melyik mire való?
 
 | Fogalom | Milyen kérdésre válaszol? | Szerep |
@@ -267,11 +271,12 @@ A **publikus API** külső fejlesztők számára is hozzáférhető, dokumentál
 | [GitHub REST API](https://docs.github.com/en/rest/repos/repos#get-a-repository) | `GET https://api.github.com/repos/octocat/Hello-World` | Egy tároló metaadatait JSON-ban, például a nevét és leírását. Egy portfólióoldal megjelenítheti ezeket. |
 | [Open-Meteo](https://open-meteo.com/en/docs) | Földrajzi koordinátákat és a kért időjárási adatot. | Például óránkénti hőmérsékleteket és időpontokat JSON-ban. Egy alkalmazás grafikont rajzolhat belőlük. |
 
-**Az előadás példái** (Programozás 4):
+**Az előadás példái** (Programozás 4, `08.pdf` 6. o. és `09.pdf` 9., 12–13. o.):
 
 - a **Facebook Graph API** (REST-szerű, JSON),
 - a Google Picasa (megszűnt),
 - **RSS-hírfolyam** (XML, egyszerű „speciális” szolgáltatás),
+- egy SOAP-os online számológép és hőmérséklet-átváltó a WSDL-jével (gyakorló példák, nem éles üzleti szolgáltatások),
 - a **NAV Online Számla** (strukturált számlaadatok továbbítása XML-ben),
 - a **KKSzB** állami szolgáltatásbusz,
 - a **bankkártyás fizetés** (fizetési átjáró, például Stripe, Barion, SimplePay).
@@ -319,7 +324,9 @@ flowchart LR
 | a rugalmasság | az optimalizálás |
 | az evolúciós finomítás | a kezdeti tökéletesség |
 
-Az előadás SOA-elvlistája (szabványos formátum, helyfüggetlen láthatóság, tartósság, absztrakció, autonómia, állapotmentesség, szemcsézettség, normalizáció, megtalálhatóság, újrahasznosíthatóság, beburkolás) a fenti táblázatnak felel meg. A „beburkolás” az egységbezárás.
+Az előadás (`09.pdf`, 4. o.) és a `SPECALK_5.pdf` 2. oldala a harmadik párt „konfigurációs integrációnak” fordítja. A kiáltvány eredetije *custom integration*, azaz egyedi, eseti integráció.
+
+Az előadás SOA-elvlistája (`09.pdf`, 7. o.: szolgáltatásreferenciák autonómiája, szabványos formátum, helyfüggetlen láthatóság, tartósság, absztrakció, autonómia, állapotmentesség, szemcsézettség, normalizáció, megtalálhatóság, újrahasznosíthatóság, beburkolás) a fenti táblázatnak felel meg. A „beburkolás” az egységbezárás.
 
 ### Az elvek magyarázattal
 
@@ -379,6 +386,8 @@ flowchart TB
 | Méret, szemcsézettség | nagyobb, vállalati szolgáltatások | kicsi, egy üzleti képesség (DDD-környezet) |
 | Csapat és telepítés | gyakori a központi koordináció | cél az önálló fejlesztés és telepítés. A konténer és a Kubernetes lehetséges eszközök. |
 
+**Az előadás jellemzői** (`09.pdf`, 15. o.): saját adatbázis, DDD-kontextushoz illeszkedő felelősség, egy-két „pizzás” csapat, amely maga is üzemelteti, valamint a szinkron hívások és a körkörös szolgáltatásfüggések kerülése. A Conway-törvény szerint a rendszer szerkezete a fejlesztő szervezet kommunikációs szerkezetét követi, ezért a csapatokat az üzleti képességek mentén szervezik.
+
 **A mikroszolgáltatások lehetséges előnyei**
 
 - telepíthetőség és rövid élesítés,
@@ -421,7 +430,7 @@ flowchart TB
 
 ## Gyakori tévedések
 
-Ezek az örökölt jegyzetben és az előadásanyagban is előfordulnak.
+Ezek az örökölt jegyzetben (`SPECALK_5.pdf`, 1–5. o.) és az előadásanyagban is előfordulnak.
 
 - **„A CRUD-műveletek egy az egyben megfeleltethetők a POST, GET, PUT, DELETE igéknek.”** Csak **tipikus** megfeleltetés:
   - a POST feldolgozást is indíthat,
@@ -430,7 +439,7 @@ Ezek az örökölt jegyzetben és az előadásanyagban is előfordulnak.
 - **„A legnépszerűbb borítékformátum a HTTP.”** A HTTP **alkalmazási protokoll** saját metódus- és státuszszemantikával, nem csupán boríték. A REST éppen ezt a szemantikát használja ki. Az RPC-stílus „borítéknak” használja, és a valódi műveletet a törzsbe teszi.
 - **„Majdnem minden SOAP-szolgáltatás RPC-stílusú.”** A SOAP-nak van **dokumentum stílusa** is (például *document/literal*), amely üzleti dokumentumot szállít.
 - **„A SOAP függvényeket lát, a REST erőforrásokat.”** A REST-re igaz. A SOAP XML-alapú üzenetküldési protokoll, amely RPC-hez és dokumentumcseréhez is jó.
-- **„JAX-RS = JSON, JAX-WS = XML.”** A JAX-RS formátumfüggetlen: JSON, XML, szöveg vagy bináris is lehet. A JAX-WS tipikus felhasználása SOAP-alapú szolgáltatás készítése.
+- **„JAX-RS = JSON, JAX-WS = XML.”** (`08.pdf`, 3. o.) A JAX-RS formátumfüggetlen: JSON, XML, szöveg vagy bináris is lehet. A JAX-WS tipikus felhasználása SOAP-alapú szolgáltatás készítése.
 - **„A gRPC mindig gyorsabb.”** A bináris kódolás és a HTTP/2 multiplexelése előnyös lehet. Egy REST API is használhat HTTP/2-t és bináris reprezentációt. Az adott terhelést kell mérni.
 - **„Az ESB-vel nem lesznek kereszthivatkozások és redundáns kódok.”** A pont–pont kapcsolatokat valóban csillagba rendezi. Ha viszont az üzleti logika a buszba költözik, a busz **szűk keresztmetszet** és egyetlen meghibásodási pont lesz. Ezért szól a mikroszolgáltatások jelszava „buta csövekről”.
 - **„A mikroszolgáltatás 10–100 sor kód, két hét alatt újraírható.”** (Prog4, 9. előadás) Ez szemléletes túlzás. A mérce az **üzleti képesség** és az önálló telepíthetőség, nem a sorok száma.
