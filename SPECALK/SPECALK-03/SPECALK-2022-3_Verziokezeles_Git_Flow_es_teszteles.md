@@ -51,7 +51,7 @@ A Git köré épülő platform például a GitHub, a GitLab, a Bitbucket és az 
 - **Zárolás – módosítás – feloldás.** Egy fájl változtatásának közzétételéhez előbb zárolást kérünk. Ez különösen hasznos nehezen egyesíthető bináris állományoknál. A zárolás érvényesítése a szerver és a kliens beállításaitól függ.
 - **Lemásolás – módosítás – összefésülés:** mindenki párhuzamosan dolgozik, az ütközést a beküldéskor vagy az egyesítéskor kell feloldani. Ezt követi az SVN és a Git is.
 
-**Munkafolyamatok elosztott rendszerben** (a kapott jegyzet és a Pro Git alapján):
+**Munkafolyamatok elosztott rendszerben** (`SPECALK_3.pdf`, 1–2. o. és a Pro Git alapján):
 
 - **Központosított:** mindenki ugyanabba a közös tárolóba küld (push).
 - **Integrációs menedzser:**
@@ -67,7 +67,7 @@ A Git köré épülő platform például a GitHub, a GitLab, a Bitbucket és az 
   - az újra előállítható generált kódot,
   - a fejlesztőkörnyezet felhasználóspecifikus fájljait.
 - **A `.gitignore` a még nem követett fájloknál segít.** Ha például már követjük a `local.properties` fájlt, a szabály későbbi felvétele után is látni fogjuk a módosításait. A jelszavakat eleve a tárolón kívül kezeljük.
-- A projekthez szükséges, újra elő nem állítható képek és más erőforrások is lehetnek verziózottak.
+- A projekthez szükséges, újra elő nem állítható képek és más erőforrások is lehetnek verziózottak. Az előadás (`03_mavengit2.pdf`, 3. dia) kivételként a Maven- vagy Gradle-wrappert is említi.
 
 **SVN-példa.** A fejlesztő munkapéldányt kér le (`checkout`), módosít, frissít (`update`), szükség esetén feloldja az ütközést, majd a szerverre rögzít (`commit`). Előnye az egy helyen kezelhető közös állapot és jogosultság. Hátránya a szerverfüggőség.
 
@@ -178,7 +178,7 @@ A──B──C──D′──E′   feature/napi-cel
 
 D′ szülője már C, ezért más az azonosítója. E′ is új szülőt kap. Az eredmény ezen az ágon könnyen olvasható, lineáris történet. A rebase nem teszi automatikusan lineárissá a teljes projektet. **Saját, még meg nem osztott munkánál** kényelmes. Ha más már D-re épített, az átírás után eltérő előzményekből fogtok dolgozni. Közösen használt ágon ezért egyeztetés nélkül kerüld a történet átírását.
 
-**Konfliktus.** Ha mindketten más felső határt írtunk ugyanabba a sorba, a Git nem tudja eldönteni, melyik a helyes. A követelmény alapján kijavítjuk a fájlt, eltávolítjuk a konfliktusjelöléseket, majd `git add DailyGoal.java` után az eredeti művelettől függően `git merge --continue` vagy `git rebase --continue` következik. Végül újrafuttatjuk a teszteket. Hibás üzleti logika szöveges konfliktus nélkül is kialakulhat.
+**Konfliktus.** Ha mindketten más felső határt írtunk ugyanabba a sorba, a Git nem tudja eldönteni, melyik a helyes. A követelmény alapján kijavítjuk a fájlt, eltávolítjuk a konfliktusjelöléseket, majd `git add DailyGoal.java` után az eredeti művelettől függően `git merge --continue` vagy `git rebase --continue` következik. Végül újrafuttatjuk a teszteket. Hibás üzleti logika szöveges konfliktus nélkül is kialakulhat. A kézi javítás helyett a `git mergetool` egy beállított háromutas összefésülő eszközt indít (`03_mavengit2.pdf`, 15. dia).
 
 ### További hasznos parancsok
 
@@ -331,15 +331,22 @@ A **tesztelés** célja hibák feltárása és annak ellenőrzése, hogy a rends
 |Egységteszt (unit)|Egy kis egység viselkedése elkülönítve|Az ellenőrző függvény elfogadja az 1-et és elutasítja a 0-t.|
 |Integrációs teszt|Több komponens együttműködése|A szolgáltatás elmenti a 20-at, majd az adatbázisból ugyanazt olvassuk vissza.|
 |Rendszerteszt|A teljes összeépített alkalmazás|A felhasználó böngészőben beállítja a célt, újra belép, és a helyes értéket látja.|
-|Átvételi teszt|Az üzleti igény teljesülése|A megrendelő elfogadási feltétele alapján a diák maga módosíthatja a célját, és hibás értéknél érthető visszajelzést kap.|
+|Átvételi (elfogadási, UAT) teszt|Az üzleti igény teljesülése|A megrendelő elfogadási feltétele alapján a diák maga módosíthatja a célját, és hibás értéknél érthető visszajelzést kap.|
 
 Az ISTQB CTFL 4.0.1 az integrációt két szintre bontja. A **komponensintegráció** példája a szolgáltatás és az adatelérési komponens együttműködése. A **rendszerintegráció** példája a nyelvtanuló alkalmazás és egy külön működő értesítési szolgáltatás adatcseréje. Így jön ki az öt szint.
 
 A **funkcionális teszt** az elvárt működést, a **nem funkcionális teszt** például a válaszidőt vagy terhelhetőséget vizsgálja. A javítás után a hibát előidéző 0-s kérést megismételjük (**megerősítő teszt**). A korábban működő 1 és 100 mentését is ellenőrizzük, hogy észrevegyük a javítás mellékhatásait (**regressziós teszt**).
 
+**Egyéb teszttípusok** (`Szoftvertechnológiák 8.óra.pptx`, 24. és 26. dia):
+
+- **smoke teszt:** egy új build gyors, alapfunkciókat érintő próbája, például elindul-e az alkalmazás, és betölthető-e a beállítási oldal,
+- **exploratív teszt:** előre megírt forgatókönyv nélküli, tapasztalaton alapuló hibakeresés,
+- **alfa- és bétateszt:** a kiadás előtti változatot a cégen belül (alfa), majd szűk felhasználói kör (béta) próbálja ki valós körülmények között,
+- **manuális és automatizált teszt:** az automatizált teszt gyors és ismételhető, de karbantartást igényel. A véletlenszerűen bukó (*flaky*) teszt rontja a visszajelzés megbízhatóságát.
+
 ### Hogyan lesz a követelményből teszteset?
 
-A **tesztterv** rögzíti a célokat, a vizsgált területet, a módszereket, a környezetet és a felelősöket. A **teszteset** megadja az előfeltételt, a bemenetet, a végrehajtandó lépéseket és az elvárt eredményt. Az összetartozó esetek tesztkészletet (test suite) alkotnak. A tesztjelentésben a tényleges eredményt és az eltéréseket is rögzítjük.
+A **tesztterv** rögzíti a célokat, a vizsgált területet, a módszereket, a környezetet és a felelősöket. A **teszteset** megadja az előfeltételt, a bemenetet, a végrehajtandó lépéseket és az elvárt eredményt. Az összetartozó esetek tesztkészletet (test suite) alkotnak. A tesztjelentésben a tényleges eredményt és az eltéréseket is rögzítjük. A talált hibáról **hibajegy** (*bug report*) készül: leírás, reprodukálási lépések, súlyosság, környezet és állapot (nyitott, folyamatban, javítva). A hibajegy a javítás és az újratesztelés után zárható le (`Szoftvertechnológiák 8.óra.pptx`, 13. és 37. dia).
 
 **Határérték-vizsgálat.** Minden eset előtt 20 a mentett cél. Közvetlenül a szervernek küldjük az új értéket, majd visszaolvassuk a beállítást.
 
@@ -416,7 +423,7 @@ void hatarertekek(int ertek, boolean ervenyes) {
 }
 ```
 
-**Tesztvezérelt fejlesztés** (TDD) – előbb a teszt, aztán a kód:
+**Tesztvezérelt fejlesztés** (TDD) – előbb a teszt, aztán a kód. Kent Beck dolgozta ki az 1990-es évek végén, az Extreme Programming részeként (`Szoftvertechnológiák 8.óra.pptx`, 31. dia):
 
 ```mermaid
 flowchart LR
@@ -601,6 +608,8 @@ A projekt gyökerében futtasd a `mvn verify` parancsot. A két egyszerű teszt 
 | `runtime` | ✗ | ✓ | ✓ | JDBC-meghajtó |
 | `test` | ✗ | ✓ | ✗ | JUnit, Mockito |
 
+Az előadás (`03_mavengit2.pdf`, 24. dia) a `system` hatókört is felsorolja. Ilyenkor a függőséget nem tároló adja, hanem helyi fájlútvonalon a felhasználó. A Maven dokumentációja ezt elavultnak jelöli, új projektben kerülendő.
+
 **Külön kérdés, mi kerül a JAR-ba.** A szokásos Maven JAR a projekt saját osztályait és erőforrásait tartalmazza. A `runtime` függőségre futáskor szükség van, de az önálló terjesztéshez külön mellé kell tenni, vagy olyan csomagolást kell választani, amely a függőségeket is beépíti. A fenti tesztprojektben nincs `main` belépési pont, így a létrejött JAR nem önállóan indítható alkalmazás.
 
 **Szabványos könyvtárszerkezet:**
@@ -639,18 +648,19 @@ Kiadáskor a címkézett forrásból előállított, verziózott csomagot tesztk
 
 Ezek az örökölt jegyzetekben és az előadásanyagban is előfordulnak.
 
-- **„A commit parancs futtatása csakis az add parancs kiadása után lehetséges.”** (kapott PDF) Nem így van:
+- **„A commit parancs futtatása csakis az add parancs kiadása után lehetséges.”** (`SPECALK_3.pdf`, 3. o.) Nem így van:
   - a `git commit -a` a követett fájlokat maga készíti elő,
   - a `git commit <fájl>` egy már ismert fájl munkapéldányának tartalmát rögzítheti a többi előkészített módosítás kihagyásával,
   - a `--allow-empty` üres commitot is enged.
   - egy új, követetlen fájlt a szokásos munkamenetben előbb a `git add` paranccsal veszünk fel.
 - **„A commitnak van parent és child azonosítója.”** A commit csak a **szülei** azonosítóját tárolja. A gyerekeit nem ismeri, hiszen azok később jönnek létre, és a commit tartalma (így az azonosítója) nem változhat.
 - **„A rebase után a projekt története teljesen lineáris, nincsenek elágazások.”** A rebase csak az **adott ág** commitjait helyezi új alapra. A projekt többi ága, és a később szükséges merge-ök attól még elágazó történetet adnak.
-- **„Maven projekt életciklusai: validate, …, deploy, assembly.”** (kapott PDF) Ezek a **default életciklus fázisai**, nem életciklusok. Három életciklus van: clean, default, site. Az „assembly” nem fázis, hanem egy bővítmény (maven-assembly-plugin). A listából a verify és az integration-test is hiányzik.
+- **„Maven projekt életciklusai: validate, …, deploy, assembly.”** (`SPECALK_3.pdf`, 5–6. o. és `03_mavengit2.pdf`, 21. dia) Ezek a **default életciklus fázisai**, nem életciklusok. Három életciklus van: clean, default, site. Az „assembly” nem fázis, hanem egy bővítmény (maven-assembly-plugin). A listából a verify és az integration-test is hiányzik.
 - **„A CI/CD a folyamatos integráció és a folyamatos szállítás egyesítése.”** A CD jelenthet **folyamatos szállítást** (kézi élesítési döntéssel) és **folyamatos élesítést** (automatikus élesítéssel) is. A kettőt meg kell különböztetni.
 - **„A fetch rögtön átírja az aktuális ágat.”** A példában a `git fetch origin` az `origin/develop` helyi követő hivatkozást frissíti. A saját águnkra csak külön integráláskor kerül át a változás.
 - **„Elosztott rendszerben nincs központi tároló.”** Technikailag nincs kitüntetett tároló, de a csapat **megállapodás szerint** kijelöl egyet (GitHub, GitLab). Ez a különbség az eszköz és a munkafolyamat között.
 - **„A revert és a reset ugyanaz.”** A `revert` alaphelyzetben új commitban von vissza egy változást. A `reset <commit>` ágcsúcsot mozgathat. A `git reset -- fájl` csak az index megfelelő bejegyzését állítja vissza, és nem mozgatja az ágat.
+- **„Refaktoráláskor általánosítjuk a megoldást, hogy ne csak 2 + 2-re adjon jó eredményt.”** (`Szoftvertechnológiák 8.óra.pptx`, 33. dia) A dia a konstans 4-et visszaadó zöld megoldást a refaktor lépésben teszi általánossá, ez viszont már viselkedésváltozás. Ugyanez az előadás a 32. dián helyesen mondja, hogy refaktoráláskor a funkció változatlan marad. Az általánosítást egy új, bukó teszt kényszeríti ki (például add(3, 5) = 8), ez a következő piros lépés.
 - **„A sikeres tesztelés bizonyítja, hogy a program hibátlan.”** A tesztelés csak a hibák **jelenlétét** mutathatja ki, a hiányukat nem (Dijkstra, ISTQB 1. alapelv).
 - **„A 100%-os kódlefedettség teljes tesztelést jelent.”** A lefedettség azt méri, mi **futott le**, nem azt, hogy az eredményt ellenőriztük-e. Egy assert nélküli teszt is növeli.
 
